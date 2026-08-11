@@ -1,0 +1,27 @@
+{
+  "name": "omega-windows",
+  "version": "1.0.0",
+  "description": "Omega AI Assistant",
+  "author": "Vedant Pandey",
+  "main": "main.js",
+  "dependencies": {
+    "electron": "^30.0.0"
+  },
+  "devDependencies": {
+    "electron-builder": "^24.13.3"
+  },
+  "scripts": {
+    "start": "electron .",
+    "build": "electron-builder --windows"
+  },
+  "build": {
+    "appId": "com.omega.desktop",
+    "win": {
+      "target": "nsis",
+      "icon": "icon.ico"
+    },
+    "directories": {
+      "output": "dist"
+    }
+  }
+}

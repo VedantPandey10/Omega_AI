@@ -1,0 +1,21 @@
+{
+  "run": {
+    "command": "nx run caretaker:dev",
+    "startTime": "2026-07-08T03:28:18.199Z",
+    "endTime": "2026-07-08T03:29:24.797Z",
+    "inner": false
+  },
+  "tasks": [
+    {
+      "taskId": "caretaker:dev",
+      "target": "dev",
+      "projectName": "caretaker",
+      "hash": "16276771561017288405",
+      "startTime": "2026-07-08T03:28:18.224Z",
+      "endTime": "2026-07-08T03:29:24.787Z",
+      "params": "",
+      "cacheStatus": "cache-miss",
+      "status": 1
+    }
+  ]
+}

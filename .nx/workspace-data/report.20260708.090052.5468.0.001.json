@@ -1,0 +1,826 @@
+
+{
+  "header": {
+    "reportVersion": 5,
+    "event": "Allocation failed - JavaScript heap out of memory",
+    "trigger": "OOMError",
+    "filename": "report.20260708.090052.5468.0.001.json",
+    "dumpEventTime": "2026-07-08T09:00:52Z",
+    "dumpEventTimeStamp": "1783481452727",
+    "processId": 5468,
+    "threadId": 0,
+    "cwd": "D:\\OneDrive\\Desktop\\Omega",
+    "commandLine": [
+      "node",
+      "D:\\OneDrive\\Desktop\\Omega\\node_modules\\.bin\\\\..\\nx\\dist\\bin\\nx.js",
+      "run-many",
+      "--target=dev",
+      "--projects=frontend,caretaker"
+    ],
+    "nodejsVersion": "v22.22.0",
+    "wordSize": 64,
+    "arch": "x64",
+    "platform": "win32",
+    "componentVersions": {
+      "acorn": "8.15.0",
+      "ada": "2.9.2",
+      "amaro": "1.1.4",
+      "ares": "1.34.6",
+      "brotli": "1.1.0",
+      "cjs_module_lexer": "2.1.0",
+      "cldr": "47.0",
+      "icu": "77.1",
+      "llhttp": "9.3.0",
+      "modules": "127",
+      "napi": "10",
+      "nbytes": "0.1.1",
+      "ncrypto": "0.0.1",
+      "nghttp2": "1.64.0",
+      "node": "22.22.0",
+      "openssl": "3.5.4",
+      "simdjson": "3.13.0",
+      "simdutf": "6.4.2",
+      "sqlite": "3.50.4",
+      "tz": "2025b",
+      "undici": "6.23.0",
+      "unicode": "16.0",
+      "uv": "1.51.0",
+      "uvwasi": "0.0.23",
+      "v8": "12.4.254.21-node.33",
+      "zlib": "1.3.1-470d3a2",
+      "zstd": "1.5.7"
+    },
+    "release": {
+      "name": "node",
+      "lts": "Jod",
+      "headersUrl": "https://nodejs.org/download/release/v22.22.0/node-v22.22.0-headers.tar.gz",
+      "sourceUrl": "https://nodejs.org/download/release/v22.22.0/node-v22.22.0.tar.gz",
+      "libUrl": "https://nodejs.org/download/release/v22.22.0/win-x64/node.lib"
+    },
+    "osName": "Windows_NT",
+    "osRelease": "10.0.26200",
+    "osVersion": "Windows 11 Home Single Language",
+    "osMachine": "x86_64",
+    "cpus": [
+      {
+        "model": "12th Gen Intel(R) Core(TM) i5-12450H",
+        "speed": 2496,
+        "user": 273359,
+        "nice": 0,
+        "sys": 258625,
+        "idle": 1074250,
+        "irq": 49406
+      },
+      {
+        "model": "12th Gen Intel(R) Core(TM) i5-12450H",
+        "speed": 2496,
+        "user": 175750,
+        "nice": 0,
+        "sys": 110218,
+        "idle": 1320187,
+        "irq": 12375
+      },
+      {
+        "model": "12th Gen Intel(R) Core(TM) i5-12450H",
+        "speed": 2496,
+        "user": 317812,
+        "nice": 0,
+        "sys": 214593,
+        "idle": 1073750,
+        "irq": 17843
+      },
+      {
+        "model": "12th Gen Intel(R) Core(TM) i5-12450H",
+        "speed": 2496,
+        "user": 174296,
+        "nice": 0,
+        "sys": 91015,
+        "idle": 1340843,
+        "irq": 6015
+      },
+      {
+        "model": "12th Gen Intel(R) Core(TM) i5-12450H",
+        "speed": 2496,
+        "user": 297671,
+        "nice": 0,
+        "sys": 178062,
+        "idle": 1130421,
+        "irq": 13515
+      },
+      {
+        "model": "12th Gen Intel(R) Core(TM) i5-12450H",
+        "speed": 2496,
+        "user": 164156,
+        "nice": 0,
+        "sys": 85609,
+        "idle": 1356390,
+        "irq": 5437
+      },
+      {
+        "model": "12th Gen Intel(R) Core(TM) i5-12450H",
+        "speed": 2496,
+        "user": 313125,
+        "nice": 0,
+        "sys": 185375,
+        "idle": 1107656,
+        "irq": 13203
+      },
+      {
+        "model": "12th Gen Intel(R) Core(TM) i5-12450H",
+        "speed": 2496,
+        "user": 173656,
+        "nice": 0,
+        "sys": 79984,
+        "idle": 1352515,
+        "irq": 4968
+      },
+      {
+        "model": "12th Gen Intel(R) Core(TM) i5-12450H",
+        "speed": 2496,
+        "user": 426500,
+        "nice": 0,
+        "sys": 366265,
+        "idle": 813390,
+        "irq": 39093
+      },
+      {
+        "model": "12th Gen Intel(R) Core(TM) i5-12450H",
+        "speed": 2496,
+        "user": 447578,
+        "nice": 0,
+        "sys": 473000,
+        "idle": 685578,
+        "irq": 31671
+      },
+      {
+        "model": "12th Gen Intel(R) Core(TM) i5-12450H",
+        "speed": 2496,
+        "user": 461375,
+        "nice": 0,
+        "sys": 431593,
+        "idle": 713187,
+        "irq": 29953
+      },
+      {
+        "model": "12th Gen Intel(R) Core(TM) i5-12450H",
+        "speed": 2496,
+        "user": 448734,
+        "nice": 0,
+        "sys": 445843,
+        "idle": 711578,
+        "irq": 31171
+      }
+    ],
+    "networkInterfaces": [
+      {
+        "name": "Tailscale",
+        "internal": false,
+        "mac": "00:00:00:00:00:00",
+        "address": "fd7a:115c:a1e0::f836:5807",
+        "netmask": "ffff:ffff:ffff:ffff:ffff:ffff:ffff:ffff",
+        "family": "IPv6",
+        "scopeid": 0
+      },
+      {
+        "name": "Tailscale",
+        "internal": false,
+        "mac": "00:00:00:00:00:00",
+        "address": "fe80::c292:f093:9397:cdc5",
+        "netmask": "ffff:ffff:ffff:ffff::",
+        "family": "IPv6",
+        "scopeid": 5
+      },
+      {
+        "name": "Tailscale",
+        "internal": false,
+        "mac": "00:00:00:00:00:00",
+        "address": "100.99.88.7",
+        "netmask": "255.255.255.255",
+        "family": "IPv4"
+      },
+      {
+        "name": "Wi-Fi",
+        "internal": false,
+        "mac": "bc:03:58:87:56:9f",
+        "address": "2409:40c2:3d:d947:4644:9b2c:5ecc:98c6",
+        "netmask": "ffff:ffff:ffff:ffff::",
+        "family": "IPv6",
+        "scopeid": 0
+      },
+      {
+        "name": "Wi-Fi",
+        "internal": false,
+        "mac": "bc:03:58:87:56:9f",
+        "address": "2409:40c2:3d:d947:3937:7edd:d635:d8f5",
+        "netmask": "ffff:ffff:ffff:ffff:ffff:ffff:ffff:ffff",
+        "family": "IPv6",
+        "scopeid": 0
+      },
+      {
+        "name": "Wi-Fi",
+        "internal": false,
+        "mac": "bc:03:58:87:56:9f",
+        "address": "fe80::7e10:125d:a1d:3d18",
+        "netmask": "ffff:ffff:ffff:ffff::",
+        "family": "IPv6",
+        "scopeid": 12
+      },
+      {
+        "name": "Wi-Fi",
+        "internal": false,
+        "mac": "bc:03:58:87:56:9f",
+        "address": "10.238.153.147",
+        "netmask": "255.255.255.0",
+        "family": "IPv4"
+      },
+      {
+        "name": "Loopback Pseudo-Interface 1",
+        "internal": true,
+        "mac": "00:00:00:00:00:00",
+        "address": "::1",
+        "netmask": "ffff:ffff:ffff:ffff:ffff:ffff:ffff:ffff",
+        "family": "IPv6",
+        "scopeid": 0
+      },
+      {
+        "name": "Loopback Pseudo-Interface 1",
+        "internal": true,
+        "mac": "00:00:00:00:00:00",
+        "address": "127.0.0.1",
+        "netmask": "255.0.0.0",
+        "family": "IPv4"
+      }
+    ],
+    "host": "Vedant"
+  },
+  "javascriptStack": {
+    "message": "No stack.",
+    "stack": [
+      "Unavailable."
+    ],
+    "errorProperties": {
+    }
+  },
+  "javascriptHeap": {
+    "totalMemory": 18325504,
+    "executableMemory": 1048576,
+    "totalCommittedMemory": 18325504,
+    "availableMemory": 4330421936,
+    "totalGlobalHandlesMemory": 16384,
+    "usedGlobalHandlesMemory": 9664,
+    "usedMemory": 15537960,
+    "memoryLimit": 4345298944,
+    "mallocedMemory": 540720,
+    "externalMemory": 2542112,
+    "peakMallocedMemory": 4717568,
+    "nativeContextCount": 2,
+    "detachedContextCount": 0,
+    "doesZapGarbage": 0,
+    "heapSpaces": {
+      "read_only_space": {
+        "memorySize": 0,
+        "committedMemory": 0,
+        "capacity": 0,
+        "used": 0,
+        "available": 0
+      },
+      "new_space": {
+        "memorySize": 1048576,
+        "committedMemory": 1048576,
+        "capacity": 1030912,
+        "used": 29064,
+        "available": 1001848
+      },
+      "old_space": {
+        "memorySize": 13676544,
+        "committedMemory": 13676544,
+        "capacity": 13426880,
+        "used": 12497120,
+        "available": 929760
+      },
+      "code_space": {
+        "memorySize": 1048576,
+        "committedMemory": 1048576,
+        "capacity": 982912,
+        "used": 715072,
+        "available": 267840
+      },
+      "shared_space": {
+        "memorySize": 0,
+        "committedMemory": 0,
+        "capacity": 0,
+        "used": 0,
+        "available": 0
+      },
+      "trusted_space": {
+        "memorySize": 2142208,
+        "committedMemory": 2142208,
+        "capacity": 2102448,
+        "used": 1901976,
+        "available": 200472
+      },
+      "new_large_object_space": {
+        "memorySize": 0,
+        "committedMemory": 0,
+        "capacity": 1048576,
+        "used": 0,
+        "available": 1048576
+      },
+      "large_object_space": {
+        "memorySize": 409600,
+        "committedMemory": 409600,
+        "capacity": 394728,
+        "used": 394728,
+        "available": 0
+      },
+      "code_large_object_space": {
+        "memorySize": 0,
+        "committedMemory": 0,
+        "capacity": 0,
+        "used": 0,
+        "available": 0
+      },
+      "shared_large_object_space": {
+        "memorySize": 0,
+        "committedMemory": 0,
+        "capacity": 0,
+        "used": 0,
+        "available": 0
+      },
+      "trusted_large_object_space": {
+        "memorySize": 0,
+        "committedMemory": 0,
+        "capacity": 0,
+        "used": 0,
+        "available": 0
+      }
+    }
+  },
+  "nativeStack": [
+    {
+      "pc": "0x00007ff733a9cf0b",
+      "symbol": ""
+    },
+    {
+      "pc": "0x00007ff733aa1636",
+      "symbol": ""
+    },
+    {
+      "pc": "0x00007ff733aa0694",
+      "symbol": ""
+    },
+    {
+      "pc": "0x00007ff733aa09b9",
+      "symbol": ""
+    },
+    {
+      "pc": "0x00007ff733b420f3",
+      "symbol": ""
+    },
+    {
+      "pc": "0x00007ff73474ae51",
+      "symbol": ""
+    },
+    {
+      "pc": "0x00007ff734737916",
+      "symbol": ""
+    },
+    {
+      "pc": "0x00007ff734594060",
+      "symbol": ""
+    },
+    {
+      "pc": "0x00007ff73454bcbd",
+      "symbol": ""
+    },
+    {
+      "pc": "0x00007ff73459d2a3",
+      "symbol": ""
+    },
+    {
+      "pc": "0x00007ff73458d12d",
+      "symbol": ""
+    },
+    {
+      "pc": "0x00007ff734588ce5",
+      "symbol": ""
+    },
+    {
+      "pc": "0x00007ff733f1273d",
+      "symbol": ""
+    }
+  ],
+  "resourceUsage": {
+    "free_memory": 3145195520,
+    "total_memory": 16802910208,
+    "rss": 78114816,
+    "available_memory": 3145703424,
+    "userCpuSeconds": 1.171,
+    "kernelCpuSeconds": 1.437,
+    "cpuConsumptionPercent": 16.3,
+    "userCpuConsumptionPercent": 7.31875,
+    "kernelCpuConsumptionPercent": 8.98125,
+    "maxRss": 96374784,
+    "pageFaults": {
+      "IORequired": 43344,
+      "IONotRequired": 0
+    },
+    "fsActivity": {
+      "reads": 3115,
+      "writes": 83
+    }
+  },
+  "uvthreadResourceUsage": {
+    "userCpuSeconds": 0.984,
+    "kernelCpuSeconds": 1.265,
+    "cpuConsumptionPercent": 14.0563,
+    "userCpuConsumptionPercent": 6.15,
+    "kernelCpuConsumptionPercent": 7.90625,
+    "fsActivity": {
+      "reads": 0,
+      "writes": 0
+    }
+  },
+  "libuv": [
+    {
+      "type": "async",
+      "is_active": true,
+      "is_referenced": false,
+      "address": "0x00000273f82847e0"
+    },
+    {
+      "type": "async",
+      "is_active": true,
+      "is_referenced": false,
+      "address": "0x00007ff7387f6da0"
+    },
+    {
+      "type": "timer",
+      "is_active": true,
+      "is_referenced": false,
+      "address": "0x00000273fa0a33e8",
+      "repeat": 0,
+      "firesInMsFromNow": 16664,
+      "expired": false
+    },
+    {
+      "type": "check",
+      "is_active": true,
+      "is_referenced": false,
+      "address": "0x00000273fa0a3488"
+    },
+    {
+      "type": "idle",
+      "is_active": false,
+      "is_referenced": true,
+      "address": "0x00000273fa0a3500"
+    },
+    {
+      "type": "prepare",
+      "is_active": true,
+      "is_referenced": false,
+      "address": "0x00000273fa0a3578"
+    },
+    {
+      "type": "check",
+      "is_active": true,
+      "is_referenced": false,
+      "address": "0x00000273fa0a35f0"
+    },
+    {
+      "type": "async",
+      "is_active": true,
+      "is_referenced": false,
+      "address": "0x00000273fa0a3668"
+    },
+    {
+      "type": "async",
+      "is_active": true,
+      "is_referenced": false,
+      "address": "0x00000273fa18a380"
+    },
+    {
+      "type": "pipe",
+      "is_active": false,
+      "is_referenced": true,
+      "address": "0x00000273fa2b9300",
+      "localEndpoint": null,
+      "remoteEndpoint": null,
+      "writeQueueSize": 0,
+      "readable": false,
+      "writable": true
+    },
+    {
+      "type": "pipe",
+      "is_active": false,
+      "is_referenced": true,
+      "address": "0x00000273fa8184f0",
+      "localEndpoint": null,
+      "remoteEndpoint": null,
+      "writeQueueSize": 0,
+      "readable": false,
+      "writable": true
+    },
+    {
+      "type": "pipe",
+      "is_active": false,
+      "is_referenced": true,
+      "address": "0x00000273fa89cb20",
+      "localEndpoint": null,
+      "remoteEndpoint": null,
+      "writeQueueSize": 0,
+      "readable": true,
+      "writable": false
+    },
+    {
+      "type": "pipe",
+      "is_active": true,
+      "is_referenced": false,
+      "address": "0x00000273fa89da70",
+      "localEndpoint": null,
+      "remoteEndpoint": "\\\\.\\pipe\\nx\\C:\\Users\\vedan\\AppData\\Local\\Temp\\6f075bb5958760ac8bfb\\d.sock",
+      "writeQueueSize": 0,
+      "readable": true,
+      "writable": true
+    },
+    {
+      "type": "signal",
+      "is_active": true,
+      "is_referenced": false,
+      "address": "0x00000273fa6efa30",
+      "signum": 2,
+      "signal": "SIGINT"
+    },
+    {
+      "type": "signal",
+      "is_active": true,
+      "is_referenced": false,
+      "address": "0x00000273fa6eedb0",
+      "signum": 15,
+      "signal": "SIGTERM"
+    },
+    {
+      "type": "signal",
+      "is_active": true,
+      "is_referenced": false,
+      "address": "0x00000273fa6eef40",
+      "signum": 1,
+      "signal": "SIGHUP"
+    },
+    {
+      "type": "pipe",
+      "is_active": true,
+      "is_referenced": true,
+      "address": "0x00000273fa89dd80",
+      "localEndpoint": null,
+      "remoteEndpoint": "\\\\?\\pipe\\uv\\18446744073709551615-5468",
+      "writeQueueSize": 0,
+      "readable": true,
+      "writable": true
+    },
+    {
+      "type": "pipe",
+      "is_active": true,
+      "is_referenced": true,
+      "address": "0x00000273fa89d140",
+      "localEndpoint": null,
+      "remoteEndpoint": "\\\\?\\pipe\\uv\\0-5468",
+      "writeQueueSize": 0,
+      "readable": true,
+      "writable": true
+    },
+    {
+      "type": "pipe",
+      "is_active": true,
+      "is_referenced": false,
+      "address": "0x00000273fa89c1f0",
+      "localEndpoint": null,
+      "remoteEndpoint": "\\\\?\\pipe\\uv\\1-5468",
+      "writeQueueSize": 0,
+      "readable": true,
+      "writable": true
+    },
+    {
+      "type": "process",
+      "is_active": true,
+      "is_referenced": true,
+      "address": "0x00000273fa9c5260",
+      "pid": 20688
+    },
+    {
+      "type": "pipe",
+      "is_active": true,
+      "is_referenced": true,
+      "address": "0x00000273fa89c810",
+      "localEndpoint": null,
+      "remoteEndpoint": "\\\\?\\pipe\\uv\\2-5468",
+      "writeQueueSize": 0,
+      "readable": true,
+      "writable": true
+    },
+    {
+      "type": "pipe",
+      "is_active": true,
+      "is_referenced": true,
+      "address": "0x00000273fa6c0e80",
+      "localEndpoint": null,
+      "remoteEndpoint": "\\\\?\\pipe\\uv\\3-5468",
+      "writeQueueSize": 0,
+      "readable": true,
+      "writable": true
+    },
+    {
+      "type": "pipe",
+      "is_active": true,
+      "is_referenced": false,
+      "address": "0x00000273fa6c1190",
+      "localEndpoint": null,
+      "remoteEndpoint": "\\\\?\\pipe\\uv\\4-5468",
+      "writeQueueSize": 0,
+      "readable": true,
+      "writable": true
+    },
+    {
+      "type": "process",
+      "is_active": true,
+      "is_referenced": true,
+      "address": "0x00000273fa18a7b0",
+      "pid": 2972
+    },
+    {
+      "type": "loop",
+      "is_active": true,
+      "address": "0x00007ff738a83480",
+      "loopIdleTimeSeconds": 13.0769
+    }
+  ],
+  "workers": [
+  ],
+  "environmentVariables": {
+    "=D:": "D:\\OneDrive\\Desktop\\Omega",
+    "ALLUSERSPROFILE": "C:\\ProgramData",
+    "ANTIGRAVITY_AGENT": "1",
+    "ANTIGRAVITY_CSRF_TOKEN": "8c8c452d-76d5-4eee-ba9d-8dc66b08b6ba",
+    "ANTIGRAVITY_EDITOR_APP_ROOT": "c:\\Users\\vedan\\AppData\\Local\\Programs\\Antigravity IDE\\resources\\app",
+    "ANTIGRAVITY_LS_ADDRESS": "localhost:56031",
+    "ANTIGRAVITY_SOURCE_METADATA": "{\"tool\":{\"conversationId\":\"0e184910-68c0-430f-8295-d2be3be6e673\",\"stepIndex\":19,\"toolCall\":{\"id\":\"toolu_vrtx_01SP7pFyi3fxUkUfc71nXfz9\",\"name\":\"run_command\",\"argumentsJson\":\"{\\\"CommandLine\\\":\\\"npx nx run-many --target=dev --projects=frontend,caretaker\\\",\\\"Cwd\\\":\\\"d:\\\\\\\\OneDrive\\\\\\\\Desktop\\\\\\\\Omega\\\",\\\"WaitMsBeforeAsync\\\":5000,\\\"toolAction\\\":\\\"Starting frontend apps\\\",\\\"toolSummary\\\":\\\"Frontend apps\\\"}\",\"originalName\":\"run_command\"}}}",
+    "ANTIGRAVITY_TRAJECTORY_ID": "4583e962-23e8-4fc9-917d-b2042a54bdcc",
+    "APPDATA": "C:\\Users\\vedan\\AppData\\Roaming",
+    "CHROME_CRASHPAD_PIPE_NAME": "\\\\.\\pipe\\crashpad_25408_BGUFLSHDHPBEPNCH",
+    "COLOR": "0",
+    "CommonProgramFiles": "C:\\Program Files\\Common Files",
+    "CommonProgramFiles(x86)": "C:\\Program Files (x86)\\Common Files",
+    "CommonProgramW6432": "C:\\Program Files\\Common Files",
+    "COMPUTERNAME": "VEDANT",
+    "ComSpec": "C:\\WINDOWS\\system32\\cmd.exe",
+    "CURL_CA_BUNDLE": "C:\\Program Files\\PostgreSQL\\17\\ssl\\certs\\ca-bundle.crt",
+    "DriverData": "C:\\Windows\\System32\\Drivers\\DriverData",
+    "EDITOR": "C:\\WINDOWS\\notepad.exe",
+    "EFC_12424_1262719628": "1",
+    "EFC_12424_1592913036": "1",
+    "EFC_12424_2283032206": "1",
+    "EFC_12424_2775293581": "1",
+    "EFC_12424_3789132940": "1",
+    "EFC_12424_4126798990": "1",
+    "FPS_BROWSER_APP_PROFILE_STRING": "Internet Explorer",
+    "FPS_BROWSER_USER_PROFILE_STRING": "Default",
+    "GDAL_DATA": "C:\\Program Files\\PostgreSQL\\17\\gdal-data",
+    "Ghostscript": "C:\\Program Files\\gs\\gs9.09\\bin",
+    "HOME": "C:\\Users\\vedan",
+    "HOMEDRIVE": "C:",
+    "HOMEPATH": "\\Users\\vedan",
+    "IGCCSVC_DB": "AQAAANCMnd8BFdERjHoAwE/Cl+sBAAAAH4mSBKgC10Cp22q30mW6rwQAAAACAAAAAAAQZgAAAAEAACAAAABA/z1EUWicrm8deMS1outbJ1vvGzSiG6Qw/alFi001SQAAAAAOgAAAAAIAACAAAADis22l2L02ydG4TomNG2w188p6zdlTGv0UsMvI9vtk6mAAAABKOzob7eR/J/fDMvhnnuqPernkYVlhooTbThjxXQh3lb7np3kLWAS+1X/VAtDztWVGJ0AudNUHlWseaWDFnHwxxxi+IGIAGN7Z8sQBL7yn02EexTB4MS8CevprE1u9EjBAAAAAc2Iyw+dQM49BGP8owf7vujT0NZ+Db8jZMnuMCqB3FvzjuchU9LVMZ+s160DFUwXM/HFPUockDZ8VBvhpxyRPbA==",
+    "INIT_CWD": "D:\\OneDrive\\Desktop\\Omega",
+    "LOCALAPPDATA": "C:\\Users\\vedan\\AppData\\Local",
+    "LOGONSERVER": "\\\\VEDANT",
+    "Mongodb": "C:\\Program Files\\MongoDB\\Server\\8.2",
+    "NODE": "C:\\Program Files\\nodejs\\node.exe",
+    "npm_command": "exec",
+    "npm_config_cache": "C:\\Users\\vedan\\AppData\\Local\\npm-cache",
+    "npm_config_globalconfig": "C:\\Users\\vedan\\AppData\\Roaming\\npm\\etc\\npmrc",
+    "npm_config_global_prefix": "C:\\Users\\vedan\\AppData\\Roaming\\npm",
+    "npm_config_init_module": "C:\\Users\\vedan\\.npm-init.js",
+    "npm_config_local_prefix": "D:\\OneDrive\\Desktop\\Omega",
+    "npm_config_node_gyp": "C:\\Users\\vedan\\AppData\\Roaming\\npm\\node_modules\\npm\\node_modules\\node-gyp\\bin\\node-gyp.js",
+    "npm_config_noproxy": "",
+    "npm_config_npm_version": "11.1.0",
+    "npm_config_prefix": "C:\\Users\\vedan\\AppData\\Roaming\\npm",
+    "npm_config_userconfig": "C:\\Users\\vedan\\.npmrc",
+    "npm_config_user_agent": "npm/11.1.0 node/v22.22.0 win32 x64 workspaces/false",
+    "npm_execpath": "C:\\Users\\vedan\\AppData\\Roaming\\npm\\node_modules\\npm\\bin\\npm-cli.js",
+    "npm_lifecycle_event": "npx",
+    "npm_lifecycle_script": "nx",
+    "npm_node_execpath": "C:\\Program Files\\nodejs\\node.exe",
+    "npm_package_json": "D:\\OneDrive\\Desktop\\Omega\\package.json",
+    "npm_package_name": "omega",
+    "npm_package_version": "1.0.0",
+    "NUMBER_OF_PROCESSORS": "12",
+    "NX_ANALYTICS_SESSION_ID": "eeeeaf6b-d394-4eec-a3cb-f443e2b20ca6",
+    "NX_CLI_SET": "true",
+    "NX_LOAD_DOT_ENV_FILES": "true",
+    "NX_TUI": "false",
+    "NX_VERBOSE_LOGGING": "false",
+    "OneDrive": "C:\\Users\\vedan\\OneDrive",
+    "OnlineServices": "Online Services",
+    "OPENSSL_CONF": "C:\\Program Files\\PostgreSQL\\psqlODBC\\etc\\openssl.cnf",
+    "OS": "Windows_NT",
+    "PATH": "D:\\OneDrive\\Desktop\\Omega\\node_modules\\.bin;D:\\OneDrive\\Desktop\\Omega\\node_modules\\.bin;D:\\OneDrive\\Desktop\\node_modules\\.bin;D:\\OneDrive\\node_modules\\.bin;D:\\node_modules\\.bin;C:\\Users\\vedan\\AppData\\Roaming\\npm\\node_modules\\npm\\node_modules\\@npmcli\\run-script\\lib\\node-gyp-bin;C:/Users/vedan/.gemini/antigravity-ide/bin;C:\\Program Files\\Eclipse Adoptium\\jdk-17.0.18.8-hotspot\\bin;C:\\ProgramData\\Oracle\\Java\\javapath;E:\\oracle\\product\\10.2.0\\db_1\\bin;C:\\windows\\system32;C:\\windows;C:\\windows\\System32\\Wbem;C:\\windows\\System32\\WindowsPowerShell\\v1.0\\;C:\\windows\\System32\\OpenSSH\\;C:\\Program Files (x86)\\NVIDIA Corporation\\PhysX\\Common;C:\\Users\\Administrator\\AppData\\Local\\Microsoft\\WindowsApps;C:\\Program Files\\HP\\OMEN-Broadcast\\Common;C:\\Program Files\\NVIDIA Corporation\\NVIDIA app\\NvDLISR;C:\\Program Files\\dotnet\\;C:\\WINDOWS\\system32;C:\\WINDOWS;C:\\WINDOWS\\System32\\Wbem;C:\\WINDOWS\\System32\\WindowsPowerShell\\v1.0\\;C:\\WINDOWS\\System32\\OpenSSH\\;C:\\Program Files\\Microsoft SQL Server\\170\\Tools\\Binn\\;C:\\Program Files\\Microsoft SQL Server\\Client SDK\\ODBC\\170\\Tools\\Binn\\;F:\\Git\\cmd;F:\\Git\\mingw64\\bin;F:\\Git\\usr\\bin;C:\\Program Files\\nodejs\\;C:\\Program Files\\GitHub CLI\\;C:\\Program Files\\Tailscale\\;C:\\Users\\vedan\\.local\\bin;c:\\Users\\vedan\\AppData\\Local\\Programs\\Trae\\bin;C:\\Users\\vedan\\AppData\\Local\\Programs\\Python\\Launcher\\;C:\\Users\\vedan\\AppData\\Local\\Programs\\Python\\Python39\\Scripts\\;C:\\Users\\vedan\\AppData\\Local\\Programs\\Python\\Python39\\;C:\\Users\\vedan\\AppData\\Local\\Microsoft\\WindowsApps;C:\\MinGW\\bin;%PyCharm%;C:\\Users\\vedan\\Downloads\\jdk-23.0.1;C:\\Users\\vedan\\.dotnet\\tools;C:\\xampp\\mysql\\bin;C:\\xampp\\php;C:\\Program Files\\gs\\gs9.09\\bin;C:\\msys64\\ucrt64\\bin;C:\\Users\\vedan\\Downloads\\jdk-23_windows-x64_bin.zip\\jdk-23.0.1\\bin;C:\\Program Files\\Java\\jdk-24\\bin;C:\\MinGW\\bin;C:\\Program Files\\PostgreSQL\\17\\bin;C:\\Users\\vedan\\AppData\\Local\\Programs\\Microsoft VS Code\\bin;C:\\Users\\vedan\\AppData\\Roaming\\npm;C:\\Users\\vedan\\AppData\\Local\\Programs\\Antigravity;C:\\Users\\vedan\\AppData\\Roaming\\.minecraft\\runtime\\java-runtime-gamma\\windows\\java-runtime-gamma\\bin\\javaw.exe;C:\\Program Files\\Eclipse Adoptium\\jdk-17.0.18.8-hotspot\\bin\\javaw.exe;C:\\Users\\vedan\\AppData\\Local\\Programs\\Antigravity IDE\\bin;D:\\Antigravity IDE\\bin",
+    "PATHEXT": ".COM;.EXE;.BAT;.CMD;.VBS;.VBE;.JS;.JSE;.WSF;.WSH;.MSC;.CPL",
+    "PERL5LIB": "E:\\oracle\\product\\10.2.0\\db_1\\perl\\5.8.3\\lib\\MSWin32-x86;E:\\oracle\\product\\10.2.0\\db_1\\perl\\5.8.3\\lib;E:\\oracle\\product\\10.2.0\\db_1\\perl\\5.8.3\\lib\\MSWin32-x86;E:\\oracle\\product\\10.2.0\\db_1\\perl\\site\\5.8.3;E:\\oracle\\product\\10.2.0\\db_1\\perl\\site\\5.8.3\\lib;E:\\oracle\\product\\10.2.0\\db_1\\sysman\\admin\\scripts;",
+    "PHP": "C:\\php-8.4.3",
+    "PIP_CERT": "C:\\Users\\vedan\\AppData\\Local\\Programs\\Python\\Python39\\Lib\\site-packages\\certifi\\cacert.pem",
+    "platformcode": "M7",
+    "POSTGIS_ENABLE_OUTDB_RASTERS": "1",
+    "POSTGIS_GDAL_ENABLED_DRIVERS": "ENABLE_ALL",
+    "PROCESSOR_ARCHITECTURE": "AMD64",
+    "PROCESSOR_IDENTIFIER": "Intel64 Family 6 Model 154 Stepping 3, GenuineIntel",
+    "PROCESSOR_LEVEL": "6",
+    "PROCESSOR_REVISION": "9a03",
+    "ProgramData": "C:\\ProgramData",
+    "ProgramFiles": "C:\\Program Files",
+    "ProgramFiles(x86)": "C:\\Program Files (x86)",
+    "ProgramW6432": "C:\\Program Files",
+    "PROJ_LIB": "C:\\Program Files\\PostgreSQL\\17\\share\\contrib\\postgis-3.5\\proj",
+    "PROMPT": "$P$G",
+    "PSModulePath": "D:\\OneDrive\\Dokumen\\WindowsPowerShell\\Modules;C:\\Program Files\\WindowsPowerShell\\Modules;C:\\WINDOWS\\system32\\WindowsPowerShell\\v1.0\\Modules",
+    "PUBLIC": "C:\\Users\\Public",
+    "RegionCode": "APJ",
+    "REQUESTS_CA_BUNDLE": "C:\\Users\\vedan\\AppData\\Local\\Programs\\Python\\Python39\\lib\\site-packages\\certifi\\cacert.pem",
+    "SESSIONNAME": "Console",
+    "SSL_CERT_FILE": "C:\\Users\\vedan\\AppData\\Local\\Programs\\Python\\Python39\\lib\\site-packages\\certifi\\cacert.pem",
+    "SystemDrive": "C:",
+    "SystemRoot": "C:\\WINDOWS",
+    "TEMP": "C:\\Users\\vedan\\AppData\\Local\\Temp",
+    "TMP": "C:\\Users\\vedan\\AppData\\Local\\Temp",
+    "USERDOMAIN": "VEDANT",
+    "USERDOMAIN_ROAMINGPROFILE": "VEDANT",
+    "USERNAME": "vedan",
+    "USERPROFILE": "C:\\Users\\vedan",
+    "VSCODE_CODE_CACHE_PATH": "C:\\Users\\vedan\\AppData\\Roaming\\Antigravity IDE\\CachedData\\e0b7a2bcf575cfba10528c4e7c10bd3ce2d7769a",
+    "VSCODE_CWD": "C:\\Users\\vedan\\AppData\\Local\\Programs\\Antigravity IDE",
+    "VSCODE_IPC_HOOK": "\\\\.\\pipe\\27581ec2-1.107.0-main-sock",
+    "VSCODE_NLS_CONFIG": "{\"userLocale\":\"en-us\",\"osLocale\":\"en-in\",\"resolvedLanguage\":\"en\",\"defaultMessagesFile\":\"C:\\\\Users\\\\vedan\\\\AppData\\\\Local\\\\Programs\\\\Antigravity IDE\\\\resources\\\\app\\\\out\\\\nls.messages.json\",\"locale\":\"en-us\",\"availableLanguages\":{}}",
+    "VSCODE_PID": "25408",
+    "windir": "C:\\WINDOWS",
+    "ZES_ENABLE_SYSMAN": "1",
+    "__G:X_VENDOR_LIBRARY_NAME": "nvidia",
+    "__NV_PRIME_RENDER_OFFLOAD": "1",
+    "__PSLockDownPolicy": "0"
+  },
+  "sharedObjects": [
+    "C:\\Program Files\\nodejs\\node.exe",
+    "C:\\WINDOWS\\SYSTEM32\\ntdll.dll",
+    "C:\\WINDOWS\\System32\\KERNEL32.DLL",
+    "C:\\WINDOWS\\System32\\KERNELBASE.dll",
+    "C:\\WINDOWS\\System32\\WS2_32.dll",
+    "C:\\WINDOWS\\System32\\ucrtbase.dll",
+    "C:\\WINDOWS\\SYSTEM32\\dbghelp.dll",
+    "C:\\WINDOWS\\System32\\RPCRT4.dll",
+    "C:\\WINDOWS\\System32\\combase.dll",
+    "C:\\WINDOWS\\System32\\CRYPT32.dll",
+    "C:\\WINDOWS\\System32\\OLEAUT32.dll",
+    "C:\\WINDOWS\\System32\\msvcp_win.dll",
+    "C:\\WINDOWS\\System32\\ADVAPI32.dll",
+    "C:\\WINDOWS\\System32\\msvcrt.dll",
+    "C:\\WINDOWS\\System32\\sechost.dll",
+    "C:\\WINDOWS\\System32\\USER32.dll",
+    "C:\\WINDOWS\\System32\\win32u.dll",
+    "C:\\WINDOWS\\System32\\GDI32.dll",
+    "C:\\WINDOWS\\System32\\gdi32full.dll",
+    "C:\\WINDOWS\\System32\\ole32.dll",
+    "C:\\WINDOWS\\System32\\SHELL32.dll",
+    "C:\\WINDOWS\\SYSTEM32\\IPHLPAPI.DLL",
+    "C:\\WINDOWS\\SYSTEM32\\WINMM.dll",
+    "C:\\WINDOWS\\SYSTEM32\\USERENV.dll",
+    "C:\\WINDOWS\\SYSTEM32\\dbgcore.DLL",
+    "C:\\WINDOWS\\SYSTEM32\\CRYPTBASE.DLL",
+    "C:\\WINDOWS\\System32\\IMM32.DLL",
+    "C:\\WINDOWS\\SYSTEM32\\powrprof.dll",
+    "C:\\WINDOWS\\SYSTEM32\\UMPDC.dll",
+    "C:\\WINDOWS\\system32\\uxtheme.dll",
+    "C:\\WINDOWS\\system32\\mswsock.dll",
+    "C:\\WINDOWS\\SYSTEM32\\CRYPTSP.dll",
+    "C:\\WINDOWS\\system32\\rsaenh.dll",
+    "C:\\WINDOWS\\System32\\bcryptPrimitives.dll",
+    "C:\\WINDOWS\\SYSTEM32\\kernel.appcore.dll",
+    "C:\\WINDOWS\\SYSTEM32\\profapi.dll",
+    "C:\\WINDOWS\\SYSTEM32\\SspiCli.dll",
+    "\\\\?\\C:\\Users\\vedan\\AppData\\Local\\Temp\\nx-native-file-cache-e508462\\23.0.1-nx.win32-x64-msvc.node",
+    "C:\\WINDOWS\\System32\\psapi.dll",
+    "C:\\WINDOWS\\SYSTEM32\\pdh.dll",
+    "C:\\WINDOWS\\SYSTEM32\\bcrypt.dll",
+    "C:\\WINDOWS\\System32\\perfos.dll",
+    "C:\\WINDOWS\\SYSTEM32\\pfclient.dll",
+    "C:\\WINDOWS\\SYSTEM32\\DNSAPI.dll",
+    "C:\\WINDOWS\\SYSTEM32\\DSPARSE.dll",
+    "C:\\WINDOWS\\System32\\NSI.dll",
+    "C:\\Windows\\System32\\rasadhlp.dll",
+    "C:\\WINDOWS\\System32\\fwpuclnt.dll",
+    "C:\\WINDOWS\\SYSTEM32\\dhcpcsvc6.DLL",
+    "C:\\WINDOWS\\SYSTEM32\\dhcpcsvc.DLL",
+    "C:\\WINDOWS\\system32\\napinsp.dll",
+    "C:\\WINDOWS\\System32\\winrnr.dll",
+    "C:\\WINDOWS\\system32\\nlansp_c.dll",
+    "C:\\WINDOWS\\system32\\wshbth.dll"
+  ]
+}

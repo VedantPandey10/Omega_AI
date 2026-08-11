@@ -8,13 +8,13 @@ import "@tensorflow/tfjs-converter";
 interface FaceTrackerProps {
     onCoords: (x: number, y: number) => void;
     onBlink: () => void;
+    active: boolean;
 }
 
-export default function FaceTracker({ onCoords, onBlink }: FaceTrackerProps) {
+export default function FaceTracker({ onCoords, onBlink, active }: FaceTrackerProps) {
     const videoRef = useRef<HTMLVideoElement>(null);
     const canvasRef = useRef<HTMLCanvasElement>(null);
     const [detector, setDetector] = useState<faceLandmarksDetection.FaceLandmarksDetector | null>(null);
-    const [loadingStatus, setLoadingStatus] = useState("Initializing AI...");
     const [error, setError] = useState<string | null>(null);
 
     const lastBlinkTime = useRef<number>(0);
@@ -27,33 +27,38 @@ export default function FaceTracker({ onCoords, onBlink }: FaceTrackerProps) {
     }, [onCoords, onBlink]);
 
     useEffect(() => {
+        if (!active) return;
         const init = async () => {
             try {
-                setLoadingStatus("Waking up GPU...");
-                await tf.setBackend('webgl');
+                console.log("Initializing AI...");
+                try {
+                    await tf.setBackend('webgl');
+                } catch (e) {
+                    console.warn("WebGL not available, falling back to CPU");
+                    await tf.setBackend('cpu');
+                }
                 await tf.ready();
+                console.log("TFJS ready, loading model...");
 
-                setLoadingStatus("Downloading Face Mesh...");
                 const model = faceLandmarksDetection.SupportedModels.MediaPipeFaceMesh;
                 const detectorConfig = {
                     runtime: 'tfjs' as const,
                     refineLandmarks: true
                 };
 
-
                 const newDetector = await faceLandmarksDetection.createDetector(model, detectorConfig);
                 setDetector(newDetector);
-                setLoadingStatus("Ready!");
+                console.log("AI Detector initialized.");
             } catch (e: any) {
                 console.error("Init Error:", e);
                 setError(`Failed to start AI: ${e.message || "Unknown error"}`);
             }
         };
         init();
-    }, []);
+    }, [active]);
 
     useEffect(() => {
-        if (!detector) return;
+        if (!detector || !active) return;
 
         let animationId: number;
         let stream: MediaStream | null = null;
@@ -61,18 +66,33 @@ export default function FaceTracker({ onCoords, onBlink }: FaceTrackerProps) {
         const setupCamera = async () => {
             if (!videoRef.current) return;
             try {
+                if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+                    throw new Error("Camera API not available. Ensure you are using HTTPS or localhost.");
+                }
+
+                console.log("Requesting camera access...");
                 stream = await navigator.mediaDevices.getUserMedia({
-                    video: { width: 640, height: 480 },
+                    video: { 
+                        facingMode: "user",
+                        width: { ideal: 640 },
+                        height: { ideal: 480 }
+                    },
                     audio: false,
                 });
+                console.log("Camera stream obtained.");
                 videoRef.current.srcObject = stream;
                 await new Promise((resolve) => {
                     if (!videoRef.current) return;
-                    videoRef.current.onloadedmetadata = () => resolve(true);
+                    videoRef.current.onloadedmetadata = () => {
+                        console.log("Camera metadata loaded.");
+                        resolve(true);
+                    };
                 });
-                videoRef.current.play();
+                await videoRef.current.play();
+                console.log("Camera playing.");
             } catch (e: any) {
-                setError(`Camera Error: ${e.message || "Access denied"}`);
+                console.error("Camera Error:", e);
+                setError(`CAMERA_ERROR: ${e.message || "ACCESS_DENIED"}. Please check permissions and ensure you are on localhost/HTTPS.`);
             }
         };
 
@@ -84,36 +104,34 @@ export default function FaceTracker({ onCoords, onBlink }: FaceTrackerProps) {
             }
 
             try {
-                const faces = await detector.estimateFaces(videoRef.current, { flipHorizontal: true });
+                // Use flipHorizontal: false because we flip the entire container via CSS or individual elements
+                // Actually, let's keep it false and handle mirroring in CSS/Canvas for consistency
+                const faces = await detector.estimateFaces(videoRef.current, { flipHorizontal: false });
                 const ctx = canvasRef.current.getContext("2d");
                 if (!ctx) return;
 
-                ctx.save();
-                ctx.scale(-1, 1);
-                ctx.translate(-canvasRef.current.width, 0);
-                ctx.drawImage(videoRef.current, 0, 0, canvasRef.current.width, canvasRef.current.height);
-                ctx.restore();
+                ctx.clearRect(0, 0, canvasRef.current.width, canvasRef.current.height);
 
                 if (faces.length > 0) {
                     const face = faces[0];
-                    // Nose tip is index 4
                     const nose = face.keypoints[4];
 
-                    // Normalize coordinates (0-1)
-                    const normX = nose.x / videoRef.current.videoWidth;
-                    const normY = nose.y / videoRef.current.videoHeight;
+                    const vw = videoRef.current.videoWidth;
+                    const vh = videoRef.current.videoHeight;
 
-                    // Ergonomic Mapping: 
-                    // 1. Shift vertical center down by 0.2
-                    // 2. Increase vertical sensitivity by 1.5x to reduce neck movement
-                    const ergonomicY = (normY - 0.5) * 1.5 + 0.5 + 0.2;
+                    if (vw > 0 && vh > 0) {
+                        const normX = nose.x / vw;
+                        const normY = nose.y / vh;
 
-                    // Constrain to [0, 1] range
-                    const finalY = Math.max(0, Math.min(1, ergonomicY));
+                        // Mirrored X for cursor control because video is mirrored
+                        const mirroredX = 1 - normX;
 
-                    onCoordsRef.current(normX, finalY);
+                        const ergonomicY = (normY - 0.5) * 1.5 + 0.5 + 0.2;
+                        const finalY = Math.max(0, Math.min(1, ergonomicY));
 
-                    // Improved Blink Detection (EAR-like check)
+                        onCoordsRef.current(mirroredX, finalY);
+                    }
+
                     const leftUpper = face.keypoints[159];
                     const leftLower = face.keypoints[145];
                     const rightUpper = face.keypoints[386];
@@ -122,7 +140,6 @@ export default function FaceTracker({ onCoords, onBlink }: FaceTrackerProps) {
                     const leftDist = Math.sqrt(Math.pow(leftUpper.x - leftLower.x, 2) + Math.pow(leftUpper.y - leftLower.y, 2));
                     const rightDist = Math.sqrt(Math.pow(rightUpper.x - rightLower.x, 2) + Math.pow(rightUpper.y - rightLower.y, 2));
 
-                    // If either eye is closed enough (Threshold: 6)
                     if (leftDist < 6 || rightDist < 6) {
                         const now = Date.now();
                         if (now - lastBlinkTime.current > 600) {
@@ -131,18 +148,21 @@ export default function FaceTracker({ onCoords, onBlink }: FaceTrackerProps) {
                         }
                     }
 
-
-
-                    ctx.fillStyle = "#ffffff";
+                    // Cyberpunk Face Mesh Style
+                    ctx.fillStyle = "rgba(0, 240, 255, 0.6)";
                     face.keypoints.forEach((kp, idx) => {
-                        if (idx === 4) ctx.fillStyle = "#764ba2"; // Highlight nose
-                        else ctx.fillStyle = "#ffffff";
-
-                        ctx.beginPath();
-                        const mirroredX = canvasRef.current!.width - kp.x;
-                        ctx.arc(mirroredX, kp.y, 1, 0, 2 * Math.PI);
-                        ctx.fill();
+                        if (idx % 3 === 0) { 
+                            ctx.beginPath();
+                            ctx.arc(kp.x, kp.y, 1.2, 0, 2 * Math.PI);
+                            ctx.fill();
+                        }
                     });
+
+                    // Highlight nose pointer source
+                    ctx.fillStyle = "#ff0055";
+                    ctx.beginPath();
+                    ctx.arc(nose.x, nose.y, 4, 0, 2 * Math.PI);
+                    ctx.fill();
                 }
             } catch (e) {
                 console.error("Frame detection failed", e);
@@ -158,24 +178,42 @@ export default function FaceTracker({ onCoords, onBlink }: FaceTrackerProps) {
                 stream.getTracks().forEach(track => track.stop());
             }
         };
-    }, [detector]);
+    }, [detector, active]);
 
     return (
-        <div className="face-tracker">
-            {!detector && !error && (
-                <div className="loading-overlay">
-                    <div className="spinner"></div>
-                    <p>{loadingStatus}</p>
-                </div>
-            )}
-            {error ? (
-                <div className="error">{error}</div>
-            ) : (
-                <>
-                    <video ref={videoRef} style={{ display: "none" }} width="640" height="480" playsInline muted />
-                    <canvas ref={canvasRef} width="640" height="480" />
-                </>
-            )}
-        </div>
+        <>
+            {!detector && active && !error && <div className="loading" style={{ position: "absolute", color: "#00f0ff", fontSize: "0.8rem" }}>LOADING AI MODULES...</div>}
+            {error && <div className="error" style={{ color: "#ff4b4b", padding: "20px", fontSize: "0.8rem", textAlign: "center" }}>{error}</div>}
+            <video
+                ref={videoRef}
+                style={{
+                    width: "100%",
+                    height: "100%",
+                    objectFit: "cover",
+                    transform: "scaleX(-1)",
+                    opacity: active ? 1.0 : 0,
+                    transition: "opacity 0.5s ease"
+                }}
+                width="640"
+                height="480"
+                playsInline
+                muted
+            />
+            <canvas
+                ref={canvasRef}
+                width="640"
+                height="480"
+                style={{
+                    position: "absolute",
+                    top: 0,
+                    left: 0,
+                    width: "100%",
+                    height: "100%",
+                    transform: "scaleX(-1)",
+                    opacity: active ? 1 : 0,
+                    pointerEvents: "none"
+                }}
+            />
+        </>
     );
 }

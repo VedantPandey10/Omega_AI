@@ -1,0 +1,702 @@
+{
+  "version": "6.0",
+  "nxVersion": "23.0.1",
+  "pathMappings": {},
+  "nxJsonPlugins": [],
+  "fileMap": {
+    "nonProjectFiles": [
+      {
+        "file": "backend/services/gemini_service.py",
+        "hash": "10773295257826159143"
+      },
+      {
+        "file": "nx.json",
+        "hash": "5584517011574260215"
+      },
+      {
+        "file": "pyrightconfig.json",
+        "hash": "14676618114034797372"
+      },
+      {
+        "file": "backend/config.py",
+        "hash": "14862437319974442279"
+      },
+      {
+        "file": "README.md",
+        "hash": "14406840070507052615"
+      },
+      {
+        "file": "backend/api/memory.py",
+        "hash": "3776342320053275037"
+      },
+      {
+        "file": "backend/services/context_service.py",
+        "hash": "18192192988008586411"
+      },
+      {
+        "file": "backend/api/__init__.py",
+        "hash": "4825470382103437839"
+      },
+      {
+        "file": "package-lock.json",
+        "hash": "1097717422198579254"
+      },
+      {
+        "file": "backend/api/websocket.py",
+        "hash": "1267737018494441157"
+      },
+      {
+        "file": "backend/services/memory_extractor.py",
+        "hash": "6825055485293587382"
+      },
+      {
+        "file": "backend/database/connection.py",
+        "hash": "14737613781369449052"
+      },
+      {
+        "file": "pyrightconfig.json.bak",
+        "hash": "5852139157724852142"
+      },
+      {
+        "file": "backend/api/caregiver.py",
+        "hash": "12501910136738208193"
+      },
+      {
+        "file": "backend/database/__init__.py",
+        "hash": "3590566433327336809"
+      },
+      {
+        "file": "backend/requirements.txt",
+        "hash": "2557580095239800718"
+      },
+      {
+        "file": ".gitignore",
+        "hash": "802070469860694601"
+      },
+      {
+        "file": "backend/api/chat.py",
+        "hash": "14615557379540530888"
+      },
+      {
+        "file": "backend/services/auth_service.py",
+        "hash": "5521191123685697586"
+      },
+      {
+        "file": "backend/services/ai_service.py",
+        "hash": "3234060183844858652"
+      },
+      {
+        "file": "backend/services/__init__.py",
+        "hash": "13875135681739930798"
+      },
+      {
+        "file": ".vscode/settings.json",
+        "hash": "16327563209857327008"
+      },
+      {
+        "file": "backend/api/settings.py",
+        "hash": "9037868656220573477"
+      },
+      {
+        "file": "package.json",
+        "hash": "13520893465302373302"
+      },
+      {
+        "file": "backend/api/auth.py",
+        "hash": "4973136122924141792"
+      },
+      {
+        "file": "backend/services/chat_service.py",
+        "hash": "1798851183094076847"
+      },
+      {
+        "file": "backend/main.py",
+        "hash": "17539346054224590099"
+      },
+      {
+        "file": "backend/models/__init__.py",
+        "hash": "5965499687864607506"
+      },
+      {
+        "file": "backend/models/db_models.py",
+        "hash": "8694598280065584943"
+      },
+      {
+        "file": "backend/pyrightconfig.json",
+        "hash": "16373081699847876518"
+      },
+      {
+        "file": "backend/models/schemas.py",
+        "hash": "6795558429141095237"
+      }
+    ],
+    "projectFileMap": {
+      "caretaker": [
+        {
+          "file": "caretaker/.gitignore",
+          "hash": "13046175384202504187"
+        },
+        {
+          "file": "caretaker/.oxlintrc.json",
+          "hash": "9506831065422561321"
+        },
+        {
+          "file": "caretaker/README.md",
+          "hash": "14128566299599420206"
+        },
+        {
+          "file": "caretaker/index.html",
+          "hash": "9639315532015143814"
+        },
+        {
+          "file": "caretaker/package-lock.json",
+          "hash": "8086908411210118921"
+        },
+        {
+          "file": "caretaker/package.json",
+          "hash": "14615272176158160967",
+          "deps": [
+            "npm:@tailwindcss/vite@4.3.2",
+            "npm:@types/node@24.13.2",
+            "npm:@types/react@19.2.17",
+            "npm:@types/react-dom@19.2.3",
+            "npm:@vitejs/plugin-react@6.0.3",
+            "npm:oxlint@1.73.0",
+            "npm:tailwindcss@4.3.2",
+            "npm:typescript@6.0.3",
+            "npm:vite@8.1.3",
+            "npm:lucide-react@1.23.0",
+            "npm:react@19.2.7",
+            "npm:react-dom@19.2.7",
+            "npm:react-router-dom@7.18.1",
+            "npm:recharts@3.9.2"
+          ]
+        },
+        {
+          "file": "caretaker/public/favicon.svg",
+          "hash": "9681363740239943431"
+        },
+        {
+          "file": "caretaker/public/icons.svg",
+          "hash": "12690649164411559435"
+        },
+        {
+          "file": "caretaker/src/App.css",
+          "hash": "18125914695151215779"
+        },
+        {
+          "file": "caretaker/src/App.tsx",
+          "hash": "7424915211189440189"
+        },
+        {
+          "file": "caretaker/src/assets/hero.png",
+          "hash": "8887776959365123467"
+        },
+        {
+          "file": "caretaker/src/assets/react.svg",
+          "hash": "16069471864800376455"
+        },
+        {
+          "file": "caretaker/src/assets/vite.svg",
+          "hash": "6723104814466855237"
+        },
+        {
+          "file": "caretaker/src/components/ActivityFeed.tsx",
+          "hash": "9056413146714643177"
+        },
+        {
+          "file": "caretaker/src/components/Charts.tsx",
+          "hash": "14593876067584090713"
+        },
+        {
+          "file": "caretaker/src/components/Sidebar.tsx",
+          "hash": "12050069001647561259"
+        },
+        {
+          "file": "caretaker/src/index.css",
+          "hash": "15159458536198144031"
+        },
+        {
+          "file": "caretaker/src/main.tsx",
+          "hash": "11038211546439381838"
+        },
+        {
+          "file": "caretaker/src/pages/Dashboard.tsx",
+          "hash": "4016536935924135482"
+        },
+        {
+          "file": "caretaker/src/pages/PatientDetail.tsx",
+          "hash": "5059520774554725657"
+        },
+        {
+          "file": "caretaker/tsconfig.app.json",
+          "hash": "723432853782723722"
+        },
+        {
+          "file": "caretaker/tsconfig.json",
+          "hash": "2365188958523842680"
+        },
+        {
+          "file": "caretaker/tsconfig.node.json",
+          "hash": "11630970182584720633"
+        },
+        {
+          "file": "caretaker/vite.config.ts",
+          "hash": "9449854347197634183"
+        }
+      ],
+      "omega-frontend": [
+        {
+          "file": "frontend/.gitignore",
+          "hash": "13046175384202504187"
+        },
+        {
+          "file": "frontend/README.md",
+          "hash": "6529887400882112953"
+        },
+        {
+          "file": "frontend/android/.gitignore",
+          "hash": "16088808965373471785"
+        },
+        {
+          "file": "frontend/android/app/.gitignore",
+          "hash": "3800628318224317187"
+        },
+        {
+          "file": "frontend/android/app/build.gradle",
+          "hash": "1468845000499115723"
+        },
+        {
+          "file": "frontend/android/app/capacitor.build.gradle",
+          "hash": "7277763621314201657"
+        },
+        {
+          "file": "frontend/android/app/proguard-rules.pro",
+          "hash": "16319704539319765030"
+        },
+        {
+          "file": "frontend/android/app/src/androidTest/java/com/getcapacitor/myapp/ExampleInstrumentedTest.java",
+          "hash": "1280125089554780403"
+        },
+        {
+          "file": "frontend/android/app/src/main/AndroidManifest.xml",
+          "hash": "405177259039786717"
+        },
+        {
+          "file": "frontend/android/app/src/main/java/com/omega/app/MainActivity.java",
+          "hash": "8207320180331459892"
+        },
+        {
+          "file": "frontend/android/app/src/main/res/drawable-land-hdpi/splash.png",
+          "hash": "12618218220193540786"
+        },
+        {
+          "file": "frontend/android/app/src/main/res/drawable-land-mdpi/splash.png",
+          "hash": "13354102016025079206"
+        },
+        {
+          "file": "frontend/android/app/src/main/res/drawable-land-xhdpi/splash.png",
+          "hash": "16928120350772912315"
+        },
+        {
+          "file": "frontend/android/app/src/main/res/drawable-land-xxhdpi/splash.png",
+          "hash": "8114284271146720243"
+        },
+        {
+          "file": "frontend/android/app/src/main/res/drawable-land-xxxhdpi/splash.png",
+          "hash": "10648225290896133372"
+        },
+        {
+          "file": "frontend/android/app/src/main/res/drawable-port-hdpi/splash.png",
+          "hash": "7870574596552345396"
+        },
+        {
+          "file": "frontend/android/app/src/main/res/drawable-port-mdpi/splash.png",
+          "hash": "512985810174291431"
+        },
+        {
+          "file": "frontend/android/app/src/main/res/drawable-port-xhdpi/splash.png",
+          "hash": "13168839858812363171"
+        },
+        {
+          "file": "frontend/android/app/src/main/res/drawable-port-xxhdpi/splash.png",
+          "hash": "1546567578093946022"
+        },
+        {
+          "file": "frontend/android/app/src/main/res/drawable-port-xxxhdpi/splash.png",
+          "hash": "7224188242308859997"
+        },
+        {
+          "file": "frontend/android/app/src/main/res/drawable-v24/ic_launcher_foreground.xml",
+          "hash": "16602625396055746895"
+        },
+        {
+          "file": "frontend/android/app/src/main/res/drawable/ic_launcher_background.xml",
+          "hash": "4055909962711590499"
+        },
+        {
+          "file": "frontend/android/app/src/main/res/drawable/splash.png",
+          "hash": "13354102016025079206"
+        },
+        {
+          "file": "frontend/android/app/src/main/res/layout/activity_main.xml",
+          "hash": "13540211242698942768"
+        },
+        {
+          "file": "frontend/android/app/src/main/res/mipmap-anydpi-v26/ic_launcher.xml",
+          "hash": "16176709064596667284"
+        },
+        {
+          "file": "frontend/android/app/src/main/res/mipmap-anydpi-v26/ic_launcher_round.xml",
+          "hash": "16176709064596667284"
+        },
+        {
+          "file": "frontend/android/app/src/main/res/mipmap-hdpi/ic_launcher.png",
+          "hash": "10700838889768688031"
+        },
+        {
+          "file": "frontend/android/app/src/main/res/mipmap-hdpi/ic_launcher_foreground.png",
+          "hash": "15163013499175324231"
+        },
+        {
+          "file": "frontend/android/app/src/main/res/mipmap-hdpi/ic_launcher_round.png",
+          "hash": "17762064175266230691"
+        },
+        {
+          "file": "frontend/android/app/src/main/res/mipmap-mdpi/ic_launcher.png",
+          "hash": "9342129704159603628"
+        },
+        {
+          "file": "frontend/android/app/src/main/res/mipmap-mdpi/ic_launcher_foreground.png",
+          "hash": "4133705743351324192"
+        },
+        {
+          "file": "frontend/android/app/src/main/res/mipmap-mdpi/ic_launcher_round.png",
+          "hash": "9039760806353812177"
+        },
+        {
+          "file": "frontend/android/app/src/main/res/mipmap-xhdpi/ic_launcher.png",
+          "hash": "15127275078370164788"
+        },
+        {
+          "file": "frontend/android/app/src/main/res/mipmap-xhdpi/ic_launcher_foreground.png",
+          "hash": "6222172872530160361"
+        },
+        {
+          "file": "frontend/android/app/src/main/res/mipmap-xhdpi/ic_launcher_round.png",
+          "hash": "16696879462706858720"
+        },
+        {
+          "file": "frontend/android/app/src/main/res/mipmap-xxhdpi/ic_launcher.png",
+          "hash": "5466540626246768150"
+        },
+        {
+          "file": "frontend/android/app/src/main/res/mipmap-xxhdpi/ic_launcher_foreground.png",
+          "hash": "6321943060948364586"
+        },
+        {
+          "file": "frontend/android/app/src/main/res/mipmap-xxhdpi/ic_launcher_round.png",
+          "hash": "14088589834205738071"
+        },
+        {
+          "file": "frontend/android/app/src/main/res/mipmap-xxxhdpi/ic_launcher.png",
+          "hash": "18428292913404649045"
+        },
+        {
+          "file": "frontend/android/app/src/main/res/mipmap-xxxhdpi/ic_launcher_foreground.png",
+          "hash": "11484431673195189447"
+        },
+        {
+          "file": "frontend/android/app/src/main/res/mipmap-xxxhdpi/ic_launcher_round.png",
+          "hash": "1772322197088498798"
+        },
+        {
+          "file": "frontend/android/app/src/main/res/values/ic_launcher_background.xml",
+          "hash": "9482601953118464086"
+        },
+        {
+          "file": "frontend/android/app/src/main/res/values/strings.xml",
+          "hash": "6174070472954276484"
+        },
+        {
+          "file": "frontend/android/app/src/main/res/values/styles.xml",
+          "hash": "17918612613785874663"
+        },
+        {
+          "file": "frontend/android/app/src/main/res/xml/file_paths.xml",
+          "hash": "14753087816109454837"
+        },
+        {
+          "file": "frontend/android/app/src/test/java/com/getcapacitor/myapp/ExampleUnitTest.java",
+          "hash": "11856600006954306230"
+        },
+        {
+          "file": "frontend/android/build.gradle",
+          "hash": "1146685552321149963"
+        },
+        {
+          "file": "frontend/android/capacitor.settings.gradle",
+          "hash": "4339195147533351513"
+        },
+        {
+          "file": "frontend/android/gradle.properties",
+          "hash": "2024862945433011340"
+        },
+        {
+          "file": "frontend/android/gradle/wrapper/gradle-wrapper.jar",
+          "hash": "5961704579857758315"
+        },
+        {
+          "file": "frontend/android/gradle/wrapper/gradle-wrapper.properties",
+          "hash": "9138322273023202310"
+        },
+        {
+          "file": "frontend/android/gradlew",
+          "hash": "2029539514094064532"
+        },
+        {
+          "file": "frontend/android/gradlew.bat",
+          "hash": "7267036690545437270"
+        },
+        {
+          "file": "frontend/android/settings.gradle",
+          "hash": "426215723856156424"
+        },
+        {
+          "file": "frontend/android/variables.gradle",
+          "hash": "12769335253455543906"
+        },
+        {
+          "file": "frontend/capacitor.config.ts",
+          "hash": "12285895728543953942"
+        },
+        {
+          "file": "frontend/eslint.config.js",
+          "hash": "16942999842498204"
+        },
+        {
+          "file": "frontend/index.html",
+          "hash": "10430689490282483398"
+        },
+        {
+          "file": "frontend/ios/.gitignore",
+          "hash": "7320921161647232324"
+        },
+        {
+          "file": "frontend/ios/App/App.xcodeproj/project.pbxproj",
+          "hash": "857335013357882620"
+        },
+        {
+          "file": "frontend/ios/App/App.xcodeproj/project.xcworkspace/xcshareddata/IDEWorkspaceChecks.plist",
+          "hash": "12722229457274558422"
+        },
+        {
+          "file": "frontend/ios/App/App/AppDelegate.swift",
+          "hash": "10885055232217572631"
+        },
+        {
+          "file": "frontend/ios/App/App/Assets.xcassets/AppIcon.appiconset/AppIcon-512@2x.png",
+          "hash": "15912141732076635821"
+        },
+        {
+          "file": "frontend/ios/App/App/Assets.xcassets/AppIcon.appiconset/Contents.json",
+          "hash": "8592742828066986329"
+        },
+        {
+          "file": "frontend/ios/App/App/Assets.xcassets/Contents.json",
+          "hash": "5990803069847060607"
+        },
+        {
+          "file": "frontend/ios/App/App/Assets.xcassets/Splash.imageset/Contents.json",
+          "hash": "9385842541853943677"
+        },
+        {
+          "file": "frontend/ios/App/App/Assets.xcassets/Splash.imageset/splash-2732x2732-1.png",
+          "hash": "3237967808663258630"
+        },
+        {
+          "file": "frontend/ios/App/App/Assets.xcassets/Splash.imageset/splash-2732x2732-2.png",
+          "hash": "3237967808663258630"
+        },
+        {
+          "file": "frontend/ios/App/App/Assets.xcassets/Splash.imageset/splash-2732x2732.png",
+          "hash": "3237967808663258630"
+        },
+        {
+          "file": "frontend/ios/App/App/Base.lproj/LaunchScreen.storyboard",
+          "hash": "12402387980291643647"
+        },
+        {
+          "file": "frontend/ios/App/App/Base.lproj/Main.storyboard",
+          "hash": "14085817207643424634"
+        },
+        {
+          "file": "frontend/ios/App/App/Info.plist",
+          "hash": "17980602399397208041"
+        },
+        {
+          "file": "frontend/ios/App/CapApp-SPM/.gitignore",
+          "hash": "11739638629367608386"
+        },
+        {
+          "file": "frontend/ios/App/CapApp-SPM/Package.swift",
+          "hash": "5503273333005074798"
+        },
+        {
+          "file": "frontend/ios/App/CapApp-SPM/README.md",
+          "hash": "9298428869764927397"
+        },
+        {
+          "file": "frontend/ios/App/CapApp-SPM/Sources/CapApp-SPM/CapApp-SPM.swift",
+          "hash": "15359987008007197123"
+        },
+        {
+          "file": "frontend/ios/debug.xcconfig",
+          "hash": "7607144452877033865"
+        },
+        {
+          "file": "frontend/linux/main.js",
+          "hash": "3614514682358966026"
+        },
+        {
+          "file": "frontend/linux/package.json",
+          "hash": "269576504727616774"
+        },
+        {
+          "file": "frontend/macos/main.js",
+          "hash": "3614514682358966026"
+        },
+        {
+          "file": "frontend/macos/package.json",
+          "hash": "10811074382692387204"
+        },
+        {
+          "file": "frontend/package-lock.json",
+          "hash": "2614299437415663547"
+        },
+        {
+          "file": "frontend/package.json",
+          "hash": "2319060966791293431",
+          "deps": [
+            "npm:@capacitor/android@8.2.0",
+            "npm:@capacitor/cli@8.2.0",
+            "npm:@capacitor/core@8.2.0",
+            "npm:@capacitor/ios@8.2.0",
+            "npm:@types/react@18.3.27",
+            "npm:@types/react-dom@18.3.7",
+            "npm:@vitejs/plugin-react@4.7.0",
+            "npm:typescript@5.9.3",
+            "npm:vite@5.4.21",
+            "npm:@mediapipe/face_mesh@0.4.1633559619",
+            "npm:@tensorflow-models/face-landmarks-detection@1.0.6",
+            "npm:@tensorflow/tfjs-backend-cpu@4.22.0",
+            "npm:@tensorflow/tfjs-backend-webgl@4.22.0",
+            "npm:@tensorflow/tfjs-converter@4.22.0",
+            "npm:@tensorflow/tfjs-core@4.22.0",
+            "npm:axios",
+            "npm:lucide-react@1.23.0",
+            "npm:react@18.3.1",
+            "npm:react-dom@18.3.1"
+          ]
+        },
+        {
+          "file": "frontend/public/vite.svg",
+          "hash": "16046085400642193116"
+        },
+        {
+          "file": "frontend/src/App.css",
+          "hash": "3739391659270974612"
+        },
+        {
+          "file": "frontend/src/App.tsx",
+          "hash": "15415751784458011957"
+        },
+        {
+          "file": "frontend/src/assets/react.svg",
+          "hash": "16069471864800376455"
+        },
+        {
+          "file": "frontend/src/components/Chatbot.tsx",
+          "hash": "10480900705125236770"
+        },
+        {
+          "file": "frontend/src/components/FaceTracker.tsx",
+          "hash": "2212862621937607081"
+        },
+        {
+          "file": "frontend/src/components/VirtualKeyboard.tsx",
+          "hash": "7995761080203539735"
+        },
+        {
+          "file": "frontend/src/features/accessibility/EyeTrackingWrapper.tsx",
+          "hash": "15182193990951069705"
+        },
+        {
+          "file": "frontend/src/features/accessibility/TTSEngine.ts",
+          "hash": "15521460616283104615"
+        },
+        {
+          "file": "frontend/src/features/chat/ChatPanel.tsx",
+          "hash": "7900485707037845125"
+        },
+        {
+          "file": "frontend/src/features/chat/MessageBubble.tsx",
+          "hash": "1166452847045725589"
+        },
+        {
+          "file": "frontend/src/index.css",
+          "hash": "2937851434166297290"
+        },
+        {
+          "file": "frontend/src/main.tsx",
+          "hash": "11064883643063526359"
+        },
+        {
+          "file": "frontend/src/services/api.ts",
+          "hash": "12366770747205358831"
+        },
+        {
+          "file": "frontend/src/services/websocket.ts",
+          "hash": "6767790669279778906"
+        },
+        {
+          "file": "frontend/src/types/chat.ts",
+          "hash": "17265869552068681721"
+        },
+        {
+          "file": "frontend/src/vite-env.d.ts",
+          "hash": "3244421341483603138"
+        },
+        {
+          "file": "frontend/tsconfig.app.json",
+          "hash": "5465718486149434459"
+        },
+        {
+          "file": "frontend/tsconfig.json",
+          "hash": "2657866042575941880"
+        },
+        {
+          "file": "frontend/tsconfig.node.json",
+          "hash": "6728692262538416430"
+        },
+        {
+          "file": "frontend/vercel.json",
+          "hash": "5897271878518457193"
+        },
+        {
+          "file": "frontend/vite.config.ts",
+          "hash": "302870516637525715"
+        },
+        {
+          "file": "frontend/windows/main.js",
+          "hash": "6121746120853148071"
+        },
+        {
+          "file": "frontend/windows/package.json",
+          "hash": "2751988756681311835"
+        }
+      ]
+    }
+  },
+  "externalNodesHash": "15946205808823851955"
+}

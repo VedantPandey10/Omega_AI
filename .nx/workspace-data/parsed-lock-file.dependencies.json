@@ -1,0 +1,3062 @@
+[
+  {
+    "source": "npm:@jridgewell/gen-mapping@0.3.13",
+    "target": "npm:@jridgewell/sourcemap-codec@1.5.5",
+    "type": "static"
+  },
+  {
+    "source": "npm:@jridgewell/gen-mapping@0.3.13",
+    "target": "npm:@jridgewell/trace-mapping@0.3.31",
+    "type": "static"
+  },
+  {
+    "source": "npm:@jridgewell/remapping@2.3.5",
+    "target": "npm:@jridgewell/gen-mapping@0.3.13",
+    "type": "static"
+  },
+  {
+    "source": "npm:@jridgewell/remapping@2.3.5",
+    "target": "npm:@jridgewell/trace-mapping@0.3.31",
+    "type": "static"
+  },
+  {
+    "source": "npm:@jridgewell/trace-mapping@0.3.31",
+    "target": "npm:@jridgewell/resolve-uri@3.1.2",
+    "type": "static"
+  },
+  {
+    "source": "npm:@jridgewell/trace-mapping@0.3.31",
+    "target": "npm:@jridgewell/sourcemap-codec@1.5.5",
+    "type": "static"
+  },
+  {
+    "source": "npm:@reduxjs/toolkit@2.12.0",
+    "target": "npm:react@19.2.7",
+    "type": "static"
+  },
+  {
+    "source": "npm:@reduxjs/toolkit@2.12.0",
+    "target": "npm:react-redux@9.3.0",
+    "type": "static"
+  },
+  {
+    "source": "npm:@reduxjs/toolkit@2.12.0",
+    "target": "npm:@standard-schema/spec@1.1.0",
+    "type": "static"
+  },
+  {
+    "source": "npm:@reduxjs/toolkit@2.12.0",
+    "target": "npm:@standard-schema/utils@0.3.0",
+    "type": "static"
+  },
+  {
+    "source": "npm:@reduxjs/toolkit@2.12.0",
+    "target": "npm:immer@11.1.11",
+    "type": "static"
+  },
+  {
+    "source": "npm:@reduxjs/toolkit@2.12.0",
+    "target": "npm:redux@5.0.1",
+    "type": "static"
+  },
+  {
+    "source": "npm:@reduxjs/toolkit@2.12.0",
+    "target": "npm:redux-thunk@3.1.0",
+    "type": "static"
+  },
+  {
+    "source": "npm:@reduxjs/toolkit@2.12.0",
+    "target": "npm:reselect@5.2.0",
+    "type": "static"
+  },
+  {
+    "source": "npm:@tailwindcss/node@4.3.2",
+    "target": "npm:@jridgewell/remapping@2.3.5",
+    "type": "static"
+  },
+  {
+    "source": "npm:@tailwindcss/node@4.3.2",
+    "target": "npm:enhanced-resolve@5.21.6",
+    "type": "static"
+  },
+  {
+    "source": "npm:@tailwindcss/node@4.3.2",
+    "target": "npm:jiti@2.7.0",
+    "type": "static"
+  },
+  {
+    "source": "npm:@tailwindcss/node@4.3.2",
+    "target": "npm:lightningcss@1.32.0",
+    "type": "static"
+  },
+  {
+    "source": "npm:@tailwindcss/node@4.3.2",
+    "target": "npm:magic-string@0.30.21",
+    "type": "static"
+  },
+  {
+    "source": "npm:@tailwindcss/node@4.3.2",
+    "target": "npm:source-map-js@1.2.1",
+    "type": "static"
+  },
+  {
+    "source": "npm:@tailwindcss/node@4.3.2",
+    "target": "npm:tailwindcss@4.3.2",
+    "type": "static"
+  },
+  {
+    "source": "npm:@tailwindcss/oxide@4.3.2",
+    "target": "npm:@tailwindcss/oxide-win32-x64-msvc@4.3.2",
+    "type": "static"
+  },
+  {
+    "source": "npm:@tailwindcss/vite@4.3.2",
+    "target": "npm:vite@8.1.3",
+    "type": "static"
+  },
+  {
+    "source": "npm:@tailwindcss/vite@4.3.2",
+    "target": "npm:@tailwindcss/node@4.3.2",
+    "type": "static"
+  },
+  {
+    "source": "npm:@tailwindcss/vite@4.3.2",
+    "target": "npm:@tailwindcss/oxide@4.3.2",
+    "type": "static"
+  },
+  {
+    "source": "npm:@tailwindcss/vite@4.3.2",
+    "target": "npm:tailwindcss@4.3.2",
+    "type": "static"
+  },
+  {
+    "source": "npm:@types/d3-interpolate@3.0.4",
+    "target": "npm:@types/d3-color@3.1.3",
+    "type": "static"
+  },
+  {
+    "source": "npm:@types/d3-scale@4.0.9",
+    "target": "npm:@types/d3-time@3.0.4",
+    "type": "static"
+  },
+  {
+    "source": "npm:@types/d3-shape@3.1.8",
+    "target": "npm:@types/d3-path@3.1.1",
+    "type": "static"
+  },
+  {
+    "source": "npm:@types/node@24.13.2",
+    "target": "npm:undici-types@7.18.2",
+    "type": "static"
+  },
+  {
+    "source": "npm:@types/react@19.2.17",
+    "target": "npm:csstype@3.2.3",
+    "type": "static"
+  },
+  {
+    "source": "npm:@types/react-dom@19.2.3",
+    "target": "npm:@types/react@19.2.17",
+    "type": "static"
+  },
+  {
+    "source": "npm:@vitejs/plugin-react@6.0.3",
+    "target": "npm:vite@8.1.3",
+    "type": "static"
+  },
+  {
+    "source": "npm:@vitejs/plugin-react@6.0.3",
+    "target": "npm:@rolldown/pluginutils@1.0.1",
+    "type": "static"
+  },
+  {
+    "source": "npm:d3-array@3.2.4",
+    "target": "npm:internmap@2.0.3",
+    "type": "static"
+  },
+  {
+    "source": "npm:d3-interpolate@3.0.1",
+    "target": "npm:d3-color@3.1.0",
+    "type": "static"
+  },
+  {
+    "source": "npm:d3-scale@4.0.2",
+    "target": "npm:d3-array@3.2.4",
+    "type": "static"
+  },
+  {
+    "source": "npm:d3-scale@4.0.2",
+    "target": "npm:d3-format@3.1.2",
+    "type": "static"
+  },
+  {
+    "source": "npm:d3-scale@4.0.2",
+    "target": "npm:d3-interpolate@3.0.1",
+    "type": "static"
+  },
+  {
+    "source": "npm:d3-scale@4.0.2",
+    "target": "npm:d3-time@3.1.0",
+    "type": "static"
+  },
+  {
+    "source": "npm:d3-scale@4.0.2",
+    "target": "npm:d3-time-format@4.1.0",
+    "type": "static"
+  },
+  {
+    "source": "npm:d3-shape@3.2.0",
+    "target": "npm:d3-path@3.1.0",
+    "type": "static"
+  },
+  {
+    "source": "npm:d3-time@3.1.0",
+    "target": "npm:d3-array@3.2.4",
+    "type": "static"
+  },
+  {
+    "source": "npm:d3-time-format@4.1.0",
+    "target": "npm:d3-time@3.1.0",
+    "type": "static"
+  },
+  {
+    "source": "npm:enhanced-resolve@5.21.6",
+    "target": "npm:graceful-fs@4.2.11",
+    "type": "static"
+  },
+  {
+    "source": "npm:enhanced-resolve@5.21.6",
+    "target": "npm:tapable@2.3.3",
+    "type": "static"
+  },
+  {
+    "source": "npm:fdir@6.5.0",
+    "target": "npm:picomatch@4.0.5",
+    "type": "static"
+  },
+  {
+    "source": "npm:lightningcss@1.32.0",
+    "target": "npm:detect-libc@2.1.2",
+    "type": "static"
+  },
+  {
+    "source": "npm:lightningcss@1.32.0",
+    "target": "npm:lightningcss-win32-x64-msvc@1.32.0",
+    "type": "static"
+  },
+  {
+    "source": "npm:lucide-react@1.23.0",
+    "target": "npm:react@19.2.7",
+    "type": "static"
+  },
+  {
+    "source": "npm:magic-string@0.30.21",
+    "target": "npm:@jridgewell/sourcemap-codec@1.5.5",
+    "type": "static"
+  },
+  {
+    "source": "npm:oxlint@1.73.0",
+    "target": "npm:@oxlint/binding-win32-x64-msvc@1.73.0",
+    "type": "static"
+  },
+  {
+    "source": "npm:postcss@8.5.16",
+    "target": "npm:nanoid@3.3.15",
+    "type": "static"
+  },
+  {
+    "source": "npm:postcss@8.5.16",
+    "target": "npm:picocolors",
+    "type": "static"
+  },
+  {
+    "source": "npm:postcss@8.5.16",
+    "target": "npm:source-map-js@1.2.1",
+    "type": "static"
+  },
+  {
+    "source": "npm:react-dom@19.2.7",
+    "target": "npm:react@19.2.7",
+    "type": "static"
+  },
+  {
+    "source": "npm:react-dom@19.2.7",
+    "target": "npm:scheduler@0.27.0",
+    "type": "static"
+  },
+  {
+    "source": "npm:react-redux@9.3.0",
+    "target": "npm:@types/react@19.2.17",
+    "type": "static"
+  },
+  {
+    "source": "npm:react-redux@9.3.0",
+    "target": "npm:react@19.2.7",
+    "type": "static"
+  },
+  {
+    "source": "npm:react-redux@9.3.0",
+    "target": "npm:redux@5.0.1",
+    "type": "static"
+  },
+  {
+    "source": "npm:react-redux@9.3.0",
+    "target": "npm:@types/use-sync-external-store@0.0.6",
+    "type": "static"
+  },
+  {
+    "source": "npm:react-redux@9.3.0",
+    "target": "npm:use-sync-external-store@1.6.0",
+    "type": "static"
+  },
+  {
+    "source": "npm:react-router@7.18.1",
+    "target": "npm:react@19.2.7",
+    "type": "static"
+  },
+  {
+    "source": "npm:react-router@7.18.1",
+    "target": "npm:react-dom@19.2.7",
+    "type": "static"
+  },
+  {
+    "source": "npm:react-router@7.18.1",
+    "target": "npm:cookie@1.1.1",
+    "type": "static"
+  },
+  {
+    "source": "npm:react-router@7.18.1",
+    "target": "npm:set-cookie-parser@2.7.2",
+    "type": "static"
+  },
+  {
+    "source": "npm:react-router-dom@7.18.1",
+    "target": "npm:react@19.2.7",
+    "type": "static"
+  },
+  {
+    "source": "npm:react-router-dom@7.18.1",
+    "target": "npm:react-dom@19.2.7",
+    "type": "static"
+  },
+  {
+    "source": "npm:react-router-dom@7.18.1",
+    "target": "npm:react-router@7.18.1",
+    "type": "static"
+  },
+  {
+    "source": "npm:recharts@3.9.2",
+    "target": "npm:react@19.2.7",
+    "type": "static"
+  },
+  {
+    "source": "npm:recharts@3.9.2",
+    "target": "npm:react-dom@19.2.7",
+    "type": "static"
+  },
+  {
+    "source": "npm:recharts@3.9.2",
+    "target": "npm:react-is@19.2.7",
+    "type": "static"
+  },
+  {
+    "source": "npm:recharts@3.9.2",
+    "target": "npm:@reduxjs/toolkit@2.12.0",
+    "type": "static"
+  },
+  {
+    "source": "npm:recharts@3.9.2",
+    "target": "npm:clsx@2.1.1",
+    "type": "static"
+  },
+  {
+    "source": "npm:recharts@3.9.2",
+    "target": "npm:decimal.js-light@2.5.1",
+    "type": "static"
+  },
+  {
+    "source": "npm:recharts@3.9.2",
+    "target": "npm:es-toolkit@1.49.0",
+    "type": "static"
+  },
+  {
+    "source": "npm:recharts@3.9.2",
+    "target": "npm:eventemitter3@5.0.4",
+    "type": "static"
+  },
+  {
+    "source": "npm:recharts@3.9.2",
+    "target": "npm:immer@11.1.11",
+    "type": "static"
+  },
+  {
+    "source": "npm:recharts@3.9.2",
+    "target": "npm:react-redux@9.3.0",
+    "type": "static"
+  },
+  {
+    "source": "npm:recharts@3.9.2",
+    "target": "npm:reselect@5.2.0",
+    "type": "static"
+  },
+  {
+    "source": "npm:recharts@3.9.2",
+    "target": "npm:tiny-invariant@1.3.3",
+    "type": "static"
+  },
+  {
+    "source": "npm:recharts@3.9.2",
+    "target": "npm:use-sync-external-store@1.6.0",
+    "type": "static"
+  },
+  {
+    "source": "npm:recharts@3.9.2",
+    "target": "npm:victory-vendor@37.3.6",
+    "type": "static"
+  },
+  {
+    "source": "npm:redux-thunk@3.1.0",
+    "target": "npm:redux@5.0.1",
+    "type": "static"
+  },
+  {
+    "source": "npm:rolldown@1.1.4",
+    "target": "npm:@oxc-project/types@0.138.0",
+    "type": "static"
+  },
+  {
+    "source": "npm:rolldown@1.1.4",
+    "target": "npm:@rolldown/pluginutils@1.0.1",
+    "type": "static"
+  },
+  {
+    "source": "npm:rolldown@1.1.4",
+    "target": "npm:@rolldown/binding-win32-x64-msvc@1.1.4",
+    "type": "static"
+  },
+  {
+    "source": "npm:tinyglobby@0.2.17",
+    "target": "npm:fdir@6.5.0",
+    "type": "static"
+  },
+  {
+    "source": "npm:tinyglobby@0.2.17",
+    "target": "npm:picomatch@4.0.5",
+    "type": "static"
+  },
+  {
+    "source": "npm:use-sync-external-store@1.6.0",
+    "target": "npm:react@19.2.7",
+    "type": "static"
+  },
+  {
+    "source": "npm:victory-vendor@37.3.6",
+    "target": "npm:@types/d3-array@3.2.2",
+    "type": "static"
+  },
+  {
+    "source": "npm:victory-vendor@37.3.6",
+    "target": "npm:@types/d3-ease@3.0.2",
+    "type": "static"
+  },
+  {
+    "source": "npm:victory-vendor@37.3.6",
+    "target": "npm:@types/d3-interpolate@3.0.4",
+    "type": "static"
+  },
+  {
+    "source": "npm:victory-vendor@37.3.6",
+    "target": "npm:@types/d3-scale@4.0.9",
+    "type": "static"
+  },
+  {
+    "source": "npm:victory-vendor@37.3.6",
+    "target": "npm:@types/d3-shape@3.1.8",
+    "type": "static"
+  },
+  {
+    "source": "npm:victory-vendor@37.3.6",
+    "target": "npm:@types/d3-time@3.0.4",
+    "type": "static"
+  },
+  {
+    "source": "npm:victory-vendor@37.3.6",
+    "target": "npm:@types/d3-timer@3.0.2",
+    "type": "static"
+  },
+  {
+    "source": "npm:victory-vendor@37.3.6",
+    "target": "npm:d3-array@3.2.4",
+    "type": "static"
+  },
+  {
+    "source": "npm:victory-vendor@37.3.6",
+    "target": "npm:d3-ease@3.0.1",
+    "type": "static"
+  },
+  {
+    "source": "npm:victory-vendor@37.3.6",
+    "target": "npm:d3-interpolate@3.0.1",
+    "type": "static"
+  },
+  {
+    "source": "npm:victory-vendor@37.3.6",
+    "target": "npm:d3-scale@4.0.2",
+    "type": "static"
+  },
+  {
+    "source": "npm:victory-vendor@37.3.6",
+    "target": "npm:d3-shape@3.2.0",
+    "type": "static"
+  },
+  {
+    "source": "npm:victory-vendor@37.3.6",
+    "target": "npm:d3-time@3.1.0",
+    "type": "static"
+  },
+  {
+    "source": "npm:victory-vendor@37.3.6",
+    "target": "npm:d3-timer@3.0.1",
+    "type": "static"
+  },
+  {
+    "source": "npm:vite@8.1.3",
+    "target": "npm:@types/node@24.13.2",
+    "type": "static"
+  },
+  {
+    "source": "npm:vite@8.1.3",
+    "target": "npm:jiti@2.7.0",
+    "type": "static"
+  },
+  {
+    "source": "npm:vite@8.1.3",
+    "target": "npm:yaml",
+    "type": "static"
+  },
+  {
+    "source": "npm:vite@8.1.3",
+    "target": "npm:lightningcss@1.32.0",
+    "type": "static"
+  },
+  {
+    "source": "npm:vite@8.1.3",
+    "target": "npm:picomatch@4.0.5",
+    "type": "static"
+  },
+  {
+    "source": "npm:vite@8.1.3",
+    "target": "npm:postcss@8.5.16",
+    "type": "static"
+  },
+  {
+    "source": "npm:vite@8.1.3",
+    "target": "npm:rolldown@1.1.4",
+    "type": "static"
+  },
+  {
+    "source": "npm:vite@8.1.3",
+    "target": "npm:tinyglobby@0.2.17",
+    "type": "static"
+  },
+  {
+    "source": "npm:@babel/code-frame@7.27.1",
+    "target": "npm:@babel/helper-validator-identifier@7.28.5",
+    "type": "static"
+  },
+  {
+    "source": "npm:@babel/code-frame@7.27.1",
+    "target": "npm:js-tokens@4.0.0",
+    "type": "static"
+  },
+  {
+    "source": "npm:@babel/code-frame@7.27.1",
+    "target": "npm:picocolors",
+    "type": "static"
+  },
+  {
+    "source": "npm:@babel/core@7.28.5",
+    "target": "npm:@babel/code-frame@7.27.1",
+    "type": "static"
+  },
+  {
+    "source": "npm:@babel/core@7.28.5",
+    "target": "npm:@babel/generator@7.28.5",
+    "type": "static"
+  },
+  {
+    "source": "npm:@babel/core@7.28.5",
+    "target": "npm:@babel/helper-compilation-targets@7.27.2",
+    "type": "static"
+  },
+  {
+    "source": "npm:@babel/core@7.28.5",
+    "target": "npm:@babel/helper-module-transforms@7.28.3",
+    "type": "static"
+  },
+  {
+    "source": "npm:@babel/core@7.28.5",
+    "target": "npm:@babel/helpers@7.28.4",
+    "type": "static"
+  },
+  {
+    "source": "npm:@babel/core@7.28.5",
+    "target": "npm:@babel/parser@7.28.5",
+    "type": "static"
+  },
+  {
+    "source": "npm:@babel/core@7.28.5",
+    "target": "npm:@babel/template@7.27.2",
+    "type": "static"
+  },
+  {
+    "source": "npm:@babel/core@7.28.5",
+    "target": "npm:@babel/traverse@7.28.5",
+    "type": "static"
+  },
+  {
+    "source": "npm:@babel/core@7.28.5",
+    "target": "npm:@babel/types@7.28.5",
+    "type": "static"
+  },
+  {
+    "source": "npm:@babel/core@7.28.5",
+    "target": "npm:@jridgewell/remapping@2.3.5",
+    "type": "static"
+  },
+  {
+    "source": "npm:@babel/core@7.28.5",
+    "target": "npm:convert-source-map@2.0.0",
+    "type": "static"
+  },
+  {
+    "source": "npm:@babel/core@7.28.5",
+    "target": "npm:debug@4.4.3",
+    "type": "static"
+  },
+  {
+    "source": "npm:@babel/core@7.28.5",
+    "target": "npm:gensync@1.0.0-beta.2",
+    "type": "static"
+  },
+  {
+    "source": "npm:@babel/core@7.28.5",
+    "target": "npm:json5",
+    "type": "static"
+  },
+  {
+    "source": "npm:@babel/core@7.28.5",
+    "target": "npm:semver@6.3.1",
+    "type": "static"
+  },
+  {
+    "source": "npm:@babel/generator@7.28.5",
+    "target": "npm:@babel/parser@7.28.5",
+    "type": "static"
+  },
+  {
+    "source": "npm:@babel/generator@7.28.5",
+    "target": "npm:@babel/types@7.28.5",
+    "type": "static"
+  },
+  {
+    "source": "npm:@babel/generator@7.28.5",
+    "target": "npm:@jridgewell/gen-mapping@0.3.13",
+    "type": "static"
+  },
+  {
+    "source": "npm:@babel/generator@7.28.5",
+    "target": "npm:@jridgewell/trace-mapping@0.3.31",
+    "type": "static"
+  },
+  {
+    "source": "npm:@babel/generator@7.28.5",
+    "target": "npm:jsesc@3.1.0",
+    "type": "static"
+  },
+  {
+    "source": "npm:@babel/helper-compilation-targets@7.27.2",
+    "target": "npm:@babel/compat-data@7.28.5",
+    "type": "static"
+  },
+  {
+    "source": "npm:@babel/helper-compilation-targets@7.27.2",
+    "target": "npm:@babel/helper-validator-option@7.27.1",
+    "type": "static"
+  },
+  {
+    "source": "npm:@babel/helper-compilation-targets@7.27.2",
+    "target": "npm:browserslist@4.28.1",
+    "type": "static"
+  },
+  {
+    "source": "npm:@babel/helper-compilation-targets@7.27.2",
+    "target": "npm:lru-cache@5.1.1",
+    "type": "static"
+  },
+  {
+    "source": "npm:@babel/helper-compilation-targets@7.27.2",
+    "target": "npm:semver@6.3.1",
+    "type": "static"
+  },
+  {
+    "source": "npm:@babel/helper-module-imports@7.27.1",
+    "target": "npm:@babel/traverse@7.28.5",
+    "type": "static"
+  },
+  {
+    "source": "npm:@babel/helper-module-imports@7.27.1",
+    "target": "npm:@babel/types@7.28.5",
+    "type": "static"
+  },
+  {
+    "source": "npm:@babel/helper-module-transforms@7.28.3",
+    "target": "npm:@babel/core@7.28.5",
+    "type": "static"
+  },
+  {
+    "source": "npm:@babel/helper-module-transforms@7.28.3",
+    "target": "npm:@babel/helper-module-imports@7.27.1",
+    "type": "static"
+  },
+  {
+    "source": "npm:@babel/helper-module-transforms@7.28.3",
+    "target": "npm:@babel/helper-validator-identifier@7.28.5",
+    "type": "static"
+  },
+  {
+    "source": "npm:@babel/helper-module-transforms@7.28.3",
+    "target": "npm:@babel/traverse@7.28.5",
+    "type": "static"
+  },
+  {
+    "source": "npm:@babel/helpers@7.28.4",
+    "target": "npm:@babel/template@7.27.2",
+    "type": "static"
+  },
+  {
+    "source": "npm:@babel/helpers@7.28.4",
+    "target": "npm:@babel/types@7.28.5",
+    "type": "static"
+  },
+  {
+    "source": "npm:@babel/parser@7.28.5",
+    "target": "npm:@babel/types@7.28.5",
+    "type": "static"
+  },
+  {
+    "source": "npm:@babel/plugin-transform-react-jsx-self@7.27.1",
+    "target": "npm:@babel/core@7.28.5",
+    "type": "static"
+  },
+  {
+    "source": "npm:@babel/plugin-transform-react-jsx-self@7.27.1",
+    "target": "npm:@babel/helper-plugin-utils@7.27.1",
+    "type": "static"
+  },
+  {
+    "source": "npm:@babel/plugin-transform-react-jsx-source@7.27.1",
+    "target": "npm:@babel/core@7.28.5",
+    "type": "static"
+  },
+  {
+    "source": "npm:@babel/plugin-transform-react-jsx-source@7.27.1",
+    "target": "npm:@babel/helper-plugin-utils@7.27.1",
+    "type": "static"
+  },
+  {
+    "source": "npm:@babel/template@7.27.2",
+    "target": "npm:@babel/code-frame@7.27.1",
+    "type": "static"
+  },
+  {
+    "source": "npm:@babel/template@7.27.2",
+    "target": "npm:@babel/parser@7.28.5",
+    "type": "static"
+  },
+  {
+    "source": "npm:@babel/template@7.27.2",
+    "target": "npm:@babel/types@7.28.5",
+    "type": "static"
+  },
+  {
+    "source": "npm:@babel/traverse@7.28.5",
+    "target": "npm:@babel/code-frame@7.27.1",
+    "type": "static"
+  },
+  {
+    "source": "npm:@babel/traverse@7.28.5",
+    "target": "npm:@babel/generator@7.28.5",
+    "type": "static"
+  },
+  {
+    "source": "npm:@babel/traverse@7.28.5",
+    "target": "npm:@babel/helper-globals@7.28.0",
+    "type": "static"
+  },
+  {
+    "source": "npm:@babel/traverse@7.28.5",
+    "target": "npm:@babel/parser@7.28.5",
+    "type": "static"
+  },
+  {
+    "source": "npm:@babel/traverse@7.28.5",
+    "target": "npm:@babel/template@7.27.2",
+    "type": "static"
+  },
+  {
+    "source": "npm:@babel/traverse@7.28.5",
+    "target": "npm:@babel/types@7.28.5",
+    "type": "static"
+  },
+  {
+    "source": "npm:@babel/traverse@7.28.5",
+    "target": "npm:debug@4.4.3",
+    "type": "static"
+  },
+  {
+    "source": "npm:@babel/types@7.28.5",
+    "target": "npm:@babel/helper-string-parser@7.27.1",
+    "type": "static"
+  },
+  {
+    "source": "npm:@babel/types@7.28.5",
+    "target": "npm:@babel/helper-validator-identifier@7.28.5",
+    "type": "static"
+  },
+  {
+    "source": "npm:@capacitor/android@8.2.0",
+    "target": "npm:@capacitor/core@8.2.0",
+    "type": "static"
+  },
+  {
+    "source": "npm:@capacitor/cli@8.2.0",
+    "target": "npm:@ionic/cli-framework-output@2.2.8",
+    "type": "static"
+  },
+  {
+    "source": "npm:@capacitor/cli@8.2.0",
+    "target": "npm:@ionic/utils-subprocess@3.0.1",
+    "type": "static"
+  },
+  {
+    "source": "npm:@capacitor/cli@8.2.0",
+    "target": "npm:@ionic/utils-terminal@2.3.5",
+    "type": "static"
+  },
+  {
+    "source": "npm:@capacitor/cli@8.2.0",
+    "target": "npm:commander@12.1.0",
+    "type": "static"
+  },
+  {
+    "source": "npm:@capacitor/cli@8.2.0",
+    "target": "npm:debug@4.4.3",
+    "type": "static"
+  },
+  {
+    "source": "npm:@capacitor/cli@8.2.0",
+    "target": "npm:env-paths@2.2.1",
+    "type": "static"
+  },
+  {
+    "source": "npm:@capacitor/cli@8.2.0",
+    "target": "npm:fs-extra@11.3.4",
+    "type": "static"
+  },
+  {
+    "source": "npm:@capacitor/cli@8.2.0",
+    "target": "npm:kleur@4.1.5",
+    "type": "static"
+  },
+  {
+    "source": "npm:@capacitor/cli@8.2.0",
+    "target": "npm:native-run@2.0.3",
+    "type": "static"
+  },
+  {
+    "source": "npm:@capacitor/cli@8.2.0",
+    "target": "npm:open",
+    "type": "static"
+  },
+  {
+    "source": "npm:@capacitor/cli@8.2.0",
+    "target": "npm:plist@3.1.0",
+    "type": "static"
+  },
+  {
+    "source": "npm:@capacitor/cli@8.2.0",
+    "target": "npm:prompts@2.4.2",
+    "type": "static"
+  },
+  {
+    "source": "npm:@capacitor/cli@8.2.0",
+    "target": "npm:rimraf@6.1.3",
+    "type": "static"
+  },
+  {
+    "source": "npm:@capacitor/cli@8.2.0",
+    "target": "npm:semver",
+    "type": "static"
+  },
+  {
+    "source": "npm:@capacitor/cli@8.2.0",
+    "target": "npm:tar@7.5.11",
+    "type": "static"
+  },
+  {
+    "source": "npm:@capacitor/cli@8.2.0",
+    "target": "npm:tslib",
+    "type": "static"
+  },
+  {
+    "source": "npm:@capacitor/cli@8.2.0",
+    "target": "npm:xml2js@0.6.2",
+    "type": "static"
+  },
+  {
+    "source": "npm:brace-expansion@5.0.4",
+    "target": "npm:balanced-match@4.0.4",
+    "type": "static"
+  },
+  {
+    "source": "npm:glob@13.0.6",
+    "target": "npm:minimatch@10.2.4",
+    "type": "static"
+  },
+  {
+    "source": "npm:glob@13.0.6",
+    "target": "npm:minipass@7.1.3",
+    "type": "static"
+  },
+  {
+    "source": "npm:glob@13.0.6",
+    "target": "npm:path-scurry@2.0.2",
+    "type": "static"
+  },
+  {
+    "source": "npm:minimatch@10.2.4",
+    "target": "npm:brace-expansion@5.0.4",
+    "type": "static"
+  },
+  {
+    "source": "npm:rimraf@6.1.3",
+    "target": "npm:glob@13.0.6",
+    "type": "static"
+  },
+  {
+    "source": "npm:rimraf@6.1.3",
+    "target": "npm:package-json-from-dist@1.0.1",
+    "type": "static"
+  },
+  {
+    "source": "npm:@capacitor/core@8.2.0",
+    "target": "npm:tslib@2.4.0",
+    "type": "static"
+  },
+  {
+    "source": "npm:@capacitor/ios@8.2.0",
+    "target": "npm:@capacitor/core@8.2.0",
+    "type": "static"
+  },
+  {
+    "source": "npm:@ionic/cli-framework-output@2.2.8",
+    "target": "npm:@ionic/utils-terminal@2.3.5",
+    "type": "static"
+  },
+  {
+    "source": "npm:@ionic/cli-framework-output@2.2.8",
+    "target": "npm:debug@4.4.3",
+    "type": "static"
+  },
+  {
+    "source": "npm:@ionic/cli-framework-output@2.2.8",
+    "target": "npm:tslib@2.4.0",
+    "type": "static"
+  },
+  {
+    "source": "npm:@ionic/utils-array@2.1.6",
+    "target": "npm:debug@4.4.3",
+    "type": "static"
+  },
+  {
+    "source": "npm:@ionic/utils-array@2.1.6",
+    "target": "npm:tslib@2.4.0",
+    "type": "static"
+  },
+  {
+    "source": "npm:@ionic/utils-fs@3.1.7",
+    "target": "npm:@types/fs-extra@8.1.5",
+    "type": "static"
+  },
+  {
+    "source": "npm:@ionic/utils-fs@3.1.7",
+    "target": "npm:debug@4.4.3",
+    "type": "static"
+  },
+  {
+    "source": "npm:@ionic/utils-fs@3.1.7",
+    "target": "npm:fs-extra@9.1.0",
+    "type": "static"
+  },
+  {
+    "source": "npm:@ionic/utils-fs@3.1.7",
+    "target": "npm:tslib@2.4.0",
+    "type": "static"
+  },
+  {
+    "source": "npm:fs-extra@9.1.0",
+    "target": "npm:at-least-node@1.0.0",
+    "type": "static"
+  },
+  {
+    "source": "npm:fs-extra@9.1.0",
+    "target": "npm:graceful-fs@4.2.11",
+    "type": "static"
+  },
+  {
+    "source": "npm:fs-extra@9.1.0",
+    "target": "npm:jsonfile@6.2.0",
+    "type": "static"
+  },
+  {
+    "source": "npm:fs-extra@9.1.0",
+    "target": "npm:universalify@2.0.1",
+    "type": "static"
+  },
+  {
+    "source": "npm:@ionic/utils-object@2.1.6",
+    "target": "npm:debug@4.4.3",
+    "type": "static"
+  },
+  {
+    "source": "npm:@ionic/utils-object@2.1.6",
+    "target": "npm:tslib@2.4.0",
+    "type": "static"
+  },
+  {
+    "source": "npm:@ionic/utils-process@2.1.12",
+    "target": "npm:@ionic/utils-object@2.1.6",
+    "type": "static"
+  },
+  {
+    "source": "npm:@ionic/utils-process@2.1.12",
+    "target": "npm:@ionic/utils-terminal@2.3.5",
+    "type": "static"
+  },
+  {
+    "source": "npm:@ionic/utils-process@2.1.12",
+    "target": "npm:debug@4.4.3",
+    "type": "static"
+  },
+  {
+    "source": "npm:@ionic/utils-process@2.1.12",
+    "target": "npm:signal-exit",
+    "type": "static"
+  },
+  {
+    "source": "npm:@ionic/utils-process@2.1.12",
+    "target": "npm:tree-kill@1.2.2",
+    "type": "static"
+  },
+  {
+    "source": "npm:@ionic/utils-process@2.1.12",
+    "target": "npm:tslib@2.4.0",
+    "type": "static"
+  },
+  {
+    "source": "npm:@ionic/utils-stream@3.1.7",
+    "target": "npm:debug@4.4.3",
+    "type": "static"
+  },
+  {
+    "source": "npm:@ionic/utils-stream@3.1.7",
+    "target": "npm:tslib@2.4.0",
+    "type": "static"
+  },
+  {
+    "source": "npm:@ionic/utils-subprocess@3.0.1",
+    "target": "npm:@ionic/utils-array@2.1.6",
+    "type": "static"
+  },
+  {
+    "source": "npm:@ionic/utils-subprocess@3.0.1",
+    "target": "npm:@ionic/utils-fs@3.1.7",
+    "type": "static"
+  },
+  {
+    "source": "npm:@ionic/utils-subprocess@3.0.1",
+    "target": "npm:@ionic/utils-process@2.1.12",
+    "type": "static"
+  },
+  {
+    "source": "npm:@ionic/utils-subprocess@3.0.1",
+    "target": "npm:@ionic/utils-stream@3.1.7",
+    "type": "static"
+  },
+  {
+    "source": "npm:@ionic/utils-subprocess@3.0.1",
+    "target": "npm:@ionic/utils-terminal@2.3.5",
+    "type": "static"
+  },
+  {
+    "source": "npm:@ionic/utils-subprocess@3.0.1",
+    "target": "npm:cross-spawn@7.0.6",
+    "type": "static"
+  },
+  {
+    "source": "npm:@ionic/utils-subprocess@3.0.1",
+    "target": "npm:debug@4.4.3",
+    "type": "static"
+  },
+  {
+    "source": "npm:@ionic/utils-subprocess@3.0.1",
+    "target": "npm:tslib@2.4.0",
+    "type": "static"
+  },
+  {
+    "source": "npm:@ionic/utils-terminal@2.3.5",
+    "target": "npm:@types/slice-ansi@4.0.0",
+    "type": "static"
+  },
+  {
+    "source": "npm:@ionic/utils-terminal@2.3.5",
+    "target": "npm:debug@4.4.3",
+    "type": "static"
+  },
+  {
+    "source": "npm:@ionic/utils-terminal@2.3.5",
+    "target": "npm:signal-exit",
+    "type": "static"
+  },
+  {
+    "source": "npm:@ionic/utils-terminal@2.3.5",
+    "target": "npm:slice-ansi@4.0.0",
+    "type": "static"
+  },
+  {
+    "source": "npm:@ionic/utils-terminal@2.3.5",
+    "target": "npm:string-width",
+    "type": "static"
+  },
+  {
+    "source": "npm:@ionic/utils-terminal@2.3.5",
+    "target": "npm:strip-ansi",
+    "type": "static"
+  },
+  {
+    "source": "npm:@ionic/utils-terminal@2.3.5",
+    "target": "npm:tslib@2.4.0",
+    "type": "static"
+  },
+  {
+    "source": "npm:@ionic/utils-terminal@2.3.5",
+    "target": "npm:untildify@4.0.0",
+    "type": "static"
+  },
+  {
+    "source": "npm:@ionic/utils-terminal@2.3.5",
+    "target": "npm:wrap-ansi",
+    "type": "static"
+  },
+  {
+    "source": "npm:@isaacs/fs-minipass@4.0.1",
+    "target": "npm:minipass@7.1.3",
+    "type": "static"
+  },
+  {
+    "source": "npm:@jridgewell/gen-mapping@0.3.13",
+    "target": "npm:@jridgewell/sourcemap-codec@1.5.5",
+    "type": "static"
+  },
+  {
+    "source": "npm:@jridgewell/gen-mapping@0.3.13",
+    "target": "npm:@jridgewell/trace-mapping@0.3.31",
+    "type": "static"
+  },
+  {
+    "source": "npm:@jridgewell/remapping@2.3.5",
+    "target": "npm:@jridgewell/gen-mapping@0.3.13",
+    "type": "static"
+  },
+  {
+    "source": "npm:@jridgewell/remapping@2.3.5",
+    "target": "npm:@jridgewell/trace-mapping@0.3.31",
+    "type": "static"
+  },
+  {
+    "source": "npm:@jridgewell/trace-mapping@0.3.31",
+    "target": "npm:@jridgewell/resolve-uri@3.1.2",
+    "type": "static"
+  },
+  {
+    "source": "npm:@jridgewell/trace-mapping@0.3.31",
+    "target": "npm:@jridgewell/sourcemap-codec@1.5.5",
+    "type": "static"
+  },
+  {
+    "source": "npm:@tensorflow-models/face-detection@1.0.3",
+    "target": "npm:@mediapipe/face_detection@0.4.1646425229",
+    "type": "static"
+  },
+  {
+    "source": "npm:@tensorflow-models/face-detection@1.0.3",
+    "target": "npm:@tensorflow/tfjs-backend-webgl@4.22.0",
+    "type": "static"
+  },
+  {
+    "source": "npm:@tensorflow-models/face-detection@1.0.3",
+    "target": "npm:@tensorflow/tfjs-converter@4.22.0",
+    "type": "static"
+  },
+  {
+    "source": "npm:@tensorflow-models/face-detection@1.0.3",
+    "target": "npm:@tensorflow/tfjs-core@4.22.0",
+    "type": "static"
+  },
+  {
+    "source": "npm:@tensorflow-models/face-detection@1.0.3",
+    "target": "npm:rimraf@3.0.2",
+    "type": "static"
+  },
+  {
+    "source": "npm:@tensorflow-models/face-detection@1.0.3",
+    "target": "npm:tslib@2.4.0",
+    "type": "static"
+  },
+  {
+    "source": "npm:@tensorflow-models/face-landmarks-detection@1.0.6",
+    "target": "npm:@mediapipe/face_mesh@0.4.1633559619",
+    "type": "static"
+  },
+  {
+    "source": "npm:@tensorflow-models/face-landmarks-detection@1.0.6",
+    "target": "npm:@tensorflow-models/face-detection@1.0.3",
+    "type": "static"
+  },
+  {
+    "source": "npm:@tensorflow-models/face-landmarks-detection@1.0.6",
+    "target": "npm:@tensorflow/tfjs-backend-webgl@4.22.0",
+    "type": "static"
+  },
+  {
+    "source": "npm:@tensorflow-models/face-landmarks-detection@1.0.6",
+    "target": "npm:@tensorflow/tfjs-converter@4.22.0",
+    "type": "static"
+  },
+  {
+    "source": "npm:@tensorflow-models/face-landmarks-detection@1.0.6",
+    "target": "npm:@tensorflow/tfjs-core@4.22.0",
+    "type": "static"
+  },
+  {
+    "source": "npm:@tensorflow-models/face-landmarks-detection@1.0.6",
+    "target": "npm:rimraf@3.0.2",
+    "type": "static"
+  },
+  {
+    "source": "npm:@tensorflow/tfjs-backend-cpu@4.22.0",
+    "target": "npm:@tensorflow/tfjs-core@4.22.0",
+    "type": "static"
+  },
+  {
+    "source": "npm:@tensorflow/tfjs-backend-cpu@4.22.0",
+    "target": "npm:@types/seedrandom@2.4.34",
+    "type": "static"
+  },
+  {
+    "source": "npm:@tensorflow/tfjs-backend-cpu@4.22.0",
+    "target": "npm:seedrandom@3.0.5",
+    "type": "static"
+  },
+  {
+    "source": "npm:@tensorflow/tfjs-backend-webgl@4.22.0",
+    "target": "npm:@tensorflow/tfjs-core@4.22.0",
+    "type": "static"
+  },
+  {
+    "source": "npm:@tensorflow/tfjs-backend-webgl@4.22.0",
+    "target": "npm:@tensorflow/tfjs-backend-cpu@4.22.0",
+    "type": "static"
+  },
+  {
+    "source": "npm:@tensorflow/tfjs-backend-webgl@4.22.0",
+    "target": "npm:@types/offscreencanvas@2019.3.0",
+    "type": "static"
+  },
+  {
+    "source": "npm:@tensorflow/tfjs-backend-webgl@4.22.0",
+    "target": "npm:@types/seedrandom@2.4.34",
+    "type": "static"
+  },
+  {
+    "source": "npm:@tensorflow/tfjs-backend-webgl@4.22.0",
+    "target": "npm:seedrandom@3.0.5",
+    "type": "static"
+  },
+  {
+    "source": "npm:@tensorflow/tfjs-converter@4.22.0",
+    "target": "npm:@tensorflow/tfjs-core@4.22.0",
+    "type": "static"
+  },
+  {
+    "source": "npm:@tensorflow/tfjs-core@4.22.0",
+    "target": "npm:@types/long@4.0.2",
+    "type": "static"
+  },
+  {
+    "source": "npm:@tensorflow/tfjs-core@4.22.0",
+    "target": "npm:@types/offscreencanvas@2019.7.3",
+    "type": "static"
+  },
+  {
+    "source": "npm:@tensorflow/tfjs-core@4.22.0",
+    "target": "npm:@types/seedrandom@2.4.34",
+    "type": "static"
+  },
+  {
+    "source": "npm:@tensorflow/tfjs-core@4.22.0",
+    "target": "npm:@webgpu/types@0.1.38",
+    "type": "static"
+  },
+  {
+    "source": "npm:@tensorflow/tfjs-core@4.22.0",
+    "target": "npm:long@4.0.0",
+    "type": "static"
+  },
+  {
+    "source": "npm:@tensorflow/tfjs-core@4.22.0",
+    "target": "npm:node-fetch@2.6.13",
+    "type": "static"
+  },
+  {
+    "source": "npm:@tensorflow/tfjs-core@4.22.0",
+    "target": "npm:seedrandom@3.0.5",
+    "type": "static"
+  },
+  {
+    "source": "npm:@types/babel__core@7.20.5",
+    "target": "npm:@babel/parser@7.28.5",
+    "type": "static"
+  },
+  {
+    "source": "npm:@types/babel__core@7.20.5",
+    "target": "npm:@babel/types@7.28.5",
+    "type": "static"
+  },
+  {
+    "source": "npm:@types/babel__core@7.20.5",
+    "target": "npm:@types/babel__generator@7.27.0",
+    "type": "static"
+  },
+  {
+    "source": "npm:@types/babel__core@7.20.5",
+    "target": "npm:@types/babel__template@7.4.4",
+    "type": "static"
+  },
+  {
+    "source": "npm:@types/babel__core@7.20.5",
+    "target": "npm:@types/babel__traverse@7.28.0",
+    "type": "static"
+  },
+  {
+    "source": "npm:@types/babel__generator@7.27.0",
+    "target": "npm:@babel/types@7.28.5",
+    "type": "static"
+  },
+  {
+    "source": "npm:@types/babel__template@7.4.4",
+    "target": "npm:@babel/parser@7.28.5",
+    "type": "static"
+  },
+  {
+    "source": "npm:@types/babel__template@7.4.4",
+    "target": "npm:@babel/types@7.28.5",
+    "type": "static"
+  },
+  {
+    "source": "npm:@types/babel__traverse@7.28.0",
+    "target": "npm:@babel/types@7.28.5",
+    "type": "static"
+  },
+  {
+    "source": "npm:@types/fs-extra@8.1.5",
+    "target": "npm:@types/node@24.10.4",
+    "type": "static"
+  },
+  {
+    "source": "npm:@types/node@24.10.4",
+    "target": "npm:undici-types@7.16.0",
+    "type": "static"
+  },
+  {
+    "source": "npm:@types/react@18.3.27",
+    "target": "npm:@types/prop-types@15.7.15",
+    "type": "static"
+  },
+  {
+    "source": "npm:@types/react@18.3.27",
+    "target": "npm:csstype@3.2.3",
+    "type": "static"
+  },
+  {
+    "source": "npm:@types/react-dom@18.3.7",
+    "target": "npm:@types/react@18.3.27",
+    "type": "static"
+  },
+  {
+    "source": "npm:@vitejs/plugin-react@4.7.0",
+    "target": "npm:vite@5.4.21",
+    "type": "static"
+  },
+  {
+    "source": "npm:@vitejs/plugin-react@4.7.0",
+    "target": "npm:@babel/core@7.28.5",
+    "type": "static"
+  },
+  {
+    "source": "npm:@vitejs/plugin-react@4.7.0",
+    "target": "npm:@babel/plugin-transform-react-jsx-self@7.27.1",
+    "type": "static"
+  },
+  {
+    "source": "npm:@vitejs/plugin-react@4.7.0",
+    "target": "npm:@babel/plugin-transform-react-jsx-source@7.27.1",
+    "type": "static"
+  },
+  {
+    "source": "npm:@vitejs/plugin-react@4.7.0",
+    "target": "npm:@rolldown/pluginutils@1.0.0-beta.27",
+    "type": "static"
+  },
+  {
+    "source": "npm:@vitejs/plugin-react@4.7.0",
+    "target": "npm:@types/babel__core@7.20.5",
+    "type": "static"
+  },
+  {
+    "source": "npm:@vitejs/plugin-react@4.7.0",
+    "target": "npm:react-refresh@0.17.0",
+    "type": "static"
+  },
+  {
+    "source": "npm:bplist-parser@0.3.2",
+    "target": "npm:big-integer@1.6.52",
+    "type": "static"
+  },
+  {
+    "source": "npm:brace-expansion@1.1.12",
+    "target": "npm:balanced-match@1.0.2",
+    "type": "static"
+  },
+  {
+    "source": "npm:brace-expansion@1.1.12",
+    "target": "npm:concat-map@0.0.1",
+    "type": "static"
+  },
+  {
+    "source": "npm:browserslist@4.28.1",
+    "target": "npm:baseline-browser-mapping@2.9.11",
+    "type": "static"
+  },
+  {
+    "source": "npm:browserslist@4.28.1",
+    "target": "npm:caniuse-lite@1.0.30001761",
+    "type": "static"
+  },
+  {
+    "source": "npm:browserslist@4.28.1",
+    "target": "npm:electron-to-chromium@1.5.267",
+    "type": "static"
+  },
+  {
+    "source": "npm:browserslist@4.28.1",
+    "target": "npm:node-releases@2.0.27",
+    "type": "static"
+  },
+  {
+    "source": "npm:browserslist@4.28.1",
+    "target": "npm:update-browserslist-db@1.2.3",
+    "type": "static"
+  },
+  {
+    "source": "npm:cross-spawn@7.0.6",
+    "target": "npm:path-key",
+    "type": "static"
+  },
+  {
+    "source": "npm:cross-spawn@7.0.6",
+    "target": "npm:shebang-command@2.0.0",
+    "type": "static"
+  },
+  {
+    "source": "npm:cross-spawn@7.0.6",
+    "target": "npm:which@2.0.2",
+    "type": "static"
+  },
+  {
+    "source": "npm:debug@4.4.3",
+    "target": "npm:ms@2.1.3",
+    "type": "static"
+  },
+  {
+    "source": "npm:elementtree@0.1.7",
+    "target": "npm:sax@1.1.4",
+    "type": "static"
+  },
+  {
+    "source": "npm:esbuild@0.21.5",
+    "target": "npm:@esbuild/win32-x64@0.21.5",
+    "type": "static"
+  },
+  {
+    "source": "npm:fd-slicer@1.1.0",
+    "target": "npm:pend@1.2.0",
+    "type": "static"
+  },
+  {
+    "source": "npm:fs-extra@11.3.4",
+    "target": "npm:graceful-fs@4.2.11",
+    "type": "static"
+  },
+  {
+    "source": "npm:fs-extra@11.3.4",
+    "target": "npm:jsonfile@6.2.0",
+    "type": "static"
+  },
+  {
+    "source": "npm:fs-extra@11.3.4",
+    "target": "npm:universalify@2.0.1",
+    "type": "static"
+  },
+  {
+    "source": "npm:glob@7.2.3",
+    "target": "npm:fs.realpath@1.0.0",
+    "type": "static"
+  },
+  {
+    "source": "npm:glob@7.2.3",
+    "target": "npm:inflight@1.0.6",
+    "type": "static"
+  },
+  {
+    "source": "npm:glob@7.2.3",
+    "target": "npm:inherits",
+    "type": "static"
+  },
+  {
+    "source": "npm:glob@7.2.3",
+    "target": "npm:minimatch@3.1.2",
+    "type": "static"
+  },
+  {
+    "source": "npm:glob@7.2.3",
+    "target": "npm:once",
+    "type": "static"
+  },
+  {
+    "source": "npm:glob@7.2.3",
+    "target": "npm:path-is-absolute@1.0.1",
+    "type": "static"
+  },
+  {
+    "source": "npm:inflight@1.0.6",
+    "target": "npm:once",
+    "type": "static"
+  },
+  {
+    "source": "npm:inflight@1.0.6",
+    "target": "npm:wrappy",
+    "type": "static"
+  },
+  {
+    "source": "npm:jsonfile@6.2.0",
+    "target": "npm:universalify@2.0.1",
+    "type": "static"
+  },
+  {
+    "source": "npm:jsonfile@6.2.0",
+    "target": "npm:graceful-fs@4.2.11",
+    "type": "static"
+  },
+  {
+    "source": "npm:lightningcss@1.30.2",
+    "target": "npm:detect-libc@2.1.2",
+    "type": "static"
+  },
+  {
+    "source": "npm:lightningcss@1.30.2",
+    "target": "npm:lightningcss-win32-x64-msvc@1.30.2",
+    "type": "static"
+  },
+  {
+    "source": "npm:loose-envify@1.4.0",
+    "target": "npm:js-tokens@4.0.0",
+    "type": "static"
+  },
+  {
+    "source": "npm:lru-cache@5.1.1",
+    "target": "npm:yallist@3.1.1",
+    "type": "static"
+  },
+  {
+    "source": "npm:lucide-react@1.23.0",
+    "target": "npm:react@18.3.1",
+    "type": "static"
+  },
+  {
+    "source": "npm:minimatch@3.1.2",
+    "target": "npm:brace-expansion@1.1.12",
+    "type": "static"
+  },
+  {
+    "source": "npm:minizlib@3.1.0",
+    "target": "npm:minipass@7.1.3",
+    "type": "static"
+  },
+  {
+    "source": "npm:native-run@2.0.3",
+    "target": "npm:@ionic/utils-fs@3.1.7",
+    "type": "static"
+  },
+  {
+    "source": "npm:native-run@2.0.3",
+    "target": "npm:@ionic/utils-terminal@2.3.5",
+    "type": "static"
+  },
+  {
+    "source": "npm:native-run@2.0.3",
+    "target": "npm:bplist-parser@0.3.2",
+    "type": "static"
+  },
+  {
+    "source": "npm:native-run@2.0.3",
+    "target": "npm:debug@4.4.3",
+    "type": "static"
+  },
+  {
+    "source": "npm:native-run@2.0.3",
+    "target": "npm:elementtree@0.1.7",
+    "type": "static"
+  },
+  {
+    "source": "npm:native-run@2.0.3",
+    "target": "npm:ini@4.1.3",
+    "type": "static"
+  },
+  {
+    "source": "npm:native-run@2.0.3",
+    "target": "npm:plist@3.1.0",
+    "type": "static"
+  },
+  {
+    "source": "npm:native-run@2.0.3",
+    "target": "npm:split2@4.2.0",
+    "type": "static"
+  },
+  {
+    "source": "npm:native-run@2.0.3",
+    "target": "npm:through2@4.0.2",
+    "type": "static"
+  },
+  {
+    "source": "npm:native-run@2.0.3",
+    "target": "npm:tslib",
+    "type": "static"
+  },
+  {
+    "source": "npm:native-run@2.0.3",
+    "target": "npm:yauzl@2.10.0",
+    "type": "static"
+  },
+  {
+    "source": "npm:node-fetch@2.6.13",
+    "target": "npm:whatwg-url@5.0.0",
+    "type": "static"
+  },
+  {
+    "source": "npm:path-scurry@2.0.2",
+    "target": "npm:lru-cache@11.2.7",
+    "type": "static"
+  },
+  {
+    "source": "npm:path-scurry@2.0.2",
+    "target": "npm:minipass@7.1.3",
+    "type": "static"
+  },
+  {
+    "source": "npm:plist@3.1.0",
+    "target": "npm:@xmldom/xmldom@0.8.11",
+    "type": "static"
+  },
+  {
+    "source": "npm:plist@3.1.0",
+    "target": "npm:base64-js",
+    "type": "static"
+  },
+  {
+    "source": "npm:plist@3.1.0",
+    "target": "npm:xmlbuilder@15.1.1",
+    "type": "static"
+  },
+  {
+    "source": "npm:postcss@8.5.6",
+    "target": "npm:nanoid@3.3.11",
+    "type": "static"
+  },
+  {
+    "source": "npm:postcss@8.5.6",
+    "target": "npm:picocolors",
+    "type": "static"
+  },
+  {
+    "source": "npm:postcss@8.5.6",
+    "target": "npm:source-map-js@1.2.1",
+    "type": "static"
+  },
+  {
+    "source": "npm:prompts@2.4.2",
+    "target": "npm:kleur@3.0.3",
+    "type": "static"
+  },
+  {
+    "source": "npm:prompts@2.4.2",
+    "target": "npm:sisteransi@1.0.5",
+    "type": "static"
+  },
+  {
+    "source": "npm:react@18.3.1",
+    "target": "npm:loose-envify@1.4.0",
+    "type": "static"
+  },
+  {
+    "source": "npm:react-dom@18.3.1",
+    "target": "npm:react@18.3.1",
+    "type": "static"
+  },
+  {
+    "source": "npm:react-dom@18.3.1",
+    "target": "npm:loose-envify@1.4.0",
+    "type": "static"
+  },
+  {
+    "source": "npm:react-dom@18.3.1",
+    "target": "npm:scheduler@0.23.2",
+    "type": "static"
+  },
+  {
+    "source": "npm:rimraf@3.0.2",
+    "target": "npm:glob@7.2.3",
+    "type": "static"
+  },
+  {
+    "source": "npm:rollup@4.54.0",
+    "target": "npm:@types/estree@1.0.8",
+    "type": "static"
+  },
+  {
+    "source": "npm:rollup@4.54.0",
+    "target": "npm:@rollup/rollup-win32-x64-gnu@4.54.0",
+    "type": "static"
+  },
+  {
+    "source": "npm:rollup@4.54.0",
+    "target": "npm:@rollup/rollup-win32-x64-msvc@4.54.0",
+    "type": "static"
+  },
+  {
+    "source": "npm:scheduler@0.23.2",
+    "target": "npm:loose-envify@1.4.0",
+    "type": "static"
+  },
+  {
+    "source": "npm:shebang-command@2.0.0",
+    "target": "npm:shebang-regex@3.0.0",
+    "type": "static"
+  },
+  {
+    "source": "npm:slice-ansi@4.0.0",
+    "target": "npm:ansi-styles",
+    "type": "static"
+  },
+  {
+    "source": "npm:slice-ansi@4.0.0",
+    "target": "npm:astral-regex@2.0.0",
+    "type": "static"
+  },
+  {
+    "source": "npm:slice-ansi@4.0.0",
+    "target": "npm:is-fullwidth-code-point",
+    "type": "static"
+  },
+  {
+    "source": "npm:tar@7.5.11",
+    "target": "npm:@isaacs/fs-minipass@4.0.1",
+    "type": "static"
+  },
+  {
+    "source": "npm:tar@7.5.11",
+    "target": "npm:chownr@3.0.0",
+    "type": "static"
+  },
+  {
+    "source": "npm:tar@7.5.11",
+    "target": "npm:minipass@7.1.3",
+    "type": "static"
+  },
+  {
+    "source": "npm:tar@7.5.11",
+    "target": "npm:minizlib@3.1.0",
+    "type": "static"
+  },
+  {
+    "source": "npm:tar@7.5.11",
+    "target": "npm:yallist@5.0.0",
+    "type": "static"
+  },
+  {
+    "source": "npm:through2@4.0.2",
+    "target": "npm:readable-stream",
+    "type": "static"
+  },
+  {
+    "source": "npm:update-browserslist-db@1.2.3",
+    "target": "npm:browserslist@4.28.1",
+    "type": "static"
+  },
+  {
+    "source": "npm:update-browserslist-db@1.2.3",
+    "target": "npm:escalade",
+    "type": "static"
+  },
+  {
+    "source": "npm:update-browserslist-db@1.2.3",
+    "target": "npm:picocolors",
+    "type": "static"
+  },
+  {
+    "source": "npm:vite@5.4.21",
+    "target": "npm:@types/node@24.10.4",
+    "type": "static"
+  },
+  {
+    "source": "npm:vite@5.4.21",
+    "target": "npm:lightningcss@1.30.2",
+    "type": "static"
+  },
+  {
+    "source": "npm:vite@5.4.21",
+    "target": "npm:esbuild@0.21.5",
+    "type": "static"
+  },
+  {
+    "source": "npm:vite@5.4.21",
+    "target": "npm:postcss@8.5.6",
+    "type": "static"
+  },
+  {
+    "source": "npm:vite@5.4.21",
+    "target": "npm:rollup@4.54.0",
+    "type": "static"
+  },
+  {
+    "source": "npm:whatwg-url@5.0.0",
+    "target": "npm:tr46@0.0.3",
+    "type": "static"
+  },
+  {
+    "source": "npm:whatwg-url@5.0.0",
+    "target": "npm:webidl-conversions@3.0.1",
+    "type": "static"
+  },
+  {
+    "source": "npm:which@2.0.2",
+    "target": "npm:isexe",
+    "type": "static"
+  },
+  {
+    "source": "npm:xml2js@0.6.2",
+    "target": "npm:sax@1.1.4",
+    "type": "static"
+  },
+  {
+    "source": "npm:xml2js@0.6.2",
+    "target": "npm:xmlbuilder@11.0.1",
+    "type": "static"
+  },
+  {
+    "source": "npm:yauzl@2.10.0",
+    "target": "npm:buffer-crc32@0.2.13",
+    "type": "static"
+  },
+  {
+    "source": "npm:yauzl@2.10.0",
+    "target": "npm:fd-slicer@1.1.0",
+    "type": "static"
+  },
+  {
+    "source": "npm:@emnapi/core",
+    "target": "npm:@emnapi/wasi-threads",
+    "type": "static"
+  },
+  {
+    "source": "npm:@emnapi/core",
+    "target": "npm:tslib",
+    "type": "static"
+  },
+  {
+    "source": "npm:@emnapi/runtime",
+    "target": "npm:tslib",
+    "type": "static"
+  },
+  {
+    "source": "npm:@emnapi/wasi-threads",
+    "target": "npm:tslib",
+    "type": "static"
+  },
+  {
+    "source": "npm:@napi-rs/wasm-runtime",
+    "target": "npm:@emnapi/core",
+    "type": "static"
+  },
+  {
+    "source": "npm:@napi-rs/wasm-runtime",
+    "target": "npm:@emnapi/runtime",
+    "type": "static"
+  },
+  {
+    "source": "npm:@napi-rs/wasm-runtime",
+    "target": "npm:@tybys/wasm-util",
+    "type": "static"
+  },
+  {
+    "source": "npm:@tybys/wasm-util",
+    "target": "npm:tslib",
+    "type": "static"
+  },
+  {
+    "source": "npm:@zkochan/js-yaml",
+    "target": "npm:argparse",
+    "type": "static"
+  },
+  {
+    "source": "npm:ansi-styles",
+    "target": "npm:color-convert",
+    "type": "static"
+  },
+  {
+    "source": "npm:axios",
+    "target": "npm:follow-redirects",
+    "type": "static"
+  },
+  {
+    "source": "npm:axios",
+    "target": "npm:form-data",
+    "type": "static"
+  },
+  {
+    "source": "npm:axios",
+    "target": "npm:proxy-from-env",
+    "type": "static"
+  },
+  {
+    "source": "npm:bl",
+    "target": "npm:buffer",
+    "type": "static"
+  },
+  {
+    "source": "npm:bl",
+    "target": "npm:inherits",
+    "type": "static"
+  },
+  {
+    "source": "npm:bl",
+    "target": "npm:readable-stream",
+    "type": "static"
+  },
+  {
+    "source": "npm:brace-expansion",
+    "target": "npm:balanced-match",
+    "type": "static"
+  },
+  {
+    "source": "npm:buffer",
+    "target": "npm:base64-js",
+    "type": "static"
+  },
+  {
+    "source": "npm:buffer",
+    "target": "npm:ieee754",
+    "type": "static"
+  },
+  {
+    "source": "npm:call-bind-apply-helpers",
+    "target": "npm:es-errors",
+    "type": "static"
+  },
+  {
+    "source": "npm:call-bind-apply-helpers",
+    "target": "npm:function-bind",
+    "type": "static"
+  },
+  {
+    "source": "npm:chalk",
+    "target": "npm:ansi-styles",
+    "type": "static"
+  },
+  {
+    "source": "npm:chalk",
+    "target": "npm:supports-color",
+    "type": "static"
+  },
+  {
+    "source": "npm:cli-cursor",
+    "target": "npm:restore-cursor",
+    "type": "static"
+  },
+  {
+    "source": "npm:cliui",
+    "target": "npm:string-width",
+    "type": "static"
+  },
+  {
+    "source": "npm:cliui",
+    "target": "npm:strip-ansi",
+    "type": "static"
+  },
+  {
+    "source": "npm:cliui",
+    "target": "npm:wrap-ansi",
+    "type": "static"
+  },
+  {
+    "source": "npm:color-convert",
+    "target": "npm:color-name",
+    "type": "static"
+  },
+  {
+    "source": "npm:combined-stream",
+    "target": "npm:delayed-stream",
+    "type": "static"
+  },
+  {
+    "source": "npm:defaults",
+    "target": "npm:clone",
+    "type": "static"
+  },
+  {
+    "source": "npm:dotenv-expand",
+    "target": "npm:dotenv",
+    "type": "static"
+  },
+  {
+    "source": "npm:dunder-proto",
+    "target": "npm:call-bind-apply-helpers",
+    "type": "static"
+  },
+  {
+    "source": "npm:dunder-proto",
+    "target": "npm:es-errors",
+    "type": "static"
+  },
+  {
+    "source": "npm:dunder-proto",
+    "target": "npm:gopd",
+    "type": "static"
+  },
+  {
+    "source": "npm:end-of-stream",
+    "target": "npm:once",
+    "type": "static"
+  },
+  {
+    "source": "npm:enquirer",
+    "target": "npm:ansi-colors",
+    "type": "static"
+  },
+  {
+    "source": "npm:es-object-atoms",
+    "target": "npm:es-errors",
+    "type": "static"
+  },
+  {
+    "source": "npm:es-set-tostringtag",
+    "target": "npm:es-errors",
+    "type": "static"
+  },
+  {
+    "source": "npm:es-set-tostringtag",
+    "target": "npm:get-intrinsic",
+    "type": "static"
+  },
+  {
+    "source": "npm:es-set-tostringtag",
+    "target": "npm:has-tostringtag",
+    "type": "static"
+  },
+  {
+    "source": "npm:es-set-tostringtag",
+    "target": "npm:hasown",
+    "type": "static"
+  },
+  {
+    "source": "npm:figures",
+    "target": "npm:escape-string-regexp",
+    "type": "static"
+  },
+  {
+    "source": "npm:form-data",
+    "target": "npm:asynckit",
+    "type": "static"
+  },
+  {
+    "source": "npm:form-data",
+    "target": "npm:combined-stream",
+    "type": "static"
+  },
+  {
+    "source": "npm:form-data",
+    "target": "npm:es-set-tostringtag",
+    "type": "static"
+  },
+  {
+    "source": "npm:form-data",
+    "target": "npm:hasown",
+    "type": "static"
+  },
+  {
+    "source": "npm:form-data",
+    "target": "npm:mime-types",
+    "type": "static"
+  },
+  {
+    "source": "npm:get-intrinsic",
+    "target": "npm:call-bind-apply-helpers",
+    "type": "static"
+  },
+  {
+    "source": "npm:get-intrinsic",
+    "target": "npm:es-define-property",
+    "type": "static"
+  },
+  {
+    "source": "npm:get-intrinsic",
+    "target": "npm:es-errors",
+    "type": "static"
+  },
+  {
+    "source": "npm:get-intrinsic",
+    "target": "npm:es-object-atoms",
+    "type": "static"
+  },
+  {
+    "source": "npm:get-intrinsic",
+    "target": "npm:function-bind",
+    "type": "static"
+  },
+  {
+    "source": "npm:get-intrinsic",
+    "target": "npm:get-proto",
+    "type": "static"
+  },
+  {
+    "source": "npm:get-intrinsic",
+    "target": "npm:gopd",
+    "type": "static"
+  },
+  {
+    "source": "npm:get-intrinsic",
+    "target": "npm:has-symbols",
+    "type": "static"
+  },
+  {
+    "source": "npm:get-intrinsic",
+    "target": "npm:hasown",
+    "type": "static"
+  },
+  {
+    "source": "npm:get-intrinsic",
+    "target": "npm:math-intrinsics",
+    "type": "static"
+  },
+  {
+    "source": "npm:get-proto",
+    "target": "npm:dunder-proto",
+    "type": "static"
+  },
+  {
+    "source": "npm:get-proto",
+    "target": "npm:es-object-atoms",
+    "type": "static"
+  },
+  {
+    "source": "npm:has-tostringtag",
+    "target": "npm:has-symbols",
+    "type": "static"
+  },
+  {
+    "source": "npm:hasown",
+    "target": "npm:function-bind",
+    "type": "static"
+  },
+  {
+    "source": "npm:is-wsl",
+    "target": "npm:is-docker",
+    "type": "static"
+  },
+  {
+    "source": "npm:log-symbols",
+    "target": "npm:chalk",
+    "type": "static"
+  },
+  {
+    "source": "npm:log-symbols",
+    "target": "npm:is-unicode-supported",
+    "type": "static"
+  },
+  {
+    "source": "npm:mime-types",
+    "target": "npm:mime-db",
+    "type": "static"
+  },
+  {
+    "source": "npm:minimatch",
+    "target": "npm:brace-expansion",
+    "type": "static"
+  },
+  {
+    "source": "npm:npm-run-path",
+    "target": "npm:path-key",
+    "type": "static"
+  },
+  {
+    "source": "npm:nx",
+    "target": "npm:@emnapi/core",
+    "type": "static"
+  },
+  {
+    "source": "npm:nx",
+    "target": "npm:@emnapi/runtime",
+    "type": "static"
+  },
+  {
+    "source": "npm:nx",
+    "target": "npm:@emnapi/wasi-threads",
+    "type": "static"
+  },
+  {
+    "source": "npm:nx",
+    "target": "npm:@jest/diff-sequences",
+    "type": "static"
+  },
+  {
+    "source": "npm:nx",
+    "target": "npm:@napi-rs/wasm-runtime",
+    "type": "static"
+  },
+  {
+    "source": "npm:nx",
+    "target": "npm:@tybys/wasm-util",
+    "type": "static"
+  },
+  {
+    "source": "npm:nx",
+    "target": "npm:@yarnpkg/lockfile",
+    "type": "static"
+  },
+  {
+    "source": "npm:nx",
+    "target": "npm:@zkochan/js-yaml",
+    "type": "static"
+  },
+  {
+    "source": "npm:nx",
+    "target": "npm:ansi-colors",
+    "type": "static"
+  },
+  {
+    "source": "npm:nx",
+    "target": "npm:ansi-regex",
+    "type": "static"
+  },
+  {
+    "source": "npm:nx",
+    "target": "npm:ansi-styles",
+    "type": "static"
+  },
+  {
+    "source": "npm:nx",
+    "target": "npm:argparse",
+    "type": "static"
+  },
+  {
+    "source": "npm:nx",
+    "target": "npm:asynckit",
+    "type": "static"
+  },
+  {
+    "source": "npm:nx",
+    "target": "npm:axios",
+    "type": "static"
+  },
+  {
+    "source": "npm:nx",
+    "target": "npm:balanced-match",
+    "type": "static"
+  },
+  {
+    "source": "npm:nx",
+    "target": "npm:base64-js",
+    "type": "static"
+  },
+  {
+    "source": "npm:nx",
+    "target": "npm:bl",
+    "type": "static"
+  },
+  {
+    "source": "npm:nx",
+    "target": "npm:brace-expansion",
+    "type": "static"
+  },
+  {
+    "source": "npm:nx",
+    "target": "npm:buffer",
+    "type": "static"
+  },
+  {
+    "source": "npm:nx",
+    "target": "npm:call-bind-apply-helpers",
+    "type": "static"
+  },
+  {
+    "source": "npm:nx",
+    "target": "npm:chalk",
+    "type": "static"
+  },
+  {
+    "source": "npm:nx",
+    "target": "npm:cli-cursor",
+    "type": "static"
+  },
+  {
+    "source": "npm:nx",
+    "target": "npm:cli-spinners",
+    "type": "static"
+  },
+  {
+    "source": "npm:nx",
+    "target": "npm:cliui",
+    "type": "static"
+  },
+  {
+    "source": "npm:nx",
+    "target": "npm:clone",
+    "type": "static"
+  },
+  {
+    "source": "npm:nx",
+    "target": "npm:color-convert",
+    "type": "static"
+  },
+  {
+    "source": "npm:nx",
+    "target": "npm:color-name",
+    "type": "static"
+  },
+  {
+    "source": "npm:nx",
+    "target": "npm:combined-stream",
+    "type": "static"
+  },
+  {
+    "source": "npm:nx",
+    "target": "npm:defaults",
+    "type": "static"
+  },
+  {
+    "source": "npm:nx",
+    "target": "npm:define-lazy-prop",
+    "type": "static"
+  },
+  {
+    "source": "npm:nx",
+    "target": "npm:delayed-stream",
+    "type": "static"
+  },
+  {
+    "source": "npm:nx",
+    "target": "npm:dotenv",
+    "type": "static"
+  },
+  {
+    "source": "npm:nx",
+    "target": "npm:dotenv-expand",
+    "type": "static"
+  },
+  {
+    "source": "npm:nx",
+    "target": "npm:dunder-proto",
+    "type": "static"
+  },
+  {
+    "source": "npm:nx",
+    "target": "npm:ejs",
+    "type": "static"
+  },
+  {
+    "source": "npm:nx",
+    "target": "npm:emoji-regex",
+    "type": "static"
+  },
+  {
+    "source": "npm:nx",
+    "target": "npm:end-of-stream",
+    "type": "static"
+  },
+  {
+    "source": "npm:nx",
+    "target": "npm:enquirer",
+    "type": "static"
+  },
+  {
+    "source": "npm:nx",
+    "target": "npm:es-define-property",
+    "type": "static"
+  },
+  {
+    "source": "npm:nx",
+    "target": "npm:es-errors",
+    "type": "static"
+  },
+  {
+    "source": "npm:nx",
+    "target": "npm:es-object-atoms",
+    "type": "static"
+  },
+  {
+    "source": "npm:nx",
+    "target": "npm:es-set-tostringtag",
+    "type": "static"
+  },
+  {
+    "source": "npm:nx",
+    "target": "npm:escalade",
+    "type": "static"
+  },
+  {
+    "source": "npm:nx",
+    "target": "npm:escape-string-regexp",
+    "type": "static"
+  },
+  {
+    "source": "npm:nx",
+    "target": "npm:figures",
+    "type": "static"
+  },
+  {
+    "source": "npm:nx",
+    "target": "npm:flat",
+    "type": "static"
+  },
+  {
+    "source": "npm:nx",
+    "target": "npm:follow-redirects",
+    "type": "static"
+  },
+  {
+    "source": "npm:nx",
+    "target": "npm:form-data",
+    "type": "static"
+  },
+  {
+    "source": "npm:nx",
+    "target": "npm:fs-constants",
+    "type": "static"
+  },
+  {
+    "source": "npm:nx",
+    "target": "npm:function-bind",
+    "type": "static"
+  },
+  {
+    "source": "npm:nx",
+    "target": "npm:get-caller-file",
+    "type": "static"
+  },
+  {
+    "source": "npm:nx",
+    "target": "npm:get-intrinsic",
+    "type": "static"
+  },
+  {
+    "source": "npm:nx",
+    "target": "npm:get-proto",
+    "type": "static"
+  },
+  {
+    "source": "npm:nx",
+    "target": "npm:gopd",
+    "type": "static"
+  },
+  {
+    "source": "npm:nx",
+    "target": "npm:has-flag",
+    "type": "static"
+  },
+  {
+    "source": "npm:nx",
+    "target": "npm:has-symbols",
+    "type": "static"
+  },
+  {
+    "source": "npm:nx",
+    "target": "npm:has-tostringtag",
+    "type": "static"
+  },
+  {
+    "source": "npm:nx",
+    "target": "npm:hasown",
+    "type": "static"
+  },
+  {
+    "source": "npm:nx",
+    "target": "npm:ieee754",
+    "type": "static"
+  },
+  {
+    "source": "npm:nx",
+    "target": "npm:ignore",
+    "type": "static"
+  },
+  {
+    "source": "npm:nx",
+    "target": "npm:inherits",
+    "type": "static"
+  },
+  {
+    "source": "npm:nx",
+    "target": "npm:is-docker",
+    "type": "static"
+  },
+  {
+    "source": "npm:nx",
+    "target": "npm:is-fullwidth-code-point",
+    "type": "static"
+  },
+  {
+    "source": "npm:nx",
+    "target": "npm:is-interactive",
+    "type": "static"
+  },
+  {
+    "source": "npm:nx",
+    "target": "npm:is-unicode-supported",
+    "type": "static"
+  },
+  {
+    "source": "npm:nx",
+    "target": "npm:is-wsl",
+    "type": "static"
+  },
+  {
+    "source": "npm:nx",
+    "target": "npm:isexe",
+    "type": "static"
+  },
+  {
+    "source": "npm:nx",
+    "target": "npm:json5",
+    "type": "static"
+  },
+  {
+    "source": "npm:nx",
+    "target": "npm:jsonc-parser",
+    "type": "static"
+  },
+  {
+    "source": "npm:nx",
+    "target": "npm:lines-and-columns",
+    "type": "static"
+  },
+  {
+    "source": "npm:nx",
+    "target": "npm:log-symbols",
+    "type": "static"
+  },
+  {
+    "source": "npm:nx",
+    "target": "npm:math-intrinsics",
+    "type": "static"
+  },
+  {
+    "source": "npm:nx",
+    "target": "npm:mime-db",
+    "type": "static"
+  },
+  {
+    "source": "npm:nx",
+    "target": "npm:mime-types",
+    "type": "static"
+  },
+  {
+    "source": "npm:nx",
+    "target": "npm:mimic-fn",
+    "type": "static"
+  },
+  {
+    "source": "npm:nx",
+    "target": "npm:minimatch",
+    "type": "static"
+  },
+  {
+    "source": "npm:nx",
+    "target": "npm:minimist",
+    "type": "static"
+  },
+  {
+    "source": "npm:nx",
+    "target": "npm:npm-run-path",
+    "type": "static"
+  },
+  {
+    "source": "npm:nx",
+    "target": "npm:once",
+    "type": "static"
+  },
+  {
+    "source": "npm:nx",
+    "target": "npm:onetime",
+    "type": "static"
+  },
+  {
+    "source": "npm:nx",
+    "target": "npm:open",
+    "type": "static"
+  },
+  {
+    "source": "npm:nx",
+    "target": "npm:ora",
+    "type": "static"
+  },
+  {
+    "source": "npm:nx",
+    "target": "npm:path-key",
+    "type": "static"
+  },
+  {
+    "source": "npm:nx",
+    "target": "npm:picocolors",
+    "type": "static"
+  },
+  {
+    "source": "npm:nx",
+    "target": "npm:proxy-from-env",
+    "type": "static"
+  },
+  {
+    "source": "npm:nx",
+    "target": "npm:readable-stream",
+    "type": "static"
+  },
+  {
+    "source": "npm:nx",
+    "target": "npm:require-directory",
+    "type": "static"
+  },
+  {
+    "source": "npm:nx",
+    "target": "npm:resolve.exports",
+    "type": "static"
+  },
+  {
+    "source": "npm:nx",
+    "target": "npm:restore-cursor",
+    "type": "static"
+  },
+  {
+    "source": "npm:nx",
+    "target": "npm:safe-buffer",
+    "type": "static"
+  },
+  {
+    "source": "npm:nx",
+    "target": "npm:semver",
+    "type": "static"
+  },
+  {
+    "source": "npm:nx",
+    "target": "npm:signal-exit",
+    "type": "static"
+  },
+  {
+    "source": "npm:nx",
+    "target": "npm:smol-toml",
+    "type": "static"
+  },
+  {
+    "source": "npm:nx",
+    "target": "npm:string_decoder",
+    "type": "static"
+  },
+  {
+    "source": "npm:nx",
+    "target": "npm:string-width",
+    "type": "static"
+  },
+  {
+    "source": "npm:nx",
+    "target": "npm:strip-ansi",
+    "type": "static"
+  },
+  {
+    "source": "npm:nx",
+    "target": "npm:strip-bom",
+    "type": "static"
+  },
+  {
+    "source": "npm:nx",
+    "target": "npm:supports-color",
+    "type": "static"
+  },
+  {
+    "source": "npm:nx",
+    "target": "npm:tar-stream",
+    "type": "static"
+  },
+  {
+    "source": "npm:nx",
+    "target": "npm:tmp",
+    "type": "static"
+  },
+  {
+    "source": "npm:nx",
+    "target": "npm:tsconfig-paths",
+    "type": "static"
+  },
+  {
+    "source": "npm:nx",
+    "target": "npm:tslib",
+    "type": "static"
+  },
+  {
+    "source": "npm:nx",
+    "target": "npm:util-deprecate",
+    "type": "static"
+  },
+  {
+    "source": "npm:nx",
+    "target": "npm:wcwidth",
+    "type": "static"
+  },
+  {
+    "source": "npm:nx",
+    "target": "npm:which",
+    "type": "static"
+  },
+  {
+    "source": "npm:nx",
+    "target": "npm:wrap-ansi",
+    "type": "static"
+  },
+  {
+    "source": "npm:nx",
+    "target": "npm:wrappy",
+    "type": "static"
+  },
+  {
+    "source": "npm:nx",
+    "target": "npm:y18n",
+    "type": "static"
+  },
+  {
+    "source": "npm:nx",
+    "target": "npm:yaml",
+    "type": "static"
+  },
+  {
+    "source": "npm:nx",
+    "target": "npm:yargs",
+    "type": "static"
+  },
+  {
+    "source": "npm:nx",
+    "target": "npm:yargs-parser",
+    "type": "static"
+  },
+  {
+    "source": "npm:nx",
+    "target": "npm:@nx/nx-darwin-arm64",
+    "type": "static"
+  },
+  {
+    "source": "npm:nx",
+    "target": "npm:@nx/nx-darwin-x64",
+    "type": "static"
+  },
+  {
+    "source": "npm:nx",
+    "target": "npm:@nx/nx-freebsd-x64",
+    "type": "static"
+  },
+  {
+    "source": "npm:nx",
+    "target": "npm:@nx/nx-linux-arm-gnueabihf",
+    "type": "static"
+  },
+  {
+    "source": "npm:nx",
+    "target": "npm:@nx/nx-linux-arm64-gnu",
+    "type": "static"
+  },
+  {
+    "source": "npm:nx",
+    "target": "npm:@nx/nx-linux-arm64-musl",
+    "type": "static"
+  },
+  {
+    "source": "npm:nx",
+    "target": "npm:@nx/nx-linux-x64-gnu",
+    "type": "static"
+  },
+  {
+    "source": "npm:nx",
+    "target": "npm:@nx/nx-linux-x64-musl",
+    "type": "static"
+  },
+  {
+    "source": "npm:nx",
+    "target": "npm:@nx/nx-win32-arm64-msvc",
+    "type": "static"
+  },
+  {
+    "source": "npm:nx",
+    "target": "npm:@nx/nx-win32-x64-msvc",
+    "type": "static"
+  },
+  {
+    "source": "npm:once",
+    "target": "npm:wrappy",
+    "type": "static"
+  },
+  {
+    "source": "npm:onetime",
+    "target": "npm:mimic-fn",
+    "type": "static"
+  },
+  {
+    "source": "npm:open",
+    "target": "npm:define-lazy-prop",
+    "type": "static"
+  },
+  {
+    "source": "npm:open",
+    "target": "npm:is-docker",
+    "type": "static"
+  },
+  {
+    "source": "npm:open",
+    "target": "npm:is-wsl",
+    "type": "static"
+  },
+  {
+    "source": "npm:ora",
+    "target": "npm:bl",
+    "type": "static"
+  },
+  {
+    "source": "npm:ora",
+    "target": "npm:chalk",
+    "type": "static"
+  },
+  {
+    "source": "npm:ora",
+    "target": "npm:cli-cursor",
+    "type": "static"
+  },
+  {
+    "source": "npm:ora",
+    "target": "npm:cli-spinners",
+    "type": "static"
+  },
+  {
+    "source": "npm:ora",
+    "target": "npm:is-interactive",
+    "type": "static"
+  },
+  {
+    "source": "npm:ora",
+    "target": "npm:is-unicode-supported",
+    "type": "static"
+  },
+  {
+    "source": "npm:ora",
+    "target": "npm:log-symbols",
+    "type": "static"
+  },
+  {
+    "source": "npm:ora",
+    "target": "npm:strip-ansi",
+    "type": "static"
+  },
+  {
+    "source": "npm:ora",
+    "target": "npm:wcwidth",
+    "type": "static"
+  },
+  {
+    "source": "npm:readable-stream",
+    "target": "npm:inherits",
+    "type": "static"
+  },
+  {
+    "source": "npm:readable-stream",
+    "target": "npm:string_decoder",
+    "type": "static"
+  },
+  {
+    "source": "npm:readable-stream",
+    "target": "npm:util-deprecate",
+    "type": "static"
+  },
+  {
+    "source": "npm:restore-cursor",
+    "target": "npm:onetime",
+    "type": "static"
+  },
+  {
+    "source": "npm:restore-cursor",
+    "target": "npm:signal-exit",
+    "type": "static"
+  },
+  {
+    "source": "npm:string_decoder",
+    "target": "npm:safe-buffer",
+    "type": "static"
+  },
+  {
+    "source": "npm:string-width",
+    "target": "npm:emoji-regex",
+    "type": "static"
+  },
+  {
+    "source": "npm:string-width",
+    "target": "npm:is-fullwidth-code-point",
+    "type": "static"
+  },
+  {
+    "source": "npm:string-width",
+    "target": "npm:strip-ansi",
+    "type": "static"
+  },
+  {
+    "source": "npm:strip-ansi",
+    "target": "npm:ansi-regex",
+    "type": "static"
+  },
+  {
+    "source": "npm:supports-color",
+    "target": "npm:has-flag",
+    "type": "static"
+  },
+  {
+    "source": "npm:tar-stream",
+    "target": "npm:bl",
+    "type": "static"
+  },
+  {
+    "source": "npm:tar-stream",
+    "target": "npm:end-of-stream",
+    "type": "static"
+  },
+  {
+    "source": "npm:tar-stream",
+    "target": "npm:fs-constants",
+    "type": "static"
+  },
+  {
+    "source": "npm:tar-stream",
+    "target": "npm:inherits",
+    "type": "static"
+  },
+  {
+    "source": "npm:tar-stream",
+    "target": "npm:readable-stream",
+    "type": "static"
+  },
+  {
+    "source": "npm:tsconfig-paths",
+    "target": "npm:json5",
+    "type": "static"
+  },
+  {
+    "source": "npm:tsconfig-paths",
+    "target": "npm:minimist",
+    "type": "static"
+  },
+  {
+    "source": "npm:tsconfig-paths",
+    "target": "npm:strip-bom",
+    "type": "static"
+  },
+  {
+    "source": "npm:wcwidth",
+    "target": "npm:defaults",
+    "type": "static"
+  },
+  {
+    "source": "npm:which",
+    "target": "npm:isexe",
+    "type": "static"
+  },
+  {
+    "source": "npm:wrap-ansi",
+    "target": "npm:ansi-styles",
+    "type": "static"
+  },
+  {
+    "source": "npm:wrap-ansi",
+    "target": "npm:string-width",
+    "type": "static"
+  },
+  {
+    "source": "npm:wrap-ansi",
+    "target": "npm:strip-ansi",
+    "type": "static"
+  },
+  {
+    "source": "npm:yargs",
+    "target": "npm:cliui",
+    "type": "static"
+  },
+  {
+    "source": "npm:yargs",
+    "target": "npm:escalade",
+    "type": "static"
+  },
+  {
+    "source": "npm:yargs",
+    "target": "npm:get-caller-file",
+    "type": "static"
+  },
+  {
+    "source": "npm:yargs",
+    "target": "npm:require-directory",
+    "type": "static"
+  },
+  {
+    "source": "npm:yargs",
+    "target": "npm:string-width",
+    "type": "static"
+  },
+  {
+    "source": "npm:yargs",
+    "target": "npm:y18n",
+    "type": "static"
+  },
+  {
+    "source": "npm:yargs",
+    "target": "npm:yargs-parser",
+    "type": "static"
+  }
+]

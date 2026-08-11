@@ -1,0 +1,9 @@
+{
+    "python.defaultInterpreterPath": "${workspaceFolder}/backend/.venv/Scripts/python.exe",
+    "python.terminal.activateEnvironment": true,
+    "python.analysis.extraPaths": [
+        "backend",
+        "backend/.venv/Lib/site-packages"
+    ],
+    "nxConsole.nxWorkspacePath": ""
+}

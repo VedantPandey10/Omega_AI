@@ -95,6 +95,7 @@ export default function Chatbot() {
           <FaceTracker
             onCoords={(x, y) => setCursor({ x: x * window.innerWidth, y: y * window.innerHeight })}
             onBlink={handleBlink}
+            active={showCamera}
           />
 
           <VirtualKeyboard

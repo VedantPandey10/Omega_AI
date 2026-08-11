@@ -1,4 +1,5 @@
 # Omega AI
+Context-Aware Conversational AI Framework for Personalized Virtual Assistance Using Transformer-Based Language Models
 
 Omega AI is a sophisticated AI assistant platform featuring a facial-gesture-controlled virtual keyboard and a smart chatbot interface.
 

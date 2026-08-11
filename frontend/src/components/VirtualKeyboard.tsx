@@ -8,9 +8,12 @@ interface VirtualKeyboardProps {
 }
 
 const KEYS = [
+    ["1", "2", "3", "4", "5", "6", "7", "8", "9", "0"],
     ["Q", "W", "E", "R", "T", "Y", "U", "I", "O", "P"],
     ["A", "S", "D", "F", "G", "H", "J", "K", "L"],
-    ["Z", "X", "C", "V", "B", "N", "M", " ", "⌫"],
+    ["Z", "X", "C", "V", "B", "N", "M", ",",
+         ".", "?"],
+    [" ", "enter", "⌫"]
 ];
 
 export default function VirtualKeyboard({ cursor, onKeyPress, onHoverKey, active }: VirtualKeyboardProps) {
@@ -46,26 +49,38 @@ export default function VirtualKeyboard({ cursor, onKeyPress, onHoverKey, active
     }, [cursor, active, onHoverKey]);
 
 
-    useEffect(() => {
-        // This will be triggered by the parent (Chatbot) calling onKeyPress when onBlink occurs
-    }, []);
-
     if (!active) return null;
 
     return (
         <div className="virtual-keyboard" ref={containerRef}>
             {KEYS.map((row, i) => (
                 <div key={i} className="v-row">
-                    {row.map((key) => (
-                        <div
-                            key={key}
-                            data-key={key}
-                            className={`v-key ${hoveredKey === key ? "hovered" : ""} ${key === " " ? "space" : ""} ${key === "⌫" ? "backspace" : ""}`}
-                        >
-                            {key}
-                        </div>
+                    {row.map((key) => {
+                        let label = key;
+                        let className = "v-key";
+                        if (key === " ") {
+                            label = "SPACE";
+                            className += " space";
+                        } else if (key === "⌫") {
+                            label = "DEL";
+                            className += " backspace";
+                        } else if (key === "enter") {
+                            label = "SEND_CMD";
+                            className += " enter";
+                        }
 
-                    ))}
+                        if (hoveredKey === key) className += " hovered";
+
+                        return (
+                            <div
+                                key={key}
+                                data-key={key}
+                                className={className}
+                            >
+                                {label}
+                            </div>
+                        );
+                    })}
                 </div>
             ))}
         </div>

@@ -1,0 +1,15 @@
+{
+  "name": "omega",
+  "version": "1.0.0",
+  "private": true,
+  "workspaces": [
+    "frontend",
+    "caretaker"
+  ],
+  "scripts": {
+    "start": "nx run-many --target=dev --projects=frontend,caretaker"
+  },
+  "devDependencies": {
+    "nx": "latest"
+  }
+}
