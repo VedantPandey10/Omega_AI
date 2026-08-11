@@ -7,7 +7,8 @@
     "caretaker"
   ],
   "scripts": {
-    "start": "nx run-many --target=dev --projects=frontend,caretaker"
+    "start": "nx run-many --target=dev --projects=frontend,caretaker",
+    "build": "nx run-many --target=build --all"
   },
   "devDependencies": {
     "nx": "latest"
