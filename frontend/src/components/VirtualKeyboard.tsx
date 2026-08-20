@@ -1,31 +1,55 @@
-import { useState, useEffect, useRef } from "react";
+import { useState, useEffect, useRef, useCallback } from "react";
 
 interface VirtualKeyboardProps {
     cursor: { x: number; y: number };
     onKeyPress: (key: string) => void;
     onHoverKey: (key: string | null) => void;
     active: boolean;
+    pressedKey?: string | null;
 }
 
 const KEYS = [
     ["1", "2", "3", "4", "5", "6", "7", "8", "9", "0"],
     ["Q", "W", "E", "R", "T", "Y", "U", "I", "O", "P"],
     ["A", "S", "D", "F", "G", "H", "J", "K", "L"],
-    ["Z", "X", "C", "V", "B", "N", "M", ",",
-         ".", "?"],
+    ["Z", "X", "C", "V", "B", "N", "M", ",", ".", "?"],
     [" ", "enter", "⌫"]
 ];
 
-export default function VirtualKeyboard({ cursor, onKeyPress, onHoverKey, active }: VirtualKeyboardProps) {
-
+export default function VirtualKeyboard({
+    cursor,
+    onKeyPress,
+    onHoverKey,
+    active,
+    pressedKey
+}: VirtualKeyboardProps) {
     const containerRef = useRef<HTMLDivElement>(null);
     const [hoveredKey, setHoveredKey] = useState<string | null>(null);
+    const [activeKeyFlash, setActiveKeyFlash] = useState<string | null>(null);
 
+    const triggerKey = useCallback((key: string) => {
+        setActiveKeyFlash(key);
+        onKeyPress(key);
+        setTimeout(() => {
+            setActiveKeyFlash(null);
+        }, 220);
+    }, [onKeyPress]);
+
+    // Visual flash when pressedKey prop updates (e.g. eye blink trigger)
+    useEffect(() => {
+        if (pressedKey) {
+            setActiveKeyFlash(pressedKey);
+            const timer = setTimeout(() => setActiveKeyFlash(null), 220);
+            return () => clearTimeout(timer);
+        }
+    }, [pressedKey]);
+
+    // Check hit testing with the gaze cursor
     useEffect(() => {
         if (!active || !containerRef.current) return;
 
         const elements = containerRef.current.querySelectorAll(".v-key");
-        let found = false;
+        let foundKey: string | null = null;
 
         elements.forEach((el) => {
             const rect = el.getBoundingClientRect();
@@ -35,19 +59,15 @@ export default function VirtualKeyboard({ cursor, onKeyPress, onHoverKey, active
                 cursor.y >= rect.top &&
                 cursor.y <= rect.bottom
             ) {
-                const key = el.getAttribute("data-key");
-                setHoveredKey(key);
-                onHoverKey(key);
-                found = true;
+                foundKey = el.getAttribute("data-key");
             }
         });
 
-        if (!found) {
-            setHoveredKey(null);
-            onHoverKey(null);
+        if (foundKey !== hoveredKey) {
+            setHoveredKey(foundKey);
+            onHoverKey(foundKey);
         }
-    }, [cursor, active, onHoverKey]);
-
+    }, [cursor, active, hoveredKey, onHoverKey]);
 
     if (!active) return null;
 
@@ -57,27 +77,30 @@ export default function VirtualKeyboard({ cursor, onKeyPress, onHoverKey, active
                 <div key={i} className="v-row">
                     {row.map((key) => {
                         let label = key;
-                        let className = "v-key";
+                        let extraClass = "";
+
                         if (key === " ") {
-                            label = "SPACE";
-                            className += " space";
+                            label = "␣ SPACE";
+                            extraClass = " space";
                         } else if (key === "⌫") {
-                            label = "DEL";
-                            className += " backspace";
+                            label = "⌫ DELETE";
+                            extraClass = " backspace";
                         } else if (key === "enter") {
-                            label = "SEND_CMD";
-                            className += " enter";
+                            label = "↵ SEND_CMD";
+                            extraClass = " enter";
                         }
 
-                        if (hoveredKey === key) className += " hovered";
+                        const isHovered = hoveredKey === key;
+                        const isFlashing = activeKeyFlash === key || (pressedKey === key);
 
                         return (
                             <div
                                 key={key}
                                 data-key={key}
-                                className={className}
+                                className={`v-key${extraClass}${isHovered ? " hovered" : ""}${isFlashing ? " active-press" : ""}`}
+                                onClick={() => triggerKey(key)}
                             >
-                                {label}
+                                <span className="v-key-text">{label}</span>
                             </div>
                         );
                     })}

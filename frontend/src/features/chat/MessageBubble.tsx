@@ -8,7 +8,7 @@ interface MessageBubbleProps {
   autoSpeak?: boolean;
 }
 
-export default function MessageBubble({ message, autoSpeak = false }: MessageBubbleProps) {
+export default function MessageBubble({ message }: MessageBubbleProps) {
   const [isSpeaking, setIsSpeaking] = useState(false);
   const isBot = message.from === 'bot';
 
@@ -19,7 +19,7 @@ export default function MessageBubble({ message, autoSpeak = false }: MessageBub
     } else {
       setIsSpeaking(true);
       tts.speak(
-        message.text, 
+        message.text,
         () => setIsSpeaking(false),
         () => setIsSpeaking(false)
       );
@@ -27,16 +27,28 @@ export default function MessageBubble({ message, autoSpeak = false }: MessageBub
   };
 
   return (
-    <div className={`chat-bubble ${message.from} group relative`}>
-      {message.text}
-      
+    <div className={`chat-bubble ${message.from}`}>
+      <div>{message.text}</div>
+
       {isBot && (
-        <button 
+        <button
           onClick={handleSpeak}
-          className="absolute -right-10 top-1/2 -translate-y-1/2 p-2 rounded-full bg-primary/10 text-primary opacity-0 group-hover:opacity-100 transition-opacity hover:bg-primary/20"
-          title={isSpeaking ? "Stop speaking" : "Speak text"}
+          className={`tts-button ${isSpeaking ? 'active' : ''}`}
+          title={isSpeaking ? "Mute Speech" : "Speak Neural Message"}
+          aria-label={isSpeaking ? "Mute Speech" : "Speak Neural Message"}
         >
-          {isSpeaking ? <VolumeX size={16} /> : <Volume2 size={16} />}
+          {isSpeaking ? (
+            <div style={{ display: 'flex', alignItems: 'center' }}>
+              <VolumeX size={14} />
+              <div className="tts-wave">
+                <span></span>
+                <span></span>
+                <span></span>
+              </div>
+            </div>
+          ) : (
+            <Volume2 size={14} />
+          )}
         </button>
       )}
     </div>

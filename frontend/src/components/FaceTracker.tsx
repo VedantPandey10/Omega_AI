@@ -72,7 +72,7 @@ export default function FaceTracker({ onCoords, onBlink, active }: FaceTrackerPr
 
                 console.log("Requesting camera access...");
                 stream = await navigator.mediaDevices.getUserMedia({
-                    video: { 
+                    video: {
                         facingMode: "user",
                         width: { ideal: 640 },
                         height: { ideal: 480 }
@@ -148,20 +148,20 @@ export default function FaceTracker({ onCoords, onBlink, active }: FaceTrackerPr
                         }
                     }
 
-                    // Cyberpunk Face Mesh Style
-                    ctx.fillStyle = "rgba(0, 240, 255, 0.6)";
+                    // Modern Futuristic Cyan & Blue Face Mesh
+                    ctx.fillStyle = "rgba(6, 182, 212, 0.85)";
                     face.keypoints.forEach((kp, idx) => {
                         if (idx % 3 === 0) { 
                             ctx.beginPath();
-                            ctx.arc(kp.x, kp.y, 1.2, 0, 2 * Math.PI);
+                            ctx.arc(kp.x, kp.y, 1.4, 0, 2 * Math.PI);
                             ctx.fill();
                         }
                     });
 
                     // Highlight nose pointer source
-                    ctx.fillStyle = "#ff0055";
+                    ctx.fillStyle = "#2563eb";
                     ctx.beginPath();
-                    ctx.arc(nose.x, nose.y, 4, 0, 2 * Math.PI);
+                    ctx.arc(nose.x, nose.y, 4.5, 0, 2 * Math.PI);
                     ctx.fill();
                 }
             } catch (e) {

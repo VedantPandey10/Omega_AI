@@ -8,41 +8,80 @@ interface EyeTrackingWrapperProps {
 }
 
 /**
- * Wrapper component prepared for future WebGazer.js integration.
- * Currently uses the FaceTracker component underneath.
+ * Premium Modern Biometric Eye & Face Tracking Frame.
  */
 export default function EyeTrackingWrapper({ onCoords, onBlink, active }: EyeTrackingWrapperProps) {
   const [calibrationMode, setCalibrationMode] = useState(false);
 
-  // In the future, WebGazer logic would go here.
-  
   if (calibrationMode) {
     return (
-      <div className="absolute inset-0 bg-black/90 z-50 flex items-center justify-center flex-col">
-        <h2 className="text-primary font-mono text-xl mb-4 tracking-widest uppercase">Calibration Mode</h2>
-        <p className="text-text-dim max-w-md text-center mb-8">
-          Follow the red dot with your eyes. Currently using Face Tracking fallback.
+      <div className="calibration-overlay">
+        <div className="brand-icon-wrapper" style={{ width: '48px', height: '48px', marginBottom: '14px', fontSize: '1.4rem' }}>
+          🎯
+        </div>
+        <h2>SENSOR CALIBRATION</h2>
+        <p>
+          Center your face in the optical frame. Move your head to guide the pointer across the screen.
         </p>
-        <button 
-          onClick={() => setCalibrationMode(false)}
-          className="border border-primary text-primary px-6 py-2 rounded font-mono hover:bg-primary hover:text-bg-deep transition-colors"
+        <div
+          style={{
+            width: '64px',
+            height: '64px',
+            border: '2px dashed var(--primary)',
+            borderRadius: '50%',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            marginBottom: '20px',
+            animation: 'cursorPulseLight 2s infinite ease-in-out'
+          }}
         >
-          FINISH CALIBRATION
+          <div style={{ width: '12px', height: '12px', background: 'var(--primary)', borderRadius: '50%', boxShadow: '0 0 10px rgba(37, 99, 235, 0.5)' }}></div>
+        </div>
+        <button
+          onClick={() => setCalibrationMode(false)}
+          className="neural-button"
+        >
+          Complete Calibration
         </button>
       </div>
     );
   }
 
   return (
-    <div className="relative w-full h-full">
+    <div style={{ position: 'relative', width: '100%', height: '100%' }}>
       <FaceTracker onCoords={onCoords} onBlink={onBlink} active={active} />
+
       {active && (
-        <button 
-          onClick={() => setCalibrationMode(true)}
-          className="absolute top-4 right-4 bg-black/50 border border-primary text-primary text-xs font-mono px-3 py-1 rounded backdrop-blur-sm z-10 hover:bg-primary hover:text-black transition-colors"
-        >
-          CALIBRATE SENSORS
-        </button>
+        <>
+          {/* Subtle Modern Reticle Accents */}
+          <div className="hud-corner top-left"></div>
+          <div className="hud-corner top-right"></div>
+          <div className="hud-corner bottom-left"></div>
+          <div className="hud-corner bottom-right"></div>
+
+          {/* Telemetry Indicator Overlay */}
+          <div className="hud-telemetry-overlay">
+            <span>● FACE DETECTED</span>
+            <span>TRACKING ACTIVE</span>
+          </div>
+
+          <button
+            onClick={() => setCalibrationMode(true)}
+            className="send-button"
+            style={{
+              position: 'absolute',
+              top: '10px',
+              right: '10px',
+              zIndex: 12,
+              padding: '4px 12px',
+              fontSize: '0.7rem',
+              boxShadow: 'var(--shadow-sm)'
+            }}
+          >
+            Calibrate
+          </button>
+        </>
       )}
     </div>
   );

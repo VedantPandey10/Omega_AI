@@ -29,19 +29,28 @@ const TREND_LABELS: Record<string, { label: string; color: string }> = {
   declining: { label: "DECLINING", color: "#ff4b4b" },
 };
 
-export default function ChatPanel({ messages, setMessages, text, setText, loading, setLoading, currentEmotion }: ChatPanelProps) {
+export default function ChatPanel({
+  messages,
+  setMessages,
+  text,
+  setText,
+  loading,
+  setLoading,
+  currentEmotion
+}: ChatPanelProps) {
   const messagesEndRef = useRef<HTMLDivElement | null>(null);
   const [contextMeta, setContextMeta] = useState<ContextMetadata | null>(null);
 
   const send = async () => {
     if (!text.trim() || loading) return;
 
-    setMessages(m => [...m, { from: "user", text }]);
+    const userText = text;
+    setMessages(m => [...m, { from: "user", text: userText }]);
     setText("");
     setLoading(true);
 
     try {
-      const res = await sendMessage(text, currentEmotion);
+      const res = await sendMessage(userText, currentEmotion);
       const reply = res.data.reply;
       setMessages(m => [...m, { from: "bot", text: reply }]);
 
@@ -50,7 +59,7 @@ export default function ChatPanel({ messages, setMessages, text, setText, loadin
         setContextMeta(res.data.context);
       }
 
-      // Adjust TTS based on emotion — slower when tired/in pain
+      // Adjust TTS based on emotion
       if (currentEmotion === "tired" || currentEmotion === "pain") {
         tts.setConfig(0.85, 1.0);
       } else {
@@ -73,7 +82,7 @@ export default function ChatPanel({ messages, setMessages, text, setText, loadin
     const handleCustomSend = () => send();
     document.addEventListener("custom_send_chat", handleCustomSend);
     return () => document.removeEventListener("custom_send_chat", handleCustomSend);
-  }, [text, loading]); // Need dependencies because send relies on them
+  }, [text, loading]);
 
   useEffect(() => {
     messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
@@ -87,25 +96,36 @@ export default function ChatPanel({ messages, setMessages, text, setText, loadin
 
   return (
     <main className="left-panel">
-      <div className="panel-label">AI_CORE</div>
+      <div className="panel-label">
+        AI_CORE STREAM
+        <span className="panel-label-tag">NEURAL_LLM: CONNECTED</span>
+      </div>
 
       {/* Context Indicator Bar */}
       <div className="context-indicator">
         {emotionIcon && (
-          <div className="context-chip" title={`Detected: ${currentEmotion}`}>
+          <div className="context-chip" title={`Biometric Emotion: ${currentEmotion}`}>
             <span className="context-icon">{emotionIcon}</span>
             <span className="context-label">{currentEmotion?.toUpperCase()}</span>
           </div>
         )}
 
         {trendInfo && (
-          <div className="context-chip" title="Emotion trend">
-            <span className="context-dot" style={{ backgroundColor: trendInfo.color, boxShadow: `0 0 6px ${trendInfo.color}` }} />
-            <span className="context-label" style={{ color: trendInfo.color }}>{trendInfo.label}</span>
+          <div className="context-chip" title="Emotion Trend">
+            <span
+              className="context-dot"
+              style={{
+                backgroundColor: trendInfo.color,
+                boxShadow: `0 0 8px ${trendInfo.color}`
+              }}
+            />
+            <span className="context-label" style={{ color: trendInfo.color }}>
+              {trendInfo.label}
+            </span>
           </div>
         )}
 
-        <div className="context-chip" title="Personalization level">
+        <div className="context-chip" title="Personalization Level">
           <span className="context-icon">🧠</span>
           <span className="context-label">
             {personalizationLevel.toUpperCase()}
@@ -114,30 +134,49 @@ export default function ChatPanel({ messages, setMessages, text, setText, loadin
         </div>
 
         {contextMeta?.memories_extracted && contextMeta.memories_extracted.length > 0 && (
-          <div className="context-chip context-chip--highlight" title="New memories learned">
+          <div className="context-chip context-chip--highlight" title="Learned Memories">
             <span className="context-icon">💾</span>
             <span className="context-label">+{contextMeta.memories_extracted.length} LEARNED</span>
           </div>
         )}
       </div>
 
+      {/* Chat History Stream */}
       <div className="chat-history">
         {messages.map((m, i) => (
           <MessageBubble key={i} message={m} />
         ))}
-        {loading && <div className="chat-bubble bot">Processing neural response...</div>}
+
+        {loading && (
+          <div className="neural-loading-bubble">
+            <div className="neural-pulse-wave">
+              <span></span>
+              <span></span>
+              <span></span>
+            </div>
+            <span>SYNTHESIZING NEURAL RESPONSE...</span>
+          </div>
+        )}
         <div ref={messagesEndRef} />
       </div>
 
+      {/* Command Input Bar */}
       <div className="input-container">
-        <span>{">"}</span>
+        <span className="input-prefix">&gt;</span>
         <input
           value={text}
           onChange={e => setText(e.target.value)}
           onKeyDown={e => e.key === "Enter" && send()}
-          placeholder="Awaiting input..."
+          placeholder="Type or gaze-type message..."
+          disabled={loading}
         />
-        <button onClick={send}>SEND_CMD</button>
+        <button
+          className="send-button"
+          onClick={send}
+          disabled={!text.trim() || loading}
+        >
+          SEND_CMD ↵
+        </button>
       </div>
     </main>
   );
