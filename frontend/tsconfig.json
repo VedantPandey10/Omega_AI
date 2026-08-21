@@ -3,8 +3,8 @@
     "target": "ESNext",
     "useDefineForClassFields": true,
     "lib": [
-      "DOM",
-      "DOM.Iterable",
+      "dom",
+      "dom.iterable",
       "ESNext"
     ],
     "allowJs": false,
@@ -17,7 +17,6 @@
     "moduleResolution": "Node",
     "resolveJsonModule": true,
     "types": [
-      "node",
       "vite/client"
     ],
     "isolatedModules": true,

@@ -26,14 +26,43 @@ export default function MessageBubble({ message, autoSpeak = false }: MessageBub
     }
   };
 
+  const [showButton, setShowButton] = useState(false);
+
   return (
-    <div className={`chat-bubble ${message.from} group relative`}>
+    <div 
+      className={`chat-bubble ${message.from}`}
+      style={{ position: 'relative' }}
+      onMouseEnter={() => setShowButton(true)}
+      onMouseLeave={() => setShowButton(false)}
+    >
       {message.text}
       
       {isBot && (
         <button 
           onClick={handleSpeak}
-          className="absolute -right-10 top-1/2 -translate-y-1/2 p-2 rounded-full bg-primary/10 text-primary opacity-0 group-hover:opacity-100 transition-opacity hover:bg-primary/20"
+          style={{
+            position: 'absolute',
+            right: '-40px',
+            top: '50%',
+            transform: 'translateY(-50%)',
+            padding: '0.5rem',
+            borderRadius: '50%',
+            backgroundColor: 'rgba(0, 240, 255, 0.1)',
+            border: 'none',
+            color: 'var(--accent)',
+            cursor: 'pointer',
+            opacity: showButton ? 1 : 0,
+            transition: 'opacity 0.2s, background-color 0.2s',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center'
+          }}
+          onMouseEnter={(e) => {
+            e.currentTarget.style.backgroundColor = 'rgba(0, 240, 255, 0.2)';
+          }}
+          onMouseLeave={(e) => {
+            e.currentTarget.style.backgroundColor = 'rgba(0, 240, 255, 0.1)';
+          }}
           title={isSpeaking ? "Stop speaking" : "Speak text"}
         >
           {isSpeaking ? <VolumeX size={16} /> : <Volume2 size={16} />}

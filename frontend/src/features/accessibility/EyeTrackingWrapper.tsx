@@ -18,14 +18,52 @@ export default function EyeTrackingWrapper({ onCoords, onBlink, active }: EyeTra
   
   if (calibrationMode) {
     return (
-      <div className="absolute inset-0 bg-black/90 z-50 flex items-center justify-center flex-col">
-        <h2 className="text-primary font-mono text-xl mb-4 tracking-widest uppercase">Calibration Mode</h2>
-        <p className="text-text-dim max-w-md text-center mb-8">
+      <div style={{
+        position: 'absolute',
+        inset: 0,
+        backgroundColor: 'rgba(0, 0, 0, 0.9)',
+        zIndex: 50,
+        display: 'flex',
+        alignItems: 'center',
+        justifyContent: 'center',
+        flexDirection: 'column'
+      }}>
+        <h2 style={{
+          color: 'var(--accent)',
+          fontFamily: 'var(--font-mono)',
+          fontSize: '1.25rem',
+          marginBottom: '1rem',
+          letterSpacing: '2px',
+          textTransform: 'uppercase'
+        }}>Calibration Mode</h2>
+        <p style={{
+          color: 'var(--text-dim)',
+          maxWidth: '28rem',
+          textAlign: 'center',
+          marginBottom: '2rem'
+        }}>
           Follow the red dot with your eyes. Currently using Face Tracking fallback.
         </p>
         <button 
           onClick={() => setCalibrationMode(false)}
-          className="border border-primary text-primary px-6 py-2 rounded font-mono hover:bg-primary hover:text-bg-deep transition-colors"
+          style={{
+            border: '1px solid var(--accent)',
+            color: 'var(--accent)',
+            padding: '0.5rem 1.5rem',
+            borderRadius: '0.25rem',
+            fontFamily: 'var(--font-mono)',
+            backgroundColor: 'transparent',
+            cursor: 'pointer',
+            transition: 'all 0.2s'
+          }}
+          onMouseEnter={(e) => {
+            e.currentTarget.style.backgroundColor = 'var(--accent)';
+            e.currentTarget.style.color = 'var(--bg-deep)';
+          }}
+          onMouseLeave={(e) => {
+            e.currentTarget.style.backgroundColor = 'transparent';
+            e.currentTarget.style.color = 'var(--accent)';
+          }}
         >
           FINISH CALIBRATION
         </button>
@@ -34,12 +72,39 @@ export default function EyeTrackingWrapper({ onCoords, onBlink, active }: EyeTra
   }
 
   return (
-    <div className="relative w-full h-full">
+    <div style={{
+      position: 'relative',
+      width: '100%',
+      height: '100%'
+    }}>
       <FaceTracker onCoords={onCoords} onBlink={onBlink} active={active} />
       {active && (
         <button 
           onClick={() => setCalibrationMode(true)}
-          className="absolute top-4 right-4 bg-black/50 border border-primary text-primary text-xs font-mono px-3 py-1 rounded backdrop-blur-sm z-10 hover:bg-primary hover:text-black transition-colors"
+          style={{
+            position: 'absolute',
+            top: '1rem',
+            right: '1rem',
+            backgroundColor: 'rgba(0, 0, 0, 0.5)',
+            border: '1px solid var(--accent)',
+            color: 'var(--accent)',
+            fontSize: '0.75rem',
+            fontFamily: 'var(--font-mono)',
+            padding: '0.25rem 0.75rem',
+            borderRadius: '0.25rem',
+            backdropFilter: 'blur(4px)',
+            zIndex: 10,
+            cursor: 'pointer',
+            transition: 'all 0.2s'
+          }}
+          onMouseEnter={(e) => {
+            e.currentTarget.style.backgroundColor = 'var(--accent)';
+            e.currentTarget.style.color = 'var(--bg-deep)';
+          }}
+          onMouseLeave={(e) => {
+            e.currentTarget.style.backgroundColor = 'rgba(0, 0, 0, 0.5)';
+            e.currentTarget.style.color = 'var(--accent)';
+          }}
         >
           CALIBRATE SENSORS
         </button>
