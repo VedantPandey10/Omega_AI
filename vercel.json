@@ -1,6 +1,6 @@
 {
-  "installCommand": "npm install --legacy-peer-deps && npm --workspace=frontend install --no-save --legacy-peer-deps @rollup/rollup-linux-x64-gnu",
-  "buildCommand": "npm --workspace=frontend run build",
+  "installCommand": "npm install --prefix frontend --legacy-peer-deps && npm install --prefix frontend --no-save --legacy-peer-deps @rollup/rollup-linux-x64-gnu",
+  "buildCommand": "npm run --prefix frontend build",
   "outputDirectory": "frontend/dist",
   "rewrites": [
     {
