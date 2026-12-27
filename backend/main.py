@@ -77,7 +77,7 @@ app.include_router(settings_router, prefix="/api/patient")
 
 
 # ── System Health ────────────────────────────────────────────────────────────
-@app.get("/", tags=["System"])
+@app.api_route("/", methods=["GET", "HEAD"], tags=["System"])
 async def root():
     return {
         "message": f"{APP_NAME} Backend is running",

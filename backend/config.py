@@ -7,7 +7,7 @@ load_dotenv(BASE_DIR / ".env")
 
 # Environment: "local" (default) or "production"
 APP_ENV = os.getenv("APP_ENV", "local").strip().lower()
-IS_PRODUCTION = APP_ENV == "production"
+IS_RENDER = os.getenv("RENDER", "").strip().lower() in ("1", "true", "yes")
 
 # Database:
 # - local: uses DATABASE_URL (local PostgreSQL, optional SQLite fallback for dev)
@@ -15,6 +15,7 @@ IS_PRODUCTION = APP_ENV == "production"
 SUPABASE_PROJECT_REF = os.getenv("SUPABASE_PROJECT_REF", "wtszdtpzkuxvcagjhdfb")
 SUPABASE_POOLER_HOST = os.getenv("SUPABASE_POOLER_HOST", "aws-1-eu-west-1.pooler.supabase.com")
 SUPABASE_DATABASE_URL = os.getenv("SUPABASE_DATABASE_URL", "").strip()
+IS_PRODUCTION = APP_ENV in ("production", "prod") or (IS_RENDER and bool(SUPABASE_DATABASE_URL))
 LOCAL_DATABASE_URL = os.getenv(
     "DATABASE_URL",
     "postgresql+asyncpg://postgres:postgres@localhost:5432/omega",

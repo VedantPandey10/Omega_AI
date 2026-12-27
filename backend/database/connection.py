@@ -7,6 +7,7 @@ Supports:
   - Local SQLite fallback only in non-production environments when `AUTO_SQLITE_FALLBACK=true`
 """
 
+import os
 import ssl
 from typing import AsyncGenerator, Tuple
 from urllib.parse import parse_qsl, urlencode, urlsplit, urlunsplit
@@ -19,7 +20,7 @@ from sqlalchemy.ext.asyncio import (
     create_async_engine,
 )
 from sqlalchemy.orm import DeclarativeBase
-from config import AUTO_SQLITE_FALLBACK, DATABASE_URL, SQLITE_FALLBACK_URL
+from config import APP_ENV, AUTO_SQLITE_FALLBACK, DATABASE_URL, IS_PRODUCTION, SQLITE_FALLBACK_URL
 
 
 class Base(DeclarativeBase):
@@ -60,7 +61,21 @@ def normalize_async_database_url(raw_url: str) -> Tuple[str, dict]:
 
     connect_args: dict = {}
     if is_supabase or sslmode in ("require", "verify-ca", "verify-full"):
-        connect_args["ssl"] = ssl.create_default_context()
+        cafile = os.getenv("DB_SSL_CA", "").strip() or None
+        verify_requested = (
+            sslmode in ("verify-ca", "verify-full")
+            or bool(cafile)
+            or os.getenv("DB_SSL_VERIFY", "").strip().lower() in ("1", "true", "yes")
+        )
+        ctx = ssl.create_default_context(cafile=cafile)
+        if verify_requested:
+            ctx.check_hostname = sslmode != "verify-ca"
+            ctx.verify_mode = ssl.CERT_REQUIRED
+        else:
+            # Matches libpq sslmode=require and Supabase pooler's self-signed root chain
+            ctx.check_hostname = False
+            ctx.verify_mode = ssl.CERT_NONE
+        connect_args["ssl"] = ctx
     if is_pooler:
         connect_args["statement_cache_size"] = 0
         connect_args["prepared_statement_cache_size"] = 0
@@ -141,10 +156,26 @@ async def _switch_to_sqlite_fallback(reason: Exception) -> None:
     )
 
 
+def _describe_database_target(url: str) -> str:
+    """Return a safe, password-free summary of the target DB host and port."""
+    if url.startswith("sqlite"):
+        return "sqlite"
+    parsed = urlsplit(url)
+    host = parsed.hostname or "unknown"
+    port = parsed.port or 5432
+    db_name = (parsed.path or "").lstrip("/") or "default"
+    return f"{host}:{port}/{db_name}"
+
+
 async def init_db() -> None:
     """Create all tables on startup, falling back to SQLite only in non-production."""
     import models.db_models  # noqa: F401
 
+    print(
+        f"[DB] Connecting | env={APP_ENV} | production={IS_PRODUCTION} | "
+        f"target={_describe_database_target(active_database_url)} | "
+        f"fallback={AUTO_SQLITE_FALLBACK}"
+    )
     try:
         async with engine.begin() as conn:
             await conn.run_sync(Base.metadata.create_all)
