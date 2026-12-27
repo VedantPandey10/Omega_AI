@@ -48,6 +48,7 @@ jobs:
         run: |
           npm install --legacy-peer-deps
           npm --workspace=frontend install --no-save --legacy-peer-deps @rollup/rollup-linux-x64-gnu
+          npm --workspace=caretaker install --no-save --legacy-peer-deps @rolldown/binding-linux-x64-gnu @tailwindcss/oxide-linux-x64-gnu lightningcss-linux-x64-gnu
 
       - name: Type-check Patient App
         run: npm --workspace=frontend exec -- tsc --noEmit
