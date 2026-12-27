@@ -395,7 +395,7 @@ export default function App() {
   const handleBlink = () => {
     const now = Date.now();
     setIsClicking(true);
-    setTimeout(() => setIsClicking(false), 200);
+    setTimeout(() => setIsClicking(false), 240);
 
     if (now - lastBlinkRef.current < 500) {
       if (settings.double_blink_action === "emergency_confirm") {

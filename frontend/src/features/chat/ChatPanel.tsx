@@ -240,6 +240,7 @@ export default function ChatPanel({
         )}
       </div>
 
+      {/* Chat History Stream */}
       <div className="chat-history">
         {messages.map((m, i) => (
           <MessageBubble key={i} message={m} />
@@ -248,6 +249,7 @@ export default function ChatPanel({
         <div ref={messagesEndRef} />
       </div>
 
+      {/* Command Input Bar */}
       <div className="input-container">
         <VoiceInputButton onTranscript={(spoken) => setText((prev) => (prev ? `${prev} ${spoken}` : spoken))} />
         <input
