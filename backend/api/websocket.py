@@ -1,30 +1,33 @@
-"""WebSocket manager for real-time caretaker updates.
+"""Unified WebSocket manager for real-time patient & caretaker updates.
 
-Caretakers connect via /ws/caretaker/{user_id} and receive live patient activity
-events (messages, emotion changes, alerts, etc.) as JSON payloads.
+Caretakers and patients connect via /ws/caretaker/{user_id}?token=<jwt>.
+Patient status, typing events, emotion changes, HealthGuard readings, and alerts
+are routed through this single manager instance.
 """
 
 import json
 from datetime import datetime, timezone
+from typing import Dict, List
 from uuid import UUID
+
 from fastapi import APIRouter, WebSocket, WebSocketDisconnect
-from typing import Any
+from jose import JWTError, jwt
+
+from config import ALGORITHM, SECRET_KEY
 
 router = APIRouter(tags=["WebSocket"])
 
 
 class ConnectionManager:
-    """Manages active WebSocket connections for caretaker clients."""
+    """Manages active WebSocket connections and latest patient status."""
 
     def __init__(self):
-        # Maps caretaker user_id -> list of active WebSocket connections
-        self.active_connections: dict[str, list[WebSocket]] = {}
+        self.active_connections: Dict[str, List[WebSocket]] = {}
+        self.patient_status: Dict[str, dict] = {}
 
     async def connect(self, websocket: WebSocket, user_id: str):
         await websocket.accept()
-        if user_id not in self.active_connections:
-            self.active_connections[user_id] = []
-        self.active_connections[user_id].append(websocket)
+        self.active_connections.setdefault(user_id, []).append(websocket)
 
     def disconnect(self, websocket: WebSocket, user_id: str):
         if user_id in self.active_connections:
@@ -34,8 +37,20 @@ class ConnectionManager:
             if not self.active_connections[user_id]:
                 del self.active_connections[user_id]
 
+    def update_patient_status(self, patient_id: str, status: dict):
+        self.patient_status[patient_id] = {
+            **self.patient_status.get(patient_id, {}),
+            **status,
+            "last_update": datetime.now(timezone.utc).isoformat(),
+        }
+
+    def get_patient_status(self, patient_id: str) -> dict:
+        return self.patient_status.get(patient_id, {})
+
+    def is_user_online(self, user_id: str) -> bool:
+        return bool(self.active_connections.get(user_id))
+
     async def send_to_user(self, user_id: str, data: dict):
-        """Send a JSON message to all connections of a specific caretaker."""
         if user_id in self.active_connections:
             dead = []
             for ws in self.active_connections[user_id]:
@@ -47,7 +62,6 @@ class ConnectionManager:
                 self.disconnect(ws, user_id)
 
     async def broadcast(self, data: dict):
-        """Broadcast a message to all connected caretakers."""
         for user_id in list(self.active_connections.keys()):
             await self.send_to_user(user_id, data)
 
@@ -56,58 +70,88 @@ class ConnectionManager:
         return sum(len(conns) for conns in self.active_connections.values())
 
 
-# Global singleton
 manager = ConnectionManager()
 
 
 async def notify_caretaker(caretaker_id: str, event_type: str, payload: dict):
-    """Helper to send a structured event to a caretaker.
-    
-    Args:
-        caretaker_id: The UUID string of the caretaker user.
-        event_type: Event name (e.g., 'patient_message', 'emotion_change', 'alert').
-        payload: Event-specific data.
-    """
-    await manager.send_to_user(caretaker_id, {
-        "type": event_type,
-        "timestamp": datetime.now(timezone.utc).isoformat(),
-        **payload,
-    })
+    await manager.send_to_user(
+        caretaker_id,
+        {
+            "type": event_type,
+            "timestamp": datetime.now(timezone.utc).isoformat(),
+            **payload,
+        },
+    )
 
 
 async def broadcast_event(event_type: str, payload: dict):
-    """Broadcast an event to all connected caretakers."""
-    await manager.broadcast({
-        "type": event_type,
-        "timestamp": datetime.now(timezone.utc).isoformat(),
-        **payload,
-    })
+    await manager.broadcast(
+        {
+            "type": event_type,
+            "timestamp": datetime.now(timezone.utc).isoformat(),
+            **payload,
+        }
+    )
+
+
+def _decode_ws_token(token: str | None) -> dict | None:
+    if not token or not SECRET_KEY:
+        return None
+    try:
+        payload = jwt.decode(token, SECRET_KEY, algorithms=[ALGORITHM])
+        UUID(payload.get("sub", ""))
+        return payload
+    except (JWTError, ValueError, TypeError):
+        return None
 
 
 @router.websocket("/ws/caretaker/{user_id}")
 async def caretaker_websocket(websocket: WebSocket, user_id: str):
-    """WebSocket endpoint for caretaker real-time updates.
-    
-    Caretakers connect here to receive live patient activity events.
-    The connection stays open until the client disconnects.
-    """
-    await manager.connect(websocket, user_id)
+    """Unified WebSocket endpoint for live patient/caretaker feeds."""
+    token = websocket.query_params.get("token")
+    claims = _decode_ws_token(token)
+    if token and claims is None:
+        await websocket.close(code=4401)
+        return
+
+    # If authenticated, ensure user connects to their own channel
+    channel_id = claims["sub"] if claims else user_id
+    await manager.connect(websocket, channel_id)
+    manager.update_patient_status(channel_id, {"is_online": True})
+
     try:
-        # Send connection confirmation
-        await websocket.send_json({
-            "type": "connected",
-            "message": "Connected to Omega AI real-time feed",
-            "timestamp": datetime.now(timezone.utc).isoformat(),
-        })
-        # Keep connection alive, listen for any incoming messages
+        await websocket.send_json(
+            {
+                "type": "connected",
+                "message": "Connected to Omega AI real-time feed",
+                "authenticated": claims is not None,
+                "timestamp": datetime.now(timezone.utc).isoformat(),
+            }
+        )
         while True:
-            data = await websocket.receive_text()
-            # Echo back acknowledgment (can be extended for bidirectional comms)
+            raw = await websocket.receive_text()
             try:
-                parsed = json.loads(data)
-                if parsed.get("type") == "ping":
+                msg = json.loads(raw)
+                msg_type = msg.get("type")
+                if msg_type == "ping":
                     await websocket.send_json({"type": "pong"})
+                elif msg_type in ("typing", "emotion_change", "status", "gesture"):
+                    manager.update_patient_status(
+                        channel_id,
+                        {"last_event": msg_type, "content": msg.get("content")},
+                    )
+                    # Relay non-sensitive activity to other connected listeners
+                    await broadcast_event(
+                        "patient_activity",
+                        {
+                            "patient_id": channel_id,
+                            "event_type": msg_type,
+                            "content": msg.get("content", ""),
+                        },
+                    )
             except json.JSONDecodeError:
                 pass
     except WebSocketDisconnect:
-        manager.disconnect(websocket, user_id)
+        manager.disconnect(websocket, channel_id)
+        if not manager.is_user_online(channel_id):
+            manager.update_patient_status(channel_id, {"is_online": False})

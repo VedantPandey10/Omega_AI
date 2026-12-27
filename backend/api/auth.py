@@ -1,22 +1,61 @@
-from fastapi import APIRouter, Depends
+from uuid import UUID
+from fastapi import APIRouter, Depends, HTTPException
+from jose import JWTError, jwt
 from sqlalchemy.ext.asyncio import AsyncSession
-from models.schemas import UserCreate, UserLogin, TokenResponse, UserResponse
-from services.auth_service import register_user, authenticate_user, create_access_token, get_current_user
-from models.db_models import User
+
+from config import ALGORITHM, SECRET_KEY
 from database import get_db
-from fastapi import HTTPException
+from models.db_models import PatientProfile, Settings, User
+from models.schemas import (
+    RefreshRequest,
+    TokenResponse,
+    UserCreate,
+    UserLogin,
+    UserResponse,
+)
+from services.auth_service import (
+    authenticate_user,
+    create_access_token,
+    create_refresh_token,
+    get_current_user,
+    register_user,
+)
+from services.security import log_audit
 
 router = APIRouter(prefix="/auth", tags=["Authentication"])
 
 
 @router.post("/register", response_model=TokenResponse)
 async def register(req: UserCreate, db: AsyncSession = Depends(get_db)):
-    """Register a new patient or caregiver account."""
+    """Register a new patient, caregiver, or doctor account."""
     user = await register_user(db, req.username, req.password, req.full_name, req.role)
-    token = create_access_token(data={"sub": str(user.id), "role": user.role})
+    if req.email:
+        user.email = req.email
+    if req.phone:
+        user.phone = req.phone
+
+    # Provision default Settings and PatientProfile for patient users
+    db.add(Settings(user_id=user.id))
+    if user.role == "patient":
+        db.add(PatientProfile(user_id=user.id))
+    await db.commit()
+    await db.refresh(user)
+
+    await log_audit(
+        db,
+        action="user_registered",
+        actor_id=user.id,
+        target_user_id=user.id,
+        resource_type="user",
+        resource_id=str(user.id),
+        details={"role": user.role},
+    )
+
+    claims = {"sub": str(user.id), "role": user.role}
     return TokenResponse(
-        access_token=token,
-        user=UserResponse.model_validate(user)
+        access_token=create_access_token(data=claims),
+        refresh_token=create_refresh_token(data=claims),
+        user=UserResponse.model_validate(user),
     )
 
 
@@ -26,10 +65,46 @@ async def login(req: UserLogin, db: AsyncSession = Depends(get_db)):
     user = await authenticate_user(db, req.username, req.password)
     if not user:
         raise HTTPException(status_code=401, detail="Invalid credentials")
-    token = create_access_token(data={"sub": str(user.id), "role": user.role})
+
+    await log_audit(
+        db,
+        action="user_login",
+        actor_id=user.id,
+        target_user_id=user.id,
+        resource_type="user",
+        resource_id=str(user.id),
+    )
+
+    claims = {"sub": str(user.id), "role": user.role}
     return TokenResponse(
-        access_token=token,
-        user=UserResponse.model_validate(user)
+        access_token=create_access_token(data=claims),
+        refresh_token=create_refresh_token(data=claims),
+        user=UserResponse.model_validate(user),
+    )
+
+
+@router.post("/refresh", response_model=TokenResponse)
+async def refresh(req: RefreshRequest, db: AsyncSession = Depends(get_db)):
+    """Exchange a valid refresh token for a new access/refresh token pair."""
+    try:
+        if not SECRET_KEY:
+            raise HTTPException(status_code=503, detail="Authentication is not configured")
+        payload = jwt.decode(req.refresh_token, SECRET_KEY, algorithms=[ALGORITHM])
+        if payload.get("type") != "refresh" or not payload.get("sub"):
+            raise HTTPException(status_code=401, detail="Invalid refresh token")
+        user_uuid = UUID(payload["sub"])
+        user = await db.get(User, user_uuid)
+    except (JWTError, ValueError):
+        raise HTTPException(status_code=401, detail="Invalid refresh token")
+
+    if user is None or not user.is_active:
+        raise HTTPException(status_code=401, detail="User not found")
+
+    claims = {"sub": str(user.id), "role": user.role}
+    return TokenResponse(
+        access_token=create_access_token(data=claims),
+        refresh_token=create_refresh_token(data=claims),
+        user=UserResponse.model_validate(user),
     )
 
 

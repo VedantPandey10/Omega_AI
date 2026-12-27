@@ -1,30 +1,54 @@
 import os
+from pathlib import Path
 from dotenv import load_dotenv
 
-load_dotenv()
+BASE_DIR = Path(__file__).resolve().parent
+load_dotenv(BASE_DIR / ".env")
 
 # Database
 DATABASE_URL = os.getenv(
     "DATABASE_URL",
-    "postgresql+asyncpg://postgres:Vedant%40123@localhost:5433/omega"
+    "postgresql+asyncpg://postgres:postgres@localhost:5432/omega",
 )
 DATABASE_URL_SYNC = os.getenv(
     "DATABASE_URL_SYNC",
-    "postgresql+psycopg2://postgres:Vedant%40123@localhost:5433/omega"
+    "postgresql+psycopg2://postgres:postgres@localhost:5432/omega",
+)
+SQLITE_FALLBACK_URL = os.getenv(
+    "SQLITE_FALLBACK_URL",
+    f"sqlite+aiosqlite:///{(BASE_DIR / 'omega.db').as_posix()}",
+)
+AUTO_SQLITE_FALLBACK = os.getenv("AUTO_SQLITE_FALLBACK", "true").lower() in (
+    "1",
+    "true",
+    "yes",
 )
 
-# Gemini
+# AI Providers (default: gemini; toggle to openai via AI_PROVIDER=openai)
+AI_PROVIDER = os.getenv("AI_PROVIDER", "gemini").strip().lower()
 GOOGLE_API_KEY = os.getenv("GOOGLE_API_KEY", "")
-GEMINI_MODEL = os.getenv("GEMINI_MODEL", "gemini-2.0-flash")
+GEMINI_MODEL = os.getenv("GEMINI_MODEL", "gemini-3.8-flash")
+OPENAI_API_KEY = os.getenv("OPENAI_API_KEY", "")
+OPENAI_MODEL = os.getenv("OPENAI_MODEL", "gpt-4o-mini")
 
 # JWT Auth
-SECRET_KEY = os.getenv("SECRET_KEY", "omega-secret-key-change-in-production")
+SECRET_KEY = os.getenv("SECRET_KEY", "")
 ALGORITHM = "HS256"
-ACCESS_TOKEN_EXPIRE_MINUTES = 60 * 24 * 7  # 7 days
+ACCESS_TOKEN_EXPIRE_MINUTES = int(os.getenv("ACCESS_TOKEN_EXPIRE_MINUTES", str(60 * 24 * 7)))
 
 # CORS
-CORS_ORIGINS = os.getenv("CORS_ORIGINS", "*").split(",")
+CORS_ORIGINS = [
+    origin.strip()
+    for origin in os.getenv(
+        "CORS_ORIGINS",
+        "http://localhost:5173,http://localhost:5174,http://127.0.0.1:5173,http://127.0.0.1:5174",
+    ).split(",")
+    if origin.strip()
+]
+
+# HealthGuard defaults (illustrative, clinician-configurable)
+ESCALATION_TIMEOUT_SECONDS = int(os.getenv("ESCALATION_TIMEOUT_SECONDS", "120"))
 
 # App
 APP_NAME = "Omega AI"
-APP_VERSION = "2.0.0"
+APP_VERSION = "2.1.0"

@@ -68,3 +68,14 @@ env.bak/
 # OS files
 .DS_Store
 Thumbs.db
+
+# Local databases, caches & build artifacts
+*.db
+*.db-shm
+*.db-wal
+backend/omega.db
+.pytest_cache/
+.nx/
+dist/
+frontend/dist/
+caretaker/dist/

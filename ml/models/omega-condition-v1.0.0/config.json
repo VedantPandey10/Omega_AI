@@ -1,0 +1,11 @@
+{
+  "model_version": "omega-condition-v1.0.0",
+  "model_type": "xgboost-baseline-placeholder",
+  "features": 18,
+  "window_seconds": 10,
+  "sampling_rate": 20,
+  "classes": ["GOOD", "CONCERNING", "CRITICAL", "UNCERTAIN"],
+  "raw_video_storage": false,
+  "clinical_use": false,
+  "status": "not_trained"
+}

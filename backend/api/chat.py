@@ -1,51 +1,46 @@
-"""Chat API — Context-Aware Conversational AI Pipeline.
+"""Chat API — Multi-Session Context-Aware Conversational AI Pipeline."""
 
-Endpoints:
-  POST /chat/       — Send a message with full context-awareness
-  GET  /chat/context — Get current user's active context snapshot
-  POST /chat/predict — Word/sentence predictions
-  POST /chat/expand  — Keyword → sentence expansion
-  POST /chat/legacy  — Legacy unauthenticated endpoint
-"""
+from typing import List, cast
+from uuid import UUID
 
-from fastapi import APIRouter, Depends, BackgroundTasks
+from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException
+from sqlalchemy import delete, desc, select
 from sqlalchemy.ext.asyncio import AsyncSession
+
+from database import get_db, get_session_maker
+from models.db_models import ChatSession, Conversation, User
 from models.schemas import (
-    ChatRequest, ChatResponse, ContextMetadata, ContextResponse,
-    PredictionRequest, PredictionResponse,
-    SmartExpandRequest, SmartExpandResponse,
+    ChatMessageResponse,
+    ChatRequest,
+    ChatResponse,
+    ChatSessionCreate,
+    ChatSessionResponse,
+    ContextMetadata,
+    ContextResponse,
+    PredictionRequest,
+    PredictionResponse,
+    SmartExpandRequest,
+    SmartExpandResponse,
 )
-from services.gemini_service import chat_with_gemini, predict_text, smart_expand
-from services.context_service import ContextEngine
-from services.memory_extractor import extract_memories
+from services.ai_service import generate_response
 from services.auth_service import get_current_user
-from models.db_models import User
-from database import get_db
+from services.context_service import ContextEngine
+from services.gemini_service import chat_with_gemini, predict_text, smart_expand
+from services.memory_extractor import extract_memories
 
 router = APIRouter(prefix="/chat", tags=["Chat"])
 
 
-from typing import cast
-from uuid import UUID
-
 @router.post("/", response_model=ChatResponse)
+@router.post("", response_model=ChatResponse, include_in_schema=False)
 async def chat(
     req: ChatRequest,
     background_tasks: BackgroundTasks,
     db: AsyncSession = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ):
-    """Send a message to Omega AI with full context-aware Gemini responses.
-
-    The pipeline:
-      1. Build UserContext from all data sources (profile, memories, emotions, meds, reminders)
-      2. Pass context to Gemini for a personalized, emotion-adaptive response
-      3. Run memory extraction in the background to auto-learn facts from the message
-      4. Return the response with context metadata for the frontend
-    """
     user_uuid = cast(UUID, current_user.id)
-    
-    # Step 1: Build rich context
+
     engine = ContextEngine(db)
     context = await engine.build_context(
         user_id=user_uuid,
@@ -54,7 +49,6 @@ async def chat(
         session_id=req.session_id,
     )
 
-    # Step 2: Chat with Gemini using full context
     result = await chat_with_gemini(
         db=db,
         user_id=user_uuid,
@@ -62,53 +56,106 @@ async def chat(
         context=context,
         emotion=req.emotion,
         session_id=req.session_id,
+        source=req.source,
     )
 
-    # Step 3: Extract memories in the background (non-blocking)
     background_tasks.add_task(
         _extract_memories_background,
-        user_id=current_user.id,
+        user_id=user_uuid,
         user_message=req.text,
-        session_id=req.session_id,
     )
 
-    # Step 4: Build response with context metadata
-    ctx_meta = None
-    raw_meta = result.get("context_metadata")
-    if raw_meta:
-        ctx_meta = ContextMetadata(
-            emotion_trend=raw_meta.get("emotion_trend", "stable"),
-            current_emotion=raw_meta.get("current_emotion"),
-            memories_used=raw_meta.get("memories_used", 0),
-            session_message_count=raw_meta.get("session_message_count", 0),
-            patient_condition=raw_meta.get("patient_condition"),
-            personalization_level=raw_meta.get("personalization_level", "basic"),
-        )
+    raw_meta = result.get("context_metadata") or {}
+    ctx_meta = ContextMetadata(
+        emotion_trend=raw_meta.get("emotion_trend", "stable"),
+        current_emotion=raw_meta.get("current_emotion"),
+        memories_used=raw_meta.get("memories_used", 0),
+        session_message_count=raw_meta.get("session_message_count", 0),
+        patient_condition=raw_meta.get("patient_condition"),
+        personalization_level=raw_meta.get("personalization_level", "basic"),
+        ai_provider=raw_meta.get("ai_provider", "gemini"),
+        memories_extracted=raw_meta.get("memories_extracted", []),
+    )
 
     return ChatResponse(
         reply=result["reply"],
         emotion_detected=result.get("emotion_detected"),
+        session_id=result.get("session_id"),
         context=ctx_meta,
     )
 
 
-async def _extract_memories_background(
-    user_id, user_message: str, session_id: str | None
-):
-    """Run memory extraction in a separate DB session (background task)."""
-    from database import async_session
-
-    async with async_session() as db:
+async def _extract_memories_background(user_id: UUID, user_message: str):
+    session_factory = get_session_maker()
+    async with session_factory() as db:
         try:
-            extracted = await extract_memories(
-                db=db,
-                user_id=user_id,
-                user_message=user_message,
-            )
-            if extracted:
-                print(f"[MemoryExtractor] Extracted {len(extracted)} memories from message")
-        except Exception as e:
-            print(f"[MemoryExtractor] Background extraction failed: {e}")
+            await extract_memories(db=db, user_id=user_id, user_message=user_message)
+        except Exception as exc:
+            print(f"[MemoryExtractor] Background extraction failed: {exc}")
+
+
+@router.get("/sessions", response_model=List[ChatSessionResponse])
+async def list_sessions(
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    result = await db.execute(
+        select(ChatSession)
+        .where(ChatSession.user_id == current_user.id)
+        .order_by(desc(ChatSession.updated_at))
+    )
+    return [ChatSessionResponse.model_validate(s) for s in result.scalars().all()]
+
+
+@router.post("/sessions", response_model=ChatSessionResponse)
+async def create_session(
+    req: ChatSessionCreate,
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    sess = ChatSession(user_id=current_user.id, title=req.title or "New Conversation")
+    db.add(sess)
+    await db.commit()
+    await db.refresh(sess)
+    return ChatSessionResponse.model_validate(sess)
+
+
+@router.delete("/sessions/{session_id}")
+@router.delete("/session/{session_id}", include_in_schema=False)
+async def delete_session(
+    session_id: UUID,
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    sess = await db.get(ChatSession, session_id)
+    if not sess or sess.user_id != current_user.id:
+        raise HTTPException(status_code=404, detail="Chat session not found")
+
+    await db.execute(
+        delete(Conversation).where(
+            Conversation.user_id == current_user.id,
+            Conversation.session_id == str(session_id),
+        )
+    )
+    await db.delete(sess)
+    await db.commit()
+    return {"status": "deleted", "session_id": str(session_id)}
+
+
+@router.get("/history", response_model=List[ChatMessageResponse])
+async def get_history(
+    session_id: str | None = None,
+    limit: int = 50,
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    query = select(Conversation).where(Conversation.user_id == current_user.id)
+    if session_id:
+        query = query.where(Conversation.session_id == session_id)
+    query = query.order_by(desc(Conversation.created_at)).limit(min(limit, 200))
+    result = await db.execute(query)
+    rows = list(reversed(result.scalars().all()))
+    return [ChatMessageResponse.model_validate(r) for r in rows]
 
 
 @router.get("/context", response_model=ContextResponse)
@@ -117,26 +164,15 @@ async def get_context(
     db: AsyncSession = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ):
-    """Get the current user's active context snapshot for frontend display.
-
-    Returns the full context including patient profile, emotion state,
-    memories count, active medicines, and pending reminders.
-    """
     engine = ContextEngine(db)
     ctx = await engine.build_context(
         user_id=cast(UUID, current_user.id),
         session_id=session_id,
     )
-
-    # Compute personalization level
     memories_count = len(ctx.memories)
-    if memories_count >= 10:
-        personalization = "rich"
-    elif memories_count >= 3:
-        personalization = "moderate"
-    else:
-        personalization = "basic"
-
+    personalization = (
+        "rich" if memories_count >= 10 else ("moderate" if memories_count >= 3 else "basic")
+    )
     return ContextResponse(
         patient_name=ctx.patient_name,
         condition=ctx.condition,
@@ -156,7 +192,6 @@ async def predict(
     req: PredictionRequest,
     current_user: User = Depends(get_current_user),
 ):
-    """Get word and sentence predictions for partial text input."""
     result = await predict_text(req.partial_text, req.max_suggestions)
     return PredictionResponse(**result)
 
@@ -166,27 +201,12 @@ async def expand(
     req: SmartExpandRequest,
     current_user: User = Depends(get_current_user),
 ):
-    """Expand a keyword into full sentences using AI."""
     expanded = await smart_expand(req.keyword, req.context)
     return SmartExpandResponse(expanded=expanded)
 
 
-# ── Legacy endpoint (no auth required) for backward compatibility ─────────
 @router.post("/legacy")
 async def chat_legacy(req: ChatRequest):
-    """Legacy chat endpoint without authentication (backward compatible)."""
-    import google.generativeai as genai
-    from config import GOOGLE_API_KEY, GEMINI_MODEL
-
-    genai.configure(api_key=GOOGLE_API_KEY)
-    model = genai.GenerativeModel(GEMINI_MODEL)
-
-    try:
-        chat_session = model.start_chat(history=[])
-        response = chat_session.send_message(
-            f"You are Omega, a helpful, polite, and accurate AI assistant. Answer clearly and concisely. User message: {req.text}"
-        )
-        reply = response.text.strip()
-        return {"reply": reply}
-    except Exception as e:
-        return {"reply": f"Error: {str(e)}"}
+    """Backward-compatible endpoint using unified AI service."""
+    reply, provider = await generate_response(req.text)
+    return {"reply": reply, "provider": provider}

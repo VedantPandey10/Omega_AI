@@ -1,0 +1,29 @@
+{
+  "model_version": "omega-health-ml-v1.0.0",
+  "feature_names": [
+    "heart_rate",
+    "spo2",
+    "body_temperature",
+    "respiratory_rate",
+    "eda_level",
+    "fall_detected",
+    "movement_code",
+    "mouth_open_cue",
+    "breath_motion_cue",
+    "stress_cue"
+  ],
+  "classes": [
+    "Normal",
+    "Doubtful",
+    "Severe"
+  ],
+  "classifier_type": "RandomForestClassifier",
+  "regressor_type": "GradientBoostingRegressor",
+  "clinically_validated": false,
+  "dataset_type": "synthetic_bootstrap_NOT_clinically_validated",
+  "prediction_mapping": {
+    "Normal": null,
+    "Doubtful": "May need doctor",
+    "Severe": "Urgent need"
+  }
+}

@@ -1,60 +1,110 @@
+type EventHandler = (data: Record<string, unknown>) => void;
+
 class WebSocketClient {
   private ws: WebSocket | null = null;
-  private userId: string;
-  private url: string;
+  private userId: string | null = null;
+  private token: string | null = null;
   private reconnectTimer: number | null = null;
+  private intentionallyClosed = false;
+  private listeners: Set<EventHandler> = new Set();
 
-  constructor(userId: string) {
-    this.userId = userId;
-    const protocol = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
-    const host = import.meta.env.VITE_API_URL 
-      ? new URL(import.meta.env.VITE_API_URL).host 
-      : 'localhost:8000';
-    this.url = `${protocol}//${host}/ws/caretaker/${this.userId}`;
+  public onEvent(handler: EventHandler): () => void {
+    this.listeners.add(handler);
+    return () => {
+      this.listeners.delete(handler);
+    };
   }
 
-  connect() {
+  public isConnected(): boolean {
+    return this.ws !== null && this.ws.readyState === WebSocket.OPEN;
+  }
+
+  public connect(userId: string, token?: string | null) {
+    this.userId = userId;
+    this.token = token || null;
+    this.intentionallyClosed = false;
+
     if (this.ws && (this.ws.readyState === WebSocket.OPEN || this.ws.readyState === WebSocket.CONNECTING)) {
       return;
     }
 
-    this.ws = new WebSocket(this.url);
+    const base = import.meta.env.VITE_API_URL || "http://127.0.0.1:8000";
+    const parsed = new URL(base);
+    const protocol = parsed.protocol === "https:" ? "wss:" : "ws:";
+    const query = this.token ? `?token=${encodeURIComponent(this.token)}` : "";
+    const url = `${protocol}//${parsed.host}/ws/caretaker/${encodeURIComponent(userId)}${query}`;
 
-    this.ws.onopen = () => {
-      console.log('WebSocket connected');
-      if (this.reconnectTimer) clearTimeout(this.reconnectTimer);
+    let sock: WebSocket;
+    try {
+      sock = new WebSocket(url);
+      this.ws = sock;
+    } catch {
+      return;
+    }
+
+    sock.onopen = () => {
+      if (this.ws !== sock) return;
+      if (this.reconnectTimer) {
+        clearTimeout(this.reconnectTimer);
+        this.reconnectTimer = null;
+      }
+      this.listeners.forEach((fn) => fn({ type: "_connected" }));
     };
 
-    this.ws.onclose = () => {
-      console.log('WebSocket disconnected. Reconnecting...');
-      this.reconnectTimer = window.setTimeout(() => this.connect(), 3000);
+    sock.onmessage = (event) => {
+      if (this.ws !== sock) return;
+      try {
+        const data = JSON.parse(event.data) as Record<string, unknown>;
+        this.listeners.forEach((fn) => fn(data));
+      } catch {
+        // Ignore malformed frames
+      }
     };
 
-    this.ws.onerror = (err) => {
-      console.error('WebSocket error:', err);
+    sock.onclose = () => {
+      if (this.ws !== sock) return;
+      this.listeners.forEach((fn) => fn({ type: "_disconnected" }));
+      if (!this.intentionallyClosed && this.userId) {
+        this.reconnectTimer = window.setTimeout(
+          () => this.connect(this.userId!, this.token),
+          4000,
+        );
+      }
+    };
+
+    sock.onerror = () => {
+      // Handled by onclose
     };
   }
 
-  sendEvent(type: string, content: string) {
+  public sendEvent(type: string, content: string) {
     if (this.ws && this.ws.readyState === WebSocket.OPEN) {
-      this.ws.send(JSON.stringify({
-        type,
-        content,
-        timestamp: new Date().toISOString()
-      }));
+      this.ws.send(
+        JSON.stringify({
+          type,
+          content,
+          timestamp: new Date().toISOString(),
+        }),
+      );
     }
   }
 
-  disconnect() {
-    if (this.ws) {
-      this.ws.close();
-      this.ws = null;
-    }
+  public disconnect() {
+    this.intentionallyClosed = true;
     if (this.reconnectTimer) {
       clearTimeout(this.reconnectTimer);
+      this.reconnectTimer = null;
+    }
+    if (this.ws) {
+      const sock = this.ws;
+      this.ws = null;
+      if (sock.readyState === WebSocket.OPEN) {
+        sock.close();
+      } else if (sock.readyState === WebSocket.CONNECTING) {
+        sock.addEventListener("open", () => sock.close(), { once: true });
+      }
     }
   }
 }
 
-// In a real app, userId would be fetched from auth context
-export const caretakerWs = new WebSocketClient("12345678-1234-5678-1234-567812345678");
+export const caretakerWs = new WebSocketClient();

@@ -1,30 +1,36 @@
-"""Omega AI v2.0 — FastAPI Application Entrypoint
+"""Omega AI v2.1 — FastAPI Application Entrypoint.
 
-Slim entrypoint that registers all routers, configures middleware,
-and initializes the database on startup.
+Serves the Patient App, Caretaker App, HealthGuard Monitoring Engine,
+Vision/Accessibility APIs, and unified WebSocket feed.
 """
 
 from contextlib import asynccontextmanager
-# pyrefly: ignore [missing-import]
 from fastapi import FastAPI
-# pyrefly: ignore [missing-import]
 from fastapi.middleware.cors import CORSMiddleware
+from pydantic import BaseModel
 
-from config import APP_NAME, APP_VERSION, CORS_ORIGINS
-from database import init_db
-
-# Import routers
 from api.auth import router as auth_router
+from api.caregiver import router as caregiver_router
 from api.chat import router as chat_router
+from api.health import router as health_router
 from api.memory import router as memory_router
+from api.patient import router as patient_router
+from api.resources import router as resources_router
+from api.settings import router as settings_router
+from api.vision import router as vision_router
 from api.websocket import router as ws_router
+from config import APP_NAME, APP_VERSION, CORS_ORIGINS
+from database import get_active_database_backend, init_db
+from services.ai_service import generate_response, get_active_ai_provider
 
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
-    """Application lifespan: create DB tables on startup."""
     await init_db()
-    print(f"[OK] {APP_NAME} v{APP_VERSION} - Database initialized")
+    print(
+        f"[OK] {APP_NAME} v{APP_VERSION} initialized | "
+        f"db={get_active_database_backend()} | ai={get_active_ai_provider()}"
+    )
     yield
     print(f"[OK] {APP_NAME} - Shutting down")
 
@@ -32,7 +38,9 @@ async def lifespan(app: FastAPI):
 app = FastAPI(
     title=APP_NAME,
     version=APP_VERSION,
-    description="AI-powered accessibility assistant for patients with motor disabilities",
+    description=(
+        "Multimodal assistive communication and HealthGuard patient monitoring platform"
+    ),
     lifespan=lifespan,
 )
 
@@ -45,39 +53,60 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
-# ── Register routers ─────────────────────────────────────────────────────────
-app.include_router(auth_router)
-app.include_router(chat_router)
-app.include_router(memory_router)
-app.include_router(ws_router)
+# ── Routers (mounted both at root and /api for compatibility) ────────────────
+routers = [
+    auth_router,
+    caregiver_router,
+    chat_router,
+    health_router,
+    memory_router,
+    patient_router,
+    resources_router,
+    settings_router,
+    vision_router,
+    ws_router,
+]
+
+for router in routers:
+    app.include_router(router)
+    app.include_router(router, prefix="/api")
+
+# Alias settings under /patient/settings as well
+app.include_router(settings_router, prefix="/patient")
+app.include_router(settings_router, prefix="/api/patient")
 
 
-# ── Root health check ────────────────────────────────────────────────────────
-@app.get("/", tags=["Health"])
+# ── System Health ────────────────────────────────────────────────────────────
+@app.get("/", tags=["System"])
 async def root():
     return {
         "message": f"{APP_NAME} Backend is running",
         "version": APP_VERSION,
         "status": "online",
+        "database": get_active_database_backend(),
+        "ai_provider": get_active_ai_provider(),
     }
 
 
-# ── Legacy chat endpoint (no auth, backward compatible) ──────────────────────
-# pyright: ignore [missing-import]
-from pydantic import BaseModel
-from services.ai_service import generate_response
+@app.get("/healthz", tags=["System"])
+async def healthz():
+    return {
+        "status": "ok",
+        "version": APP_VERSION,
+        "database": get_active_database_backend(),
+        "ai_provider": get_active_ai_provider(),
+    }
 
 
+# ── Backward-compatible legacy chat endpoint ─────────────────────────────────
 class LegacyChatRequest(BaseModel):
     text: str
 
 
 @app.post("/chat", tags=["Legacy"])
 async def legacy_chat(req: LegacyChatRequest):
-    """Legacy chat endpoint without authentication for backward compatibility
-    with the existing patient frontend."""
-    reply = await generate_response(req.text)
-    return {"reply": reply}
+    reply, provider = await generate_response(req.text)
+    return {"reply": reply, "provider": provider}
 
 
 if __name__ == "__main__":

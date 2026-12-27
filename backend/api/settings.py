@@ -9,7 +9,8 @@ from database import get_db
 router = APIRouter(prefix="/settings", tags=["Settings"])
 
 
-@router.get("/", response_model=SettingsResponse)
+@router.get("", response_model=SettingsResponse)
+@router.get("/", response_model=SettingsResponse, include_in_schema=False)
 async def get_settings(
     db: AsyncSession = Depends(get_db),
     current_user: User = Depends(get_current_user)
@@ -28,7 +29,8 @@ async def get_settings(
     return SettingsResponse.model_validate(settings)
 
 
-@router.put("/", response_model=SettingsResponse)
+@router.put("", response_model=SettingsResponse)
+@router.put("/", response_model=SettingsResponse, include_in_schema=False)
 async def update_settings(
     req: SettingsUpdate,
     db: AsyncSession = Depends(get_db),

@@ -1,0 +1,52 @@
+{
+  "model_version": "omega-health-ml-v1.0.0",
+  "trained_at": "2026-12-27T08:55:46.536973+00:00",
+  "dataset_type": "synthetic_bootstrap_NOT_clinically_validated",
+  "split_strategy": "subject_independent_70_15_15",
+  "counts": {
+    "train_samples": 3360,
+    "val_samples": 720,
+    "test_samples": 720,
+    "train_subjects": 84,
+    "val_subjects": 18,
+    "test_subjects": 18
+  },
+  "classification": {
+    "classes": [
+      "Normal",
+      "Doubtful",
+      "Severe"
+    ],
+    "val_accuracy": 0.9278,
+    "test_accuracy": 0.9292,
+    "test_macro_f1": 0.9165,
+    "confusion_matrix": [
+      [
+        305,
+        14,
+        0
+      ],
+      [
+        0,
+        144,
+        0
+      ],
+      [
+        0,
+        37,
+        220
+      ]
+    ]
+  },
+  "regression": {
+    "target": "adversity_score_0_100",
+    "test_mae": 2.308,
+    "test_rmse": 3.281,
+    "test_r2": 0.9931
+  },
+  "prediction_mapping": {
+    "Normal": null,
+    "Doubtful": "May need doctor",
+    "Severe": "Urgent need"
+  }
+}
