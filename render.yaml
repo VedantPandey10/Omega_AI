@@ -1,0 +1,34 @@
+# Render Blueprint for Omega AI FastAPI Backend
+# Connects to Supabase PostgreSQL (project wtszdtpzkuxvcagjhdfb) and serves the Vercel frontend.
+# Kept at repo root (no rootDir) so the standalone local ML models under ml/ are included.
+services:
+  - type: web
+    name: omega-ai-backend
+    runtime: python
+    plan: free
+    buildCommand: pip install -r backend/requirements.txt
+    startCommand: uvicorn main:app --app-dir backend --host 0.0.0.0 --port $PORT
+    healthCheckPath: /healthz
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.12.7
+      - key: PYTHONPATH
+        value: .:backend
+      - key: APP_ENV
+        value: production
+      - key: SUPABASE_PROJECT_REF
+        value: wtszdtpzkuxvcagjhdfb
+      - key: SUPABASE_DATABASE_URL
+        sync: false
+      - key: SECRET_KEY
+        generateValue: true
+      - key: AI_PROVIDER
+        value: gemini
+      - key: GEMINI_MODEL
+        value: gemini-3.5-flash-lite
+      - key: GOOGLE_API_KEY
+        sync: false
+      - key: OPENAI_API_KEY
+        sync: false
+      - key: CORS_ORIGINS
+        sync: false

@@ -5,10 +5,22 @@ from dotenv import load_dotenv
 BASE_DIR = Path(__file__).resolve().parent
 load_dotenv(BASE_DIR / ".env")
 
-# Database
-DATABASE_URL = os.getenv(
+# Environment: "local" (default) or "production"
+APP_ENV = os.getenv("APP_ENV", "local").strip().lower()
+IS_PRODUCTION = APP_ENV == "production"
+
+# Database:
+# - local: uses DATABASE_URL (local PostgreSQL, optional SQLite fallback for dev)
+# - production: uses SUPABASE_DATABASE_URL (or DATABASE_URL), never falls back to SQLite
+SUPABASE_PROJECT_REF = os.getenv("SUPABASE_PROJECT_REF", "wtszdtpzkuxvcagjhdfb")
+SUPABASE_DATABASE_URL = os.getenv("SUPABASE_DATABASE_URL", "").strip()
+LOCAL_DATABASE_URL = os.getenv(
     "DATABASE_URL",
     "postgresql+asyncpg://postgres:postgres@localhost:5432/omega",
+).strip()
+
+DATABASE_URL = (
+    SUPABASE_DATABASE_URL if (IS_PRODUCTION and SUPABASE_DATABASE_URL) else LOCAL_DATABASE_URL
 )
 DATABASE_URL_SYNC = os.getenv(
     "DATABASE_URL_SYNC",
@@ -18,10 +30,10 @@ SQLITE_FALLBACK_URL = os.getenv(
     "SQLITE_FALLBACK_URL",
     f"sqlite+aiosqlite:///{(BASE_DIR / 'omega.db').as_posix()}",
 )
-AUTO_SQLITE_FALLBACK = os.getenv("AUTO_SQLITE_FALLBACK", "true").lower() in (
-    "1",
-    "true",
-    "yes",
+AUTO_SQLITE_FALLBACK = (
+    False
+    if IS_PRODUCTION
+    else os.getenv("AUTO_SQLITE_FALLBACK", "true").lower() in ("1", "true", "yes")
 )
 
 # AI Providers (default: gemini; toggle to openai via AI_PROVIDER=openai)

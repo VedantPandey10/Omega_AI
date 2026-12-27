@@ -356,3 +356,23 @@ def test_standalone_local_ml_classification_and_regression(client: TestClient):
     assert sb["classification"] == "Severe"
     assert sb["prediction"] == "Urgent need"
     assert sb["adversity_score"] >= 55.0
+
+
+def test_supabase_url_normalization():
+    from database.connection import normalize_async_database_url
+
+    url, args = normalize_async_database_url(
+        "postgres://postgres.wtszdtpzkuxvcagjhdfb:secret@aws-0-ap-south-1.pooler.supabase.com:6543/postgres?sslmode=require&pgbouncer=true"
+    )
+    assert url.startswith("postgresql+asyncpg://")
+    assert "sslmode=" not in url
+    assert "pgbouncer=" not in url
+    assert "ssl" in args
+    assert args["statement_cache_size"] == 0
+    assert args["prepared_statement_cache_size"] == 0
+
+    local_url, local_args = normalize_async_database_url(
+        "postgresql+asyncpg://postgres:postgres@localhost:5432/omega"
+    )
+    assert local_url == "postgresql+asyncpg://postgres:postgres@localhost:5432/omega"
+    assert "statement_cache_size" not in local_args
