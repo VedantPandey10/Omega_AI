@@ -45,7 +45,9 @@ jobs:
           cache: "npm"
 
       - name: Install workspace dependencies
-        run: npm install --legacy-peer-deps
+        run: |
+          rm -f package-lock.json frontend/package-lock.json caretaker/package-lock.json
+          npm install --legacy-peer-deps --include=optional
 
       - name: Type-check Patient App
         run: npm --workspace=frontend exec -- tsc --noEmit
