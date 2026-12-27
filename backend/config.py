@@ -13,6 +13,7 @@ IS_PRODUCTION = APP_ENV == "production"
 # - local: uses DATABASE_URL (local PostgreSQL, optional SQLite fallback for dev)
 # - production: uses SUPABASE_DATABASE_URL (or DATABASE_URL), never falls back to SQLite
 SUPABASE_PROJECT_REF = os.getenv("SUPABASE_PROJECT_REF", "wtszdtpzkuxvcagjhdfb")
+SUPABASE_POOLER_HOST = os.getenv("SUPABASE_POOLER_HOST", "aws-1-eu-west-1.pooler.supabase.com")
 SUPABASE_DATABASE_URL = os.getenv("SUPABASE_DATABASE_URL", "").strip()
 LOCAL_DATABASE_URL = os.getenv(
     "DATABASE_URL",
