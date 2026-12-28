@@ -59,6 +59,10 @@ CORS_ORIGINS = [
     ).split(",")
     if origin.strip()
 ]
+CORS_ORIGIN_REGEX = os.getenv(
+    "CORS_ORIGIN_REGEX",
+    r"^https://([a-z0-9-]+-vedantpandey10s-projects|omega(-ai|-caretaker)?)\.vercel\.app$",
+).strip() or None
 
 # HealthGuard defaults (illustrative, clinician-configurable)
 ESCALATION_TIMEOUT_SECONDS = int(os.getenv("ESCALATION_TIMEOUT_SECONDS", "120"))

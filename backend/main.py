@@ -19,7 +19,7 @@ from api.resources import router as resources_router
 from api.settings import router as settings_router
 from api.vision import router as vision_router
 from api.websocket import router as ws_router
-from config import APP_NAME, APP_VERSION, CORS_ORIGINS
+from config import APP_NAME, APP_VERSION, CORS_ORIGIN_REGEX, CORS_ORIGINS
 from database import get_active_database_backend, init_db
 from services.ai_service import generate_response, get_active_ai_provider
 
@@ -48,6 +48,7 @@ app = FastAPI(
 app.add_middleware(
     CORSMiddleware,
     allow_origins=CORS_ORIGINS,
+    allow_origin_regex=CORS_ORIGIN_REGEX,
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
