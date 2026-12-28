@@ -374,6 +374,50 @@ export const sendMessageToCaretaker = (text: string, priority: "normal" | "urgen
     { text, priority },
   );
 
+export const sendPatientMessageV2 = (
+  body: string,
+  priority: "normal" | "urgent" | "emergency" = "normal",
+  messageType: "text" | "preset" | "emergency" = "text",
+) =>
+  api.post<{
+    id: string;
+    delivery_status: string;
+    notified_recipients: number;
+    body: string;
+  }>("/messages/send", {
+    body,
+    priority,
+    message_type: messageType,
+  });
+
+export const triggerInstantSosV2 = (
+  message: string,
+  triggerSource: "manual_button" | "gesture" | "voice" | "blink" | "auto_monitor" = "manual_button",
+) =>
+  api.post<{
+    id: string;
+    event_code: string;
+    patient_id: string;
+    status: string;
+    message: string;
+    created_at: string;
+  }>("/sos/trigger", {
+    message,
+    trigger_source: triggerSource,
+  });
+
+export const fetchIceConfig = () =>
+  api.get<{ iceServers: RTCIceServer[] }>("/camera/ice-config");
+
+export const startLiveCameraSession = (consentConfirmed: boolean) =>
+  api.post<{ session_id: string; status: string; consent_confirmed: boolean }>(
+    "/camera/session/start",
+    { consent_confirmed: consentConfirmed, stream_quality: "auto" },
+  );
+
+export const stopLiveCameraSession = () =>
+  api.post<{ status: string }>("/camera/session/stop", {});
+
 export const getMLModelInfo = () => api.get<MLModelInfo>("/health/ml/info");
 
 export const predictHealthSeverity = (payload: {

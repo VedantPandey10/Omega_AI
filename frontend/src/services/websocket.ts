@@ -89,6 +89,16 @@ class WebSocketClient {
     }
   }
 
+  public sendSignal(
+    type: "webrtc_offer" | "webrtc_answer" | "webrtc_ice",
+    targetId: string,
+    extra: Record<string, unknown>,
+  ) {
+    if (this.ws && this.ws.readyState === WebSocket.OPEN) {
+      this.ws.send(JSON.stringify({ type, target_id: targetId, ...extra }));
+    }
+  }
+
   public disconnect() {
     this.intentionallyClosed = true;
     if (this.reconnectTimer) {

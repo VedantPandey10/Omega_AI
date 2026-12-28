@@ -6,12 +6,19 @@ import Dashboard from './pages/Dashboard';
 import PatientDetail from './pages/PatientDetail';
 import Patients from './pages/Patients';
 import Alerts from './pages/Alerts';
+import LiveCamera from './pages/LiveCamera';
+import MedicalReports from './pages/MedicalReports';
+import Messages from './pages/Messages';
+import Notifications from './pages/Notifications';
 import Settings from './pages/Settings';
+import SosAlerts from './pages/SosAlerts';
 import Login from './pages/Login';
 import {
   clearAuth,
   fetchAlerts,
   fetchMe,
+  fetchSosAlerts,
+  fetchUnreadCounts,
   getStoredUser,
   getToken,
   type CaretakerUser,
@@ -24,16 +31,28 @@ function App() {
   const [ready, setReady] = useState(false);
   const [wsOnline, setWsOnline] = useState(false);
   const [pendingAlerts, setPendingAlerts] = useState(0);
+  const [activeSosCount, setActiveSosCount] = useState(0);
+  const [unreadMessages, setUnreadMessages] = useState(0);
+  const [unreadNotifications, setUnreadNotifications] = useState(0);
   const [refreshSignal, setRefreshSignal] = useState(0);
   const [toast, setToast] = useState<string | null>(null);
 
-  const refreshAlertCount = useCallback(async () => {
+  const refreshCounts = useCallback(async () => {
     try {
-      const list = await fetchAlerts();
+      const [list, sosList, unread] = await Promise.all([
+        fetchAlerts(),
+        fetchSosAlerts(),
+        fetchUnreadCounts(),
+      ]);
       const open = list.filter((a) =>
         ['triggered', 'confirmed', 'escalated'].includes(a.status),
       ).length;
       setPendingAlerts(open);
+      setActiveSosCount(
+        sosList.filter((s) => s.status === 'active' || s.status === 'escalated').length,
+      );
+      setUnreadMessages(unread.total_unread_messages || 0);
+      setUnreadNotifications(unread.unread_notifications || 0);
     } catch {
       // ignore
     }
@@ -60,7 +79,7 @@ function App() {
       setWsOnline(false);
       return;
     }
-    refreshAlertCount();
+    refreshCounts();
     caretakerSocket.connect(user.id, getToken());
     const unsub = caretakerSocket.onEvent((ev) => {
       if (ev.type === '_connected') setWsOnline(true);
@@ -69,11 +88,19 @@ function App() {
         ev.type === 'health_alert' ||
         ev.type === 'alert_updated' ||
         ev.type === 'patient_activity' ||
-        ev.type === 'patient_message'
+        ev.type === 'patient_message' ||
+        ev.type === 'sos_alert' ||
+        ev.type === 'sos_updated' ||
+        ev.type === 'report_uploaded' ||
+        ev.type === 'camera_status'
       ) {
         setRefreshSignal((s) => s + 1);
-        refreshAlertCount();
-        if (ev.type === 'health_alert') {
+        refreshCounts();
+        if (ev.type === 'sos_alert') {
+          const s = ev.sos as { patient_name?: string; event_code?: string; message?: string } | undefined;
+          setToast(`🚨 SOS ALERT (${s?.event_code || 'URGENT'}) — ${s?.patient_name || 'Patient'}: ${s?.message || 'Immediate help needed!'}`);
+          setTimeout(() => setToast(null), 12000);
+        } else if (ev.type === 'health_alert') {
           const alertObj = ev.alert as { title?: string; level?: string } | undefined;
           setToast(
             `${(alertObj?.level || 'alert').toUpperCase()}: ${alertObj?.title || 'New patient alert'}`,
@@ -84,6 +111,9 @@ function App() {
           const msgText = String(ev.text || '');
           setToast(`📣 MESSAGE FROM ${sender.toUpperCase()}: "${msgText}"`);
           setTimeout(() => setToast(null), 8000);
+        } else if (ev.type === 'report_uploaded') {
+          setToast(`📄 New medical report uploaded: ${String(ev.title || 'Report')}`);
+          setTimeout(() => setToast(null), 6000);
         }
       }
     });
@@ -91,7 +121,7 @@ function App() {
       unsub();
       caretakerSocket.disconnect();
     };
-  }, [user, refreshAlertCount]);
+  }, [user, refreshCounts]);
 
   const handleAuth = (data: TokenResponse) => {
     setUser(data.user);
@@ -121,6 +151,9 @@ function App() {
         <Sidebar
           user={user}
           pendingAlerts={pendingAlerts}
+          activeSosCount={activeSosCount}
+          unreadMessages={unreadMessages}
+          unreadNotifications={unreadNotifications}
           wsOnline={wsOnline}
           onLogout={handleLogout}
         />
@@ -136,11 +169,25 @@ function App() {
               <Route path="/dashboard" element={<Dashboard refreshSignal={refreshSignal} />} />
               <Route path="/patients" element={<Patients refreshSignal={refreshSignal} />} />
               <Route
+                path="/messages"
+                element={<Messages refreshSignal={refreshSignal} onUnreadChanged={refreshCounts} />}
+              />
+              <Route
+                path="/sos"
+                element={<SosAlerts refreshSignal={refreshSignal} onAlertsChanged={refreshCounts} />}
+              />
+              <Route path="/camera" element={<LiveCamera refreshSignal={refreshSignal} />} />
+              <Route path="/reports" element={<MedicalReports refreshSignal={refreshSignal} />} />
+              <Route
+                path="/notifications"
+                element={<Notifications refreshSignal={refreshSignal} onChanged={refreshCounts} />}
+              />
+              <Route
                 path="/alerts"
                 element={
                   <Alerts
                     refreshSignal={refreshSignal}
-                    onAlertsChanged={refreshAlertCount}
+                    onAlertsChanged={refreshCounts}
                   />
                 }
               />
@@ -152,7 +199,7 @@ function App() {
             </Routes>
           </div>
         </main>
-        <MobileNav />
+        <MobileNav activeSosCount={activeSosCount} unreadMessages={unreadMessages} />
       </div>
     </BrowserRouter>
   );

@@ -469,3 +469,174 @@ class PredictedWord(Base):
     word = Column(String(200), nullable=False)
     frequency = Column(Integer, default=1)
     last_used = Column(DateTime(timezone=True), default=utcnow)
+
+
+# ─── Caretaker Upgrade: Messaging, SOS, Medical Reports, Camera, Notifications ─
+
+class PatientMessage(Base):
+    __tablename__ = "patient_messages"
+    __table_args__ = (
+        Index("ix_patient_messages_patient_time", "patient_id", "created_at"),
+    )
+
+    id = Column(Uuid(as_uuid=True), primary_key=True, default=uuid.uuid4)
+    patient_id = Column(Uuid(as_uuid=True), ForeignKey("users.id"), nullable=False, index=True)
+    sender_id = Column(Uuid(as_uuid=True), ForeignKey("users.id"), nullable=False)
+    caretaker_id = Column(Uuid(as_uuid=True), ForeignKey("users.id"), nullable=True, index=True)
+    sender_role = Column(String(30), nullable=False)  # patient | caregiver | doctor
+    message_type = Column(String(30), default="text")  # text | voice | image | preset | emergency
+    priority = Column(String(20), default="normal")  # normal | urgent | emergency
+    body = Column(Text, nullable=False)
+    delivery_status = Column(String(30), default="sent")  # sent | delivered | read
+    delivered_at = Column(DateTime(timezone=True), nullable=True)
+    read_at = Column(DateTime(timezone=True), nullable=True)
+    acknowledged_at = Column(DateTime(timezone=True), nullable=True)
+    created_at = Column(DateTime(timezone=True), default=utcnow, index=True)
+
+    attachments = relationship("MessageAttachment", back_populates="message", cascade="all, delete-orphan")
+
+
+class MessageAttachment(Base):
+    __tablename__ = "message_attachments"
+
+    id = Column(Uuid(as_uuid=True), primary_key=True, default=uuid.uuid4)
+    message_id = Column(Uuid(as_uuid=True), ForeignKey("patient_messages.id"), nullable=False, index=True)
+    patient_id = Column(Uuid(as_uuid=True), ForeignKey("users.id"), nullable=False, index=True)
+    attachment_type = Column(String(30), nullable=False)  # voice | image | file
+    filename = Column(String(255), nullable=False)
+    stored_path = Column(String(500), nullable=False)
+    mime_type = Column(String(120), nullable=False)
+    size_bytes = Column(Integer, nullable=False, default=0)
+    duration_seconds = Column(Float, nullable=True)
+    created_at = Column(DateTime(timezone=True), default=utcnow)
+
+    message = relationship("PatientMessage", back_populates="attachments")
+
+
+class SosAlert(Base):
+    __tablename__ = "sos_alerts"
+    __table_args__ = (
+        Index("ix_sos_alerts_patient_status", "patient_id", "status"),
+    )
+
+    id = Column(Uuid(as_uuid=True), primary_key=True, default=uuid.uuid4)
+    event_code = Column(String(40), unique=True, nullable=False, index=True)
+    patient_id = Column(Uuid(as_uuid=True), ForeignKey("users.id"), nullable=False, index=True)
+    linked_alert_id = Column(Uuid(as_uuid=True), ForeignKey("health_alerts.id"), nullable=True)
+    trigger_source = Column(String(50), default="manual_button")  # manual_button | gesture | voice | blink | auto_monitor
+    message = Column(Text, nullable=False)
+    status = Column(String(30), default="active", index=True)  # active | acknowledged | escalated | resolved | cancelled
+    escalation_level = Column(Integer, default=1)  # 1=primary, 2=secondary
+    latest_vitals_snapshot = Column(JSON, nullable=True)
+    patient_phone = Column(String(50), nullable=True)
+    created_at = Column(DateTime(timezone=True), default=utcnow, index=True)
+    acknowledged_at = Column(DateTime(timezone=True), nullable=True)
+    escalated_at = Column(DateTime(timezone=True), nullable=True)
+    resolved_at = Column(DateTime(timezone=True), nullable=True)
+
+    acknowledgements = relationship("SosAcknowledgement", back_populates="sos_alert", cascade="all, delete-orphan")
+
+
+class SosAcknowledgement(Base):
+    __tablename__ = "sos_acknowledgements"
+
+    id = Column(Uuid(as_uuid=True), primary_key=True, default=uuid.uuid4)
+    sos_alert_id = Column(Uuid(as_uuid=True), ForeignKey("sos_alerts.id"), nullable=False, index=True)
+    caretaker_id = Column(Uuid(as_uuid=True), ForeignKey("users.id"), nullable=False)
+    action = Column(String(40), nullable=False)  # acknowledge | escalate | resolve | cancel
+    notes = Column(Text, nullable=True)
+    created_at = Column(DateTime(timezone=True), default=utcnow)
+
+    sos_alert = relationship("SosAlert", back_populates="acknowledgements")
+
+
+class MedicalReport(Base):
+    __tablename__ = "medical_reports"
+    __table_args__ = (
+        Index("ix_medical_reports_patient_date", "patient_id", "created_at"),
+    )
+
+    id = Column(Uuid(as_uuid=True), primary_key=True, default=uuid.uuid4)
+    patient_id = Column(Uuid(as_uuid=True), ForeignKey("users.id"), nullable=False, index=True)
+    uploaded_by = Column(Uuid(as_uuid=True), ForeignKey("users.id"), nullable=False)
+    title = Column(String(255), nullable=False)
+    report_type = Column(String(80), default="general")  # blood_test | discharge | prescription | lab | exam | scanned | general
+    report_date = Column(String(60), nullable=True)
+    original_filename = Column(String(255), nullable=False)
+    stored_path = Column(String(500), nullable=False)
+    mime_type = Column(String(120), nullable=False)
+    size_bytes = Column(Integer, nullable=False, default=0)
+    page_count = Column(Integer, default=1)
+    extraction_method = Column(String(50), default="text")  # pypdf | docx | text | gemini_ocr | unavailable
+    extracted_text = Column(Text, nullable=True)
+    created_at = Column(DateTime(timezone=True), default=utcnow, index=True)
+
+    summaries = relationship("MedicalSummary", back_populates="report", cascade="all, delete-orphan")
+
+
+class MedicalSummary(Base):
+    __tablename__ = "medical_summaries"
+
+    id = Column(Uuid(as_uuid=True), primary_key=True, default=uuid.uuid4)
+    report_id = Column(Uuid(as_uuid=True), ForeignKey("medical_reports.id"), nullable=False, index=True)
+    patient_id = Column(Uuid(as_uuid=True), ForeignKey("users.id"), nullable=False, index=True)
+    generated_by_provider = Column(String(50), default="offline")
+    structured_json = Column(JSON, nullable=False)
+    plain_language_explanation = Column(Text, nullable=True)
+    caretaker_notes = Column(Text, nullable=True)
+    doctor_reviewed = Column(Boolean, default=False)
+    doctor_reviewed_by = Column(Uuid(as_uuid=True), ForeignKey("users.id"), nullable=True)
+    doctor_reviewed_at = Column(DateTime(timezone=True), nullable=True)
+    ai_generated = Column(Boolean, default=True)
+    created_at = Column(DateTime(timezone=True), default=utcnow)
+
+    report = relationship("MedicalReport", back_populates="summaries")
+
+
+class CameraSession(Base):
+    __tablename__ = "camera_sessions"
+    __table_args__ = (
+        Index("ix_camera_sessions_patient_status", "patient_id", "status"),
+    )
+
+    id = Column(Uuid(as_uuid=True), primary_key=True, default=uuid.uuid4)
+    patient_id = Column(Uuid(as_uuid=True), ForeignKey("users.id"), nullable=False, index=True)
+    status = Column(String(30), default="stopped")  # active | waiting | stopped
+    consent_confirmed = Column(Boolean, default=False)
+    stream_quality = Column(String(30), default="auto")
+    active_viewer_id = Column(Uuid(as_uuid=True), ForeignKey("users.id"), nullable=True)
+    started_at = Column(DateTime(timezone=True), default=utcnow)
+    ended_at = Column(DateTime(timezone=True), nullable=True)
+    last_heartbeat_at = Column(DateTime(timezone=True), default=utcnow)
+
+
+class CameraAccessLog(Base):
+    __tablename__ = "camera_access_logs"
+
+    id = Column(Uuid(as_uuid=True), primary_key=True, default=uuid.uuid4)
+    session_id = Column(Uuid(as_uuid=True), ForeignKey("camera_sessions.id"), nullable=True, index=True)
+    patient_id = Column(Uuid(as_uuid=True), ForeignKey("users.id"), nullable=False, index=True)
+    actor_id = Column(Uuid(as_uuid=True), ForeignKey("users.id"), nullable=False)
+    action = Column(String(50), nullable=False)  # start | stop | view_start | view_stop | denied | consent_change
+    details = Column(JSON, nullable=True)
+    created_at = Column(DateTime(timezone=True), default=utcnow, index=True)
+
+
+class CaretakerNotification(Base):
+    __tablename__ = "caretaker_notifications"
+    __table_args__ = (
+        Index("ix_caretaker_notifications_user_read", "caretaker_id", "is_read"),
+    )
+
+    id = Column(Uuid(as_uuid=True), primary_key=True, default=uuid.uuid4)
+    caretaker_id = Column(Uuid(as_uuid=True), ForeignKey("users.id"), nullable=False, index=True)
+    patient_id = Column(Uuid(as_uuid=True), ForeignKey("users.id"), nullable=True, index=True)
+    category = Column(String(40), nullable=False)  # sos | message | report | camera | health_alert | system
+    priority = Column(String(20), default="normal")  # normal | high | critical
+    title = Column(String(200), nullable=False)
+    body = Column(Text, nullable=False)
+    resource_type = Column(String(50), nullable=True)
+    resource_id = Column(String(120), nullable=True)
+    is_read = Column(Boolean, default=False)
+    created_at = Column(DateTime(timezone=True), default=utcnow, index=True)
+    read_at = Column(DateTime(timezone=True), nullable=True)

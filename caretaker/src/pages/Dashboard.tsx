@@ -65,6 +65,25 @@ export default function Dashboard({ refreshSignal }: DashboardProps) {
         <div className="text-text-dim font-mono text-sm">Loading live patient dashboard...</div>
       ) : (
         <>
+          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5">
+            {[
+              { label: 'Messages', to: '/messages', tone: 'bg-[#edf2e4] border-[#8aa362]/40 text-[#3f5222]' },
+              { label: 'SOS Alerts', to: '/sos', tone: 'bg-[#fdecec] border-[#d94646]/50 text-[#a12727]' },
+              { label: 'Live Camera', to: '/camera', tone: 'bg-[#f4f1fc] border-[#b794ec]/50 text-[#523484]' },
+              { label: 'Medical Reports', to: '/reports', tone: 'bg-[#fef6df] border-[#d4891a]/45 text-[#7a4f00]' },
+              { label: 'Health History', to: '/alerts', tone: 'bg-bg-panel border-primary/25 text-text-main' },
+              { label: 'Patients', to: '/patients', tone: 'bg-bg-panel border-primary/25 text-text-main' },
+            ].map((tile) => (
+              <Link
+                key={tile.to}
+                to={tile.to}
+                className={`border rounded-xl px-3 py-3 text-center font-mono text-xs font-bold hover:opacity-90 transition ${tile.tone}`}
+              >
+                {tile.label}
+              </Link>
+            ))}
+          </div>
+
           <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
             <div className="bg-bg-panel border border-primary/20 rounded-lg p-4">
               <div className="flex items-center justify-between">

@@ -27,9 +27,11 @@ import {
   PatientProfileData,
   sendAutoSos,
   sendMessageToCaretaker,
+  sendPatientMessageV2,
   TokenResponse,
   transitionAlert,
   triggerEmergencyAlert,
+  triggerInstantSosV2,
   updatePatientProfile,
   updateSettings,
   UserSettings,
@@ -235,14 +237,31 @@ export default function App() {
   const dispatchInstantSos = useCallback(
     async (reason: string, alertType = "gesture_sos") => {
       try {
-        const res = await triggerEmergencyAlert({
+        const triggerSource =
+          alertType === "emergency_blink"
+            ? "blink"
+            : alertType.includes("voice")
+              ? "voice"
+              : alertType.includes("gesture")
+                ? "gesture"
+                : "manual_button";
+        const sosRes = await triggerInstantSosV2(reason, triggerSource);
+        setActiveSosAlert({
+          id: sosRes.data.id,
+          patient_id: sosRes.data.patient_id,
+          level: "red",
+          severity: "critical",
+          status: sosRes.data.status,
           alert_type: alertType,
-          message: reason,
-          confirmed: true,
+          title: `OMEGA AI - SOS (${sosRes.data.event_code})`,
+          message: sosRes.data.message,
+          is_predicted: false,
+          requires_emergency_services: true,
+          escalation_level: 1,
+          created_at: sosRes.data.created_at,
         });
-        setActiveSosAlert(res.data);
         tts.speak("Instant SOS alert sent to your caretaker.");
-        setLastGestureNote(`SOS SENT at ${new Date().toLocaleTimeString()}`);
+        setLastGestureNote(`SOS SENT (${sosRes.data.event_code})`);
         logGesture({
           gesture: "help_signal",
           interpreted_command: "instant_sos",
@@ -251,8 +270,17 @@ export default function App() {
           confirmed: true,
         }).catch(() => {});
       } catch {
-        setEmergencyOpen(true);
-        showToast("Instant SOS failed — opening manual emergency screen.");
+        try {
+          const fallback = await triggerEmergencyAlert({
+            alert_type: alertType,
+            message: reason,
+            confirmed: true,
+          });
+          setActiveSosAlert(fallback.data);
+        } catch {
+          setEmergencyOpen(true);
+          showToast("Instant SOS failed — opening manual emergency screen.");
+        }
       }
     },
     [showToast],
@@ -299,12 +327,12 @@ export default function App() {
       const cleaned = msg.trim();
       if (!cleaned) return;
       try {
-        const res = await sendMessageToCaretaker(cleaned, priority);
+        const v2Res = await sendPatientMessageV2(cleaned, priority, "preset");
+        const count = v2Res.data.notified_recipients;
         setMessages((m) => [
           ...m,
           { from: "user", text: `📣 [Sent to Caretaker]: ${cleaned}` },
         ]);
-        const count = res.data.notified_caretakers;
         const note =
           count > 0
             ? `Sent to ${count} caretaker${count > 1 ? "s" : ""}: "${cleaned}"`
@@ -313,7 +341,22 @@ export default function App() {
         tts.speak(`Sent to caretaker: ${cleaned}`);
         setLastGestureNote(`MSG SENT: ${cleaned.slice(0, 22)}`);
       } catch {
-        showToast("Could not reach backend to message caretaker.");
+        try {
+          const fallback = await sendMessageToCaretaker(cleaned, priority);
+          const count = fallback.data.notified_caretakers;
+          setMessages((m) => [
+            ...m,
+            { from: "user", text: `📣 [Sent to Caretaker]: ${cleaned}` },
+          ]);
+          showToast(
+            count > 0
+              ? `Sent to ${count} caretaker${count > 1 ? "s" : ""}: "${cleaned}"`
+              : `Message logged for caretaker: "${cleaned}"`,
+          );
+          tts.speak(`Sent to caretaker: ${cleaned}`);
+        } catch {
+          showToast("Could not reach backend to message caretaker.");
+        }
       }
     },
     [showToast],

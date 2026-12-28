@@ -135,6 +135,49 @@ async def caretaker_websocket(websocket: WebSocket, user_id: str):
                 msg_type = msg.get("type")
                 if msg_type == "ping":
                     await websocket.send_json({"type": "pong"})
+                elif msg_type in ("webrtc_offer", "webrtc_answer", "webrtc_ice"):
+                    target_id = msg.get("target_id")
+                    if not target_id or not claims:
+                        continue
+                    try:
+                        from database import get_session_maker
+                        from models.db_models import User
+                        from services.security import can_access_patient
+
+                        sender_uuid = UUID(claims["sub"])
+                        target_uuid = UUID(str(target_id))
+                        session_factory = get_session_maker()
+                        async with session_factory() as db:
+                            sender = await db.get(User, sender_uuid)
+                            if not sender:
+                                continue
+                            # Authorize patient <-> linked caretaker signaling in both directions
+                            allowed = (
+                                await can_access_patient(db, sender, target_uuid)
+                                if sender.role != "patient"
+                                else False
+                            )
+                            if not allowed and sender.role == "patient":
+                                target_user = await db.get(User, target_uuid)
+                                if target_user:
+                                    allowed = await can_access_patient(db, target_user, sender_uuid)
+                            if not allowed:
+                                await websocket.send_json(
+                                    {"type": "webrtc_error", "detail": "Unauthorized signaling target"}
+                                )
+                                continue
+                        await manager.send_to_user(
+                            str(target_uuid),
+                            {
+                                "type": msg_type,
+                                "from_id": channel_id,
+                                "sdp": msg.get("sdp"),
+                                "candidate": msg.get("candidate"),
+                                "timestamp": datetime.now(timezone.utc).isoformat(),
+                            },
+                        )
+                    except Exception:
+                        pass
                 elif msg_type in ("typing", "emotion_change", "status", "gesture"):
                     manager.update_patient_status(
                         channel_id,

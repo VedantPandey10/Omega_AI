@@ -406,3 +406,169 @@ CREATE TABLE IF NOT EXISTS alert_acknowledgements (
 );
 
 CREATE INDEX IF NOT EXISTS ix_alert_acknowledgements_alert_id ON alert_acknowledgements (alert_id);
+
+
+-- ─── Caretaker Upgrade Tables (idempotent) ────────────────────────────────────
+
+CREATE TABLE IF NOT EXISTS patient_messages (
+	id UUID NOT NULL,
+	patient_id UUID NOT NULL,
+	sender_id UUID NOT NULL,
+	caretaker_id UUID,
+	sender_role VARCHAR(30) NOT NULL,
+	message_type VARCHAR(30) DEFAULT 'text',
+	priority VARCHAR(20) DEFAULT 'normal',
+	body TEXT NOT NULL,
+	delivery_status VARCHAR(30) DEFAULT 'sent',
+	delivered_at TIMESTAMP WITH TIME ZONE,
+	read_at TIMESTAMP WITH TIME ZONE,
+	acknowledged_at TIMESTAMP WITH TIME ZONE,
+	created_at TIMESTAMP WITH TIME ZONE,
+	PRIMARY KEY (id),
+	FOREIGN KEY(patient_id) REFERENCES users (id),
+	FOREIGN KEY(sender_id) REFERENCES users (id),
+	FOREIGN KEY(caretaker_id) REFERENCES users (id)
+);
+CREATE INDEX IF NOT EXISTS ix_patient_messages_patient_time ON patient_messages (patient_id, created_at);
+
+CREATE TABLE IF NOT EXISTS message_attachments (
+	id UUID NOT NULL,
+	message_id UUID NOT NULL,
+	patient_id UUID NOT NULL,
+	attachment_type VARCHAR(30) NOT NULL,
+	filename VARCHAR(255) NOT NULL,
+	stored_path VARCHAR(500) NOT NULL,
+	mime_type VARCHAR(120) NOT NULL,
+	size_bytes INTEGER NOT NULL DEFAULT 0,
+	duration_seconds FLOAT,
+	created_at TIMESTAMP WITH TIME ZONE,
+	PRIMARY KEY (id),
+	FOREIGN KEY(message_id) REFERENCES patient_messages (id),
+	FOREIGN KEY(patient_id) REFERENCES users (id)
+);
+CREATE INDEX IF NOT EXISTS ix_message_attachments_message_id ON message_attachments (message_id);
+
+CREATE TABLE IF NOT EXISTS sos_alerts (
+	id UUID NOT NULL,
+	event_code VARCHAR(40) NOT NULL UNIQUE,
+	patient_id UUID NOT NULL,
+	linked_alert_id UUID,
+	trigger_source VARCHAR(50) DEFAULT 'manual_button',
+	message TEXT NOT NULL,
+	status VARCHAR(30) DEFAULT 'active',
+	escalation_level INTEGER DEFAULT 1,
+	latest_vitals_snapshot JSON,
+	patient_phone VARCHAR(50),
+	created_at TIMESTAMP WITH TIME ZONE,
+	acknowledged_at TIMESTAMP WITH TIME ZONE,
+	escalated_at TIMESTAMP WITH TIME ZONE,
+	resolved_at TIMESTAMP WITH TIME ZONE,
+	PRIMARY KEY (id),
+	FOREIGN KEY(patient_id) REFERENCES users (id),
+	FOREIGN KEY(linked_alert_id) REFERENCES health_alerts (id)
+);
+CREATE INDEX IF NOT EXISTS ix_sos_alerts_patient_status ON sos_alerts (patient_id, status);
+
+CREATE TABLE IF NOT EXISTS sos_acknowledgements (
+	id UUID NOT NULL,
+	sos_alert_id UUID NOT NULL,
+	caretaker_id UUID NOT NULL,
+	action VARCHAR(40) NOT NULL,
+	notes TEXT,
+	created_at TIMESTAMP WITH TIME ZONE,
+	PRIMARY KEY (id),
+	FOREIGN KEY(sos_alert_id) REFERENCES sos_alerts (id),
+	FOREIGN KEY(caretaker_id) REFERENCES users (id)
+);
+CREATE INDEX IF NOT EXISTS ix_sos_acknowledgements_sos_alert_id ON sos_acknowledgements (sos_alert_id);
+
+CREATE TABLE IF NOT EXISTS medical_reports (
+	id UUID NOT NULL,
+	patient_id UUID NOT NULL,
+	uploaded_by UUID NOT NULL,
+	title VARCHAR(255) NOT NULL,
+	report_type VARCHAR(80) DEFAULT 'general',
+	report_date VARCHAR(60),
+	original_filename VARCHAR(255) NOT NULL,
+	stored_path VARCHAR(500) NOT NULL,
+	mime_type VARCHAR(120) NOT NULL,
+	size_bytes INTEGER NOT NULL DEFAULT 0,
+	page_count INTEGER DEFAULT 1,
+	extraction_method VARCHAR(50) DEFAULT 'text',
+	extracted_text TEXT,
+	created_at TIMESTAMP WITH TIME ZONE,
+	PRIMARY KEY (id),
+	FOREIGN KEY(patient_id) REFERENCES users (id),
+	FOREIGN KEY(uploaded_by) REFERENCES users (id)
+);
+CREATE INDEX IF NOT EXISTS ix_medical_reports_patient_date ON medical_reports (patient_id, created_at);
+
+CREATE TABLE IF NOT EXISTS medical_summaries (
+	id UUID NOT NULL,
+	report_id UUID NOT NULL,
+	patient_id UUID NOT NULL,
+	generated_by_provider VARCHAR(50) DEFAULT 'offline',
+	structured_json JSON NOT NULL,
+	plain_language_explanation TEXT,
+	caretaker_notes TEXT,
+	doctor_reviewed BOOLEAN DEFAULT FALSE,
+	doctor_reviewed_by UUID,
+	doctor_reviewed_at TIMESTAMP WITH TIME ZONE,
+	ai_generated BOOLEAN DEFAULT TRUE,
+	created_at TIMESTAMP WITH TIME ZONE,
+	PRIMARY KEY (id),
+	FOREIGN KEY(report_id) REFERENCES medical_reports (id),
+	FOREIGN KEY(patient_id) REFERENCES users (id),
+	FOREIGN KEY(doctor_reviewed_by) REFERENCES users (id)
+);
+CREATE INDEX IF NOT EXISTS ix_medical_summaries_report_id ON medical_summaries (report_id);
+
+CREATE TABLE IF NOT EXISTS camera_sessions (
+	id UUID NOT NULL,
+	patient_id UUID NOT NULL,
+	status VARCHAR(30) DEFAULT 'stopped',
+	consent_confirmed BOOLEAN DEFAULT FALSE,
+	stream_quality VARCHAR(30) DEFAULT 'auto',
+	active_viewer_id UUID,
+	started_at TIMESTAMP WITH TIME ZONE,
+	ended_at TIMESTAMP WITH TIME ZONE,
+	last_heartbeat_at TIMESTAMP WITH TIME ZONE,
+	PRIMARY KEY (id),
+	FOREIGN KEY(patient_id) REFERENCES users (id),
+	FOREIGN KEY(active_viewer_id) REFERENCES users (id)
+);
+CREATE INDEX IF NOT EXISTS ix_camera_sessions_patient_status ON camera_sessions (patient_id, status);
+
+CREATE TABLE IF NOT EXISTS camera_access_logs (
+	id UUID NOT NULL,
+	session_id UUID,
+	patient_id UUID NOT NULL,
+	actor_id UUID NOT NULL,
+	action VARCHAR(50) NOT NULL,
+	details JSON,
+	created_at TIMESTAMP WITH TIME ZONE,
+	PRIMARY KEY (id),
+	FOREIGN KEY(session_id) REFERENCES camera_sessions (id),
+	FOREIGN KEY(patient_id) REFERENCES users (id),
+	FOREIGN KEY(actor_id) REFERENCES users (id)
+);
+CREATE INDEX IF NOT EXISTS ix_camera_access_logs_patient_id ON camera_access_logs (patient_id);
+
+CREATE TABLE IF NOT EXISTS caretaker_notifications (
+	id UUID NOT NULL,
+	caretaker_id UUID NOT NULL,
+	patient_id UUID,
+	category VARCHAR(40) NOT NULL,
+	priority VARCHAR(20) DEFAULT 'normal',
+	title VARCHAR(200) NOT NULL,
+	body TEXT NOT NULL,
+	resource_type VARCHAR(50),
+	resource_id VARCHAR(120),
+	is_read BOOLEAN DEFAULT FALSE,
+	created_at TIMESTAMP WITH TIME ZONE,
+	read_at TIMESTAMP WITH TIME ZONE,
+	PRIMARY KEY (id),
+	FOREIGN KEY(caretaker_id) REFERENCES users (id),
+	FOREIGN KEY(patient_id) REFERENCES users (id)
+);
+CREATE INDEX IF NOT EXISTS ix_caretaker_notifications_user_read ON caretaker_notifications (caretaker_id, is_read);

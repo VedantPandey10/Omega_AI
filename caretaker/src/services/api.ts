@@ -265,3 +265,315 @@ export const addPatientNote = (patientId: string, content: string) =>
 
 export const fetchEmergencyContacts = (patientId: string) =>
   apiFetch<EmergencyContactItem[]>(`/resources/emergency-contacts?patient_id=${patientId}`);
+
+// ─── Messaging & Notifications ───────────────────────────────────────────────
+
+export interface MessageAttachmentItem {
+  id: string;
+  attachment_type: 'voice' | 'image' | 'file';
+  filename: string;
+  mime_type: string;
+  size_bytes: number;
+  duration_seconds?: number | null;
+  download_url: string;
+}
+
+export interface PatientMessageItem {
+  id: string;
+  patient_id: string;
+  sender_id: string;
+  sender_name: string;
+  sender_role: string;
+  message_type: string;
+  priority: 'normal' | 'urgent' | 'emergency';
+  body: string;
+  delivery_status: 'sent' | 'delivered' | 'read';
+  delivered_at?: string | null;
+  read_at?: string | null;
+  acknowledged_at?: string | null;
+  created_at: string;
+  attachments: MessageAttachmentItem[];
+}
+
+export interface UnreadCounts {
+  total_unread_messages: number;
+  by_patient: Record<string, number>;
+  unread_notifications: number;
+}
+
+export interface NotificationItem {
+  id: string;
+  patient_id?: string | null;
+  category: string;
+  priority: string;
+  title: string;
+  body: string;
+  resource_type?: string | null;
+  resource_id?: string | null;
+  is_read: boolean;
+  created_at: string;
+}
+
+export const fetchPatientMessages = (patientId: string) =>
+  apiFetch<PatientMessageItem[]>(`/messages/${patientId}`);
+
+export const sendDirectMessage = (
+  patientId: string,
+  body: string,
+  priority: 'normal' | 'urgent' | 'emergency' = 'normal',
+) =>
+  apiFetch<PatientMessageItem>('/messages/send', {
+    method: 'POST',
+    body: JSON.stringify({ patient_id: patientId, body, priority, message_type: 'text' }),
+  });
+
+export const acknowledgePatientMessages = (patientId: string, status: 'delivered' | 'read' | 'acknowledged' = 'read') =>
+  apiFetch<{ status: string; updated: number }>('/messages/acknowledge', {
+    method: 'POST',
+    body: JSON.stringify({ patient_id: patientId, status }),
+  });
+
+export const fetchUnreadCounts = () => apiFetch<UnreadCounts>('/messages/unread');
+
+export const fetchNotifications = () => apiFetch<NotificationItem[]>('/messages/notifications');
+
+export const markNotificationRead = (id: string) =>
+  apiFetch(`/messages/notifications/${id}/read`, { method: 'POST' });
+
+export const markAllNotificationsRead = () =>
+  apiFetch('/messages/notifications/read-all', { method: 'POST' });
+
+export async function fetchAuthenticatedBlob(relativeUrl: string): Promise<Blob> {
+  const token = getToken();
+  const res = await fetch(`${API_BASE}${relativeUrl}`, {
+    headers: token ? { Authorization: `Bearer ${token}` } : {},
+  });
+  if (!res.ok) throw new Error(`Failed to fetch file (${res.status})`);
+  return res.blob();
+}
+
+// ─── SOS Emergency ───────────────────────────────────────────────────────────
+
+export interface SosAlertItem {
+  id: string;
+  event_code: string;
+  patient_id: string;
+  patient_name: string;
+  patient_phone?: string | null;
+  trigger_source: string;
+  message: string;
+  status: 'active' | 'acknowledged' | 'escalated' | 'resolved' | 'cancelled';
+  escalation_level: number;
+  latest_vitals_snapshot?: {
+    heart_rate?: number | null;
+    spo2?: number | null;
+    body_temperature?: number | null;
+    respiratory_rate?: number | null;
+    eda_level?: number | null;
+    condition_state?: string | null;
+    recorded_at?: string | null;
+  } | null;
+  created_at: string;
+  acknowledged_at?: string | null;
+  escalated_at?: string | null;
+  resolved_at?: string | null;
+  acknowledgements: Array<{
+    id: string;
+    caretaker_id: string;
+    action: string;
+    notes?: string | null;
+    created_at: string;
+  }>;
+}
+
+export const fetchSosAlerts = (status?: string) =>
+  apiFetch<SosAlertItem[]>(`/sos${status ? `?status=${encodeURIComponent(status)}` : ''}`);
+
+export const actOnSos = (
+  sosId: string,
+  action: 'acknowledge' | 'escalate' | 'resolve' | 'cancel',
+  notes?: string,
+) =>
+  apiFetch<SosAlertItem>(`/sos/${sosId}/${action}`, {
+    method: 'POST',
+    body: JSON.stringify({ notes }),
+  });
+
+// ─── AI Medical Reports ──────────────────────────────────────────────────────
+
+export interface MedicalSummaryItem {
+  id: string;
+  report_id: string;
+  patient_id: string;
+  generated_by_provider: string;
+  structured_json: {
+    patient_information?: Record<string, string>;
+    medical_history?: string[];
+    current_conditions?: string[];
+    test_results?: Array<{
+      name: string;
+      value: string;
+      unit: string;
+      reference_range: string;
+      flag: string;
+      page?: string;
+    }>;
+    abnormal_findings?: Array<{
+      finding: string;
+      value: string;
+      reference_range: string;
+      page?: string;
+    }>;
+    medications?: string[];
+    allergies?: string[];
+    doctors_advice?: string[];
+    follow_up?: string[];
+    missing_information?: string[];
+    plain_language_explanation?: string;
+    source_page_references?: string[];
+    ai_generated?: boolean;
+    disclaimer?: string;
+  };
+  plain_language_explanation?: string | null;
+  caretaker_notes?: string | null;
+  doctor_reviewed: boolean;
+  doctor_reviewed_at?: string | null;
+  ai_generated: boolean;
+  created_at: string;
+}
+
+export interface MedicalReportItem {
+  id: string;
+  patient_id: string;
+  title: string;
+  report_type: string;
+  report_date?: string | null;
+  original_filename: string;
+  mime_type: string;
+  size_bytes: number;
+  page_count: number;
+  extraction_method: string;
+  has_text: boolean;
+  file_download_url: string;
+  created_at: string;
+  summary?: MedicalSummaryItem | null;
+}
+
+export interface ReportComparison {
+  patient_id: string;
+  report_a: MedicalReportItem;
+  report_b: MedicalReportItem;
+  diff: {
+    abnormal_count_a: number;
+    abnormal_count_b: number;
+    medications_a: string[];
+    medications_b: string[];
+    conditions_a: string[];
+    conditions_b: string[];
+  };
+  disclaimer: string;
+}
+
+export const fetchMedicalReports = (patientId: string, q?: string) =>
+  apiFetch<MedicalReportItem[]>(
+    `/reports/${patientId}${q ? `?q=${encodeURIComponent(q)}` : ''}`,
+  );
+
+export async function uploadMedicalReport(payload: {
+  file: File;
+  patient_id: string;
+  title: string;
+  report_type: string;
+  report_date?: string;
+}): Promise<MedicalReportItem> {
+  const token = getToken();
+  const fd = new FormData();
+  fd.append('file', payload.file);
+  fd.append('patient_id', payload.patient_id);
+  fd.append('title', payload.title);
+  fd.append('report_type', payload.report_type);
+  if (payload.report_date) fd.append('report_date', payload.report_date);
+
+  const res = await fetch(`${API_BASE}/reports/upload`, {
+    method: 'POST',
+    headers: token ? { Authorization: `Bearer ${token}` } : {},
+    body: fd,
+  });
+  if (!res.ok) {
+    let detail = `Upload failed (${res.status})`;
+    try {
+      const b = await res.json();
+      if (b?.detail) detail = b.detail;
+    } catch {
+      // ignore
+    }
+    throw new Error(detail);
+  }
+  return (await res.json()) as MedicalReportItem;
+}
+
+export const saveReportNotes = (summaryId: string, caretaker_notes: string) =>
+  apiFetch<MedicalSummaryItem>(`/reports/summary/${summaryId}/notes`, {
+    method: 'PATCH',
+    body: JSON.stringify({ caretaker_notes }),
+  });
+
+export const markReportReviewed = (summaryId: string) =>
+  apiFetch<MedicalSummaryItem>(`/reports/summary/${summaryId}/review`, {
+    method: 'POST',
+  });
+
+export const compareMedicalReports = (report_id_a: string, report_id_b: string) =>
+  apiFetch<ReportComparison>('/reports/compare', {
+    method: 'POST',
+    body: JSON.stringify({ report_id_a, report_id_b }),
+  });
+
+export const deleteMedicalReport = (reportId: string) =>
+  apiFetch(`/reports/${reportId}`, { method: 'DELETE' });
+
+// ─── Live Camera (WebRTC) ────────────────────────────────────────────────────
+
+export interface CameraStatusItem {
+  patient_id: string;
+  patient_online: boolean;
+  consent_camera: boolean;
+  status: 'active' | 'waiting' | 'stopped';
+  session_id?: string | null;
+  consent_confirmed: boolean;
+  stream_quality: string;
+  recording: boolean;
+  started_at?: string | null;
+}
+
+export interface CameraLogItem {
+  id: string;
+  actor_name: string;
+  action: string;
+  details?: Record<string, unknown> | null;
+  created_at: string;
+}
+
+export const fetchIceConfig = () =>
+  apiFetch<{ iceServers: RTCIceServer[] }>('/camera/ice-config');
+
+export const fetchCameraStatus = (patientId: string) =>
+  apiFetch<CameraStatusItem>(`/camera/status/${patientId}`);
+
+export const startViewingCamera = (patientId: string) =>
+  apiFetch<{ status: string; session_id: string; recording: boolean }>(
+    `/camera/view/${patientId}/start`,
+    { method: 'POST' },
+  );
+
+export const stopViewingCamera = (patientId: string) =>
+  apiFetch(`/camera/view/${patientId}/stop`, { method: 'POST' });
+
+export const stopPatientCamera = (patientId: string) =>
+  apiFetch('/camera/session/stop', {
+    method: 'POST',
+    body: JSON.stringify({ patient_id: patientId }),
+  });
+
+export const fetchCameraLogs = (patientId: string) =>
+  apiFetch<CameraLogItem[]>(`/camera/logs/${patientId}`);

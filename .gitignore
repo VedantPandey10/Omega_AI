@@ -74,6 +74,7 @@ Thumbs.db
 *.db-shm
 *.db-wal
 backend/omega.db
+backend/uploads/
 .pytest_cache/
 .nx/
 dist/

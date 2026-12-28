@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import EyeTrackingWrapper from "../features/accessibility/EyeTrackingWrapper";
 import { HandGestureName } from "../features/accessibility/handGestureClassifier";
 import { AutoSosPayload, LiveTelemetry } from "./FaceTracker";
+import LiveCameraShare from "./LiveCameraShare";
 
 interface MonitoringDockProps {
   cameraActive: boolean;
@@ -201,6 +202,8 @@ export default function MonitoringDock({
           </button>
 
           {lastGestureNote && <div className="dock-last-gesture">{lastGestureNote}</div>}
+
+          <LiveCameraShare />
 
           <p className="dock-disclaimer">
             Camera signals are assistive cues only. Connect PPG/EDA sensors for real heart-rate & sweating data.
