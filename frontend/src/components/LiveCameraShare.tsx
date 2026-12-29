@@ -124,7 +124,6 @@ export default function LiveCameraShare() {
     try {
       const stream = await navigator.mediaDevices.getUserMedia({ video: true, audio: false });
       streamRef.current = stream;
-      if (previewRef.current) previewRef.current.srcObject = stream;
       await startLiveCameraSession(true);
       setSharing(true);
     } catch {
@@ -132,6 +131,14 @@ export default function LiveCameraShare() {
       setError("Camera permission was denied or unavailable.");
     }
   };
+
+  // Attach MediaStream AFTER the <video> element mounts when sharing flips to true
+  useEffect(() => {
+    if (sharing && previewRef.current && streamRef.current) {
+      previewRef.current.srcObject = streamRef.current;
+      previewRef.current.play().catch(() => {});
+    }
+  }, [sharing]);
 
   return (
     <div style={{ borderTop: "1px solid rgba(30,35,28,0.12)", paddingTop: "10px", marginTop: "10px" }}>
@@ -165,14 +172,34 @@ export default function LiveCameraShare() {
           </button>
         </div>
       ) : (
-        <div style={{ marginTop: "6px", display: "flex", flexDirection: "column", gap: "6px" }}>
-          <video
-            ref={previewRef}
-            autoPlay
-            muted
-            playsInline
-            style={{ width: "100%", maxHeight: "90px", objectFit: "cover", borderRadius: "8px", border: "2px solid #d94646" }}
-          />
+        <div style={{ marginTop: "6px", display: "flex", flexDirection: "column", gap: "8px" }}>
+          <div
+            style={{
+              position: "relative",
+              width: "100%",
+              height: "152px",
+              minHeight: "152px",
+              borderRadius: "10px",
+              overflow: "hidden",
+              border: "2px solid #d94646",
+              background: "#1e231c",
+              flexShrink: 0,
+            }}
+          >
+            <video
+              ref={previewRef}
+              autoPlay
+              muted
+              playsInline
+              style={{
+                width: "100%",
+                height: "100%",
+                objectFit: "cover",
+                transform: "scaleX(-1)",
+                display: "block",
+              }}
+            />
+          </div>
           {viewerName && (
             <div style={{ fontSize: "0.68rem", color: "#3f5222" }}>
               Viewing: <strong>{viewerName}</strong>
