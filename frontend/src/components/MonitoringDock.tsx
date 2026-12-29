@@ -109,7 +109,7 @@ export default function MonitoringDock({
       </div>
 
       {/* Camera stays mounted even when minimized so continuous monitoring never stops */}
-      <div className="dock-cam-frame" style={{ height: expanded ? 168 : 0, opacity: expanded ? 1 : 0, pointerEvents: expanded ? "auto" : "none" }}>
+      <div className={`dock-cam-frame ${expanded ? "" : "is-minimized"}`}>
         {!cameraActive && expanded && (
           <div className="dock-cam-placeholder">
             <p>Enable continuous camera monitoring for head tracking & distress/breathing cues.</p>
