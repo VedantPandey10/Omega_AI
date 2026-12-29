@@ -1,3 +1,4 @@
+from typing import cast
 from uuid import UUID
 from fastapi import APIRouter, Depends, HTTPException
 from jose import JWTError, jwt
@@ -30,24 +31,25 @@ async def register(req: UserCreate, db: AsyncSession = Depends(get_db)):
     """Register a new patient, caregiver, or doctor account."""
     user = await register_user(db, req.username, req.password, req.full_name, req.role)
     if req.email:
-        user.email = req.email
+        setattr(user, "email", req.email)
     if req.phone:
-        user.phone = req.phone
+        setattr(user, "phone", req.phone)
 
     # Provision default Settings and PatientProfile for patient users
     db.add(Settings(user_id=user.id))
-    if user.role == "patient":
+    if cast(str, user.role) == "patient":
         db.add(PatientProfile(user_id=user.id))
     await db.commit()
     await db.refresh(user)
 
+    user_id = cast(UUID, user.id)
     await log_audit(
         db,
         action="user_registered",
-        actor_id=user.id,
-        target_user_id=user.id,
+        actor_id=user_id,
+        target_user_id=user_id,
         resource_type="user",
-        resource_id=str(user.id),
+        resource_id=str(user_id),
         details={"role": user.role},
     )
 
@@ -66,13 +68,14 @@ async def login(req: UserLogin, db: AsyncSession = Depends(get_db)):
     if not user:
         raise HTTPException(status_code=401, detail="Invalid credentials")
 
+    user_id = cast(UUID, user.id)
     await log_audit(
         db,
         action="user_login",
-        actor_id=user.id,
-        target_user_id=user.id,
+        actor_id=user_id,
+        target_user_id=user_id,
         resource_type="user",
-        resource_id=str(user.id),
+        resource_id=str(user_id),
     )
 
     claims = {"sub": str(user.id), "role": user.role}
@@ -97,7 +100,7 @@ async def refresh(req: RefreshRequest, db: AsyncSession = Depends(get_db)):
     except (JWTError, ValueError):
         raise HTTPException(status_code=401, detail="Invalid refresh token")
 
-    if user is None or not user.is_active:
+    if user is None or not cast(bool, user.is_active):
         raise HTTPException(status_code=401, detail="User not found")
 
     claims = {"sub": str(user.id), "role": user.role}
