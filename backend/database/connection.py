@@ -171,8 +171,9 @@ async def init_db() -> None:
     """Create all tables on startup, falling back to SQLite only in non-production."""
     import models.db_models  # noqa: F401
 
+    safe_env = APP_ENV if ("://" not in APP_ENV and "@" not in APP_ENV) else "<redacted-url>"
     print(
-        f"[DB] Connecting | env={APP_ENV} | production={IS_PRODUCTION} | "
+        f"[DB] Connecting | env={safe_env} | production={IS_PRODUCTION} | "
         f"target={_describe_database_target(active_database_url)} | "
         f"fallback={AUTO_SQLITE_FALLBACK}"
     )
