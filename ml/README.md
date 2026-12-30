@@ -1,6 +1,6 @@
 # Omega Condition Monitoring ML
 
-This package is the initial, non-clinical condition-monitoring foundation described in `Omega_AI_Required_Updates.md`.
+This package is the initial, non-clinical condition-monitoring foundation described in `docs/Omega_AI_Required_Updates.md`.
 
 It intentionally separates:
 

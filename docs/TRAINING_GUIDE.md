@@ -15,7 +15,6 @@ Keep raw and processed datasets out of Git (add `ml/data/` to `.gitignore`):
 
 ```text
 ml/
-├── TRAINING_GUIDE.md
 ├── README.md
 ├── requirements.txt
 │
