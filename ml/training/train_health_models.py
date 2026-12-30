@@ -24,16 +24,19 @@ as a medical diagnostic device.
 from __future__ import annotations
 
 import argparse
+import csv
 import json
 from datetime import datetime, timezone
 from pathlib import Path
-from typing import Dict, List, Tuple
+from typing import Any, Dict, List, Optional, Tuple, cast
 
 import joblib
 import numpy as np
 from sklearn.ensemble import GradientBoostingRegressor, RandomForestClassifier
+from sklearn.impute import SimpleImputer
 from sklearn.metrics import (
     accuracy_score,
+    classification_report,
     confusion_matrix,
     f1_score,
     mean_absolute_error,
@@ -256,30 +259,104 @@ def generate_synthetic_cohort(
     )
 
 
-def train_and_save(output_dir: Path = DEFAULT_OUTPUT_DIR, seed: int = 42) -> Dict:
-    output_dir.mkdir(parents=True, exist_ok=True)
-    X, y_cls, y_reg, subjects = generate_synthetic_cohort(
-        n_subjects=120, samples_per_subject=40, seed=seed
+def _load_csv_with_sources(
+    csv_path: Path,
+) -> Tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray, np.ndarray, List[str], str]:
+    """Load canonical CSV plus per-row source tags (never fabricates missing sensors)."""
+    with csv_path.open(newline="", encoding="utf-8-sig") as f:
+        reader = csv.DictReader(f)
+        cols = reader.fieldnames or []
+        required = {"subject_id", "severity_label", "adversity_score"}
+        missing_req = required - set(cols)
+        if missing_req:
+            raise ValueError(f"CSV missing required columns: {sorted(missing_req)}")
+
+        feature_cols = [c for c in FEATURE_NAMES if c in cols]
+        if not feature_cols:
+            raise ValueError(f"CSV contains none of the expected feature columns: {FEATURE_NAMES}")
+
+        rows: List[List[float]] = []
+        y_cls: List[int] = []
+        y_reg: List[float] = []
+        subjects: List[str] = []
+        row_sources: List[str] = []
+        label_sources = set()
+
+        for row in reader:
+            vals: List[float] = []
+            for fc in feature_cols:
+                raw = (row.get(fc) or "").strip()
+                vals.append(float(raw) if raw != "" else float("nan"))
+            rows.append(vals)
+            y_cls.append(int(float(row["severity_label"])))
+            y_reg.append(float(row["adversity_score"]))
+            subjects.append(str(row["subject_id"]))
+            src = (row.get("label_source") or "").strip() or f"csv:{csv_path.name}"
+            row_sources.append(src)
+            label_sources.add(src)
+
+    source_desc = ",".join(sorted(label_sources)) if label_sources else f"csv:{csv_path.name}"
+    return (
+        np.asarray(rows, dtype=np.float32),
+        np.asarray(y_cls, dtype=np.int64),
+        np.asarray(y_reg, dtype=np.float32),
+        np.asarray(subjects),
+        np.asarray(row_sources),
+        feature_cols,
+        source_desc,
     )
+
+
+def load_csv_dataset(
+    csv_path: Path,
+) -> Tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray, List[str], str]:
+    """Load canonical CSV using only columns actually present (never fabricates missing sensors)."""
+    X, y_cls, y_reg, subjects, _, feature_cols, source_desc = _load_csv_with_sources(csv_path)
+    return X, y_cls, y_reg, subjects, feature_cols, source_desc
+
+
+def train_and_save(
+    output_dir: Path = DEFAULT_OUTPUT_DIR,
+    seed: int = 42,
+    csv_path: Optional[Path] = None,
+) -> Dict:
+    output_dir.mkdir(parents=True, exist_ok=True)
+    if csv_path is not None:
+        X, y_cls, y_reg, subjects, row_sources, active_features, dataset_type = (
+            _load_csv_with_sources(csv_path)
+        )
+        model_version = output_dir.name
+    else:
+        X, y_cls, y_reg, subjects = generate_synthetic_cohort(
+            n_subjects=120, samples_per_subject=40, seed=seed
+        )
+        row_sources = np.full(len(y_cls), "synthetic_bootstrap", dtype=object)
+        active_features = list(FEATURE_NAMES)
+        dataset_type = "synthetic_bootstrap_NOT_clinically_validated"
+        model_version = MODEL_VERSION
 
     # Subject-independent 70 / 15 / 15 split
     unique_subjects = sorted(set(subjects.tolist()))
     rng = np.random.default_rng(seed)
     rng.shuffle(unique_subjects)
-    n_train = int(len(unique_subjects) * 0.70)
-    n_val = int(len(unique_subjects) * 0.15)
+    n_train = max(1, int(len(unique_subjects) * 0.70))
+    n_val = max(1, int(len(unique_subjects) * 0.15))
     train_subjs = set(unique_subjects[:n_train])
     val_subjs = set(unique_subjects[n_train : n_train + n_val])
     test_subjs = set(unique_subjects[n_train + n_val :])
+    assert not (train_subjs & val_subjs)
+    assert not (train_subjs & test_subjs)
+    assert not (val_subjs & test_subjs)
 
     train_mask = np.isin(subjects, list(train_subjs))
     val_mask = np.isin(subjects, list(val_subjs))
     test_mask = np.isin(subjects, list(test_subjs))
 
+    imputer = SimpleImputer(strategy="median")
     scaler = StandardScaler()
-    X_train = scaler.fit_transform(X[train_mask])
-    X_val = scaler.transform(X[val_mask])
-    X_test = scaler.transform(X[test_mask])
+    X_train = scaler.fit_transform(imputer.fit_transform(X[train_mask]))
+    X_val = scaler.transform(imputer.transform(X[val_mask]))
+    X_test = scaler.transform(imputer.transform(X[test_mask]))
 
     classifier = RandomForestClassifier(
         n_estimators=220,
@@ -303,11 +380,60 @@ def train_and_save(output_dir: Path = DEFAULT_OUTPUT_DIR, seed: int = 42) -> Dic
     cls_pred = classifier.predict(X_test)
     reg_pred = np.clip(regressor.predict(X_test), 0.0, 100.0)
     val_cls_pred = classifier.predict(X_val)
+    report = cast(
+        Dict[str, Dict[str, float]],
+        classification_report(
+            y_cls[test_mask],
+            cls_pred,
+            labels=[0, 1, 2],
+            target_names=CLASSES,
+            output_dict=True,
+            zero_division=cast(Any, 0),
+        ),
+    )
+
+    test_sources = row_sources[test_mask]
+    y_cls_test = y_cls[test_mask]
+    y_reg_test = y_reg[test_mask]
+    per_source_test: Dict[str, Dict[str, Any]] = {}
+    unique_test_sources = sorted(set(test_sources.tolist()))
+    if len(unique_test_sources) > 1:
+        for src in unique_test_sources:
+            smask = test_sources == src
+            if not np.any(smask):
+                continue
+            ys = y_cls_test[smask]
+            ps = cls_pred[smask]
+            rs = y_reg_test[smask]
+            rps = reg_pred[smask]
+            s_report = cast(
+                Dict[str, Dict[str, float]],
+                classification_report(
+                    ys,
+                    ps,
+                    labels=[0, 1, 2],
+                    target_names=CLASSES,
+                    output_dict=True,
+                    zero_division=cast(Any, 0),
+                ),
+            )
+            per_source_test[src] = {
+                "samples": int(smask.sum()),
+                "class_distribution": {CLASSES[i]: int((ys == i).sum()) for i in range(3)},
+                "accuracy": round(float(accuracy_score(ys, ps)), 4),
+                "macro_f1": round(float(f1_score(ys, ps, average="macro", zero_division=cast(Any, 0))), 4),
+                "severe_recall": round(float(s_report["Severe"]["recall"]), 4),
+                "confusion_matrix": confusion_matrix(ys, ps, labels=[0, 1, 2]).tolist(),
+                "mae": round(float(mean_absolute_error(rs, rps)), 3),
+                "rmse": round(float(root_mean_squared_error(rs, rps)), 3),
+            }
 
     metrics = {
-        "model_version": MODEL_VERSION,
+        "model_version": model_version,
         "trained_at": datetime.now(timezone.utc).isoformat(),
-        "dataset_type": "synthetic_bootstrap_NOT_clinically_validated",
+        "dataset_type": dataset_type,
+        "clinically_validated": False,
+        "features_used": active_features,
         "split_strategy": "subject_independent_70_15_15",
         "counts": {
             "train_samples": int(train_mask.sum()),
@@ -316,12 +442,25 @@ def train_and_save(output_dir: Path = DEFAULT_OUTPUT_DIR, seed: int = 42) -> Dic
             "train_subjects": len(train_subjs),
             "val_subjects": len(val_subjs),
             "test_subjects": len(test_subjs),
+            "test_class_distribution": {
+                CLASSES[i]: int((y_cls[test_mask] == i).sum()) for i in range(3)
+            },
         },
         "classification": {
             "classes": CLASSES,
             "val_accuracy": round(float(accuracy_score(y_cls[val_mask], val_cls_pred)), 4),
             "test_accuracy": round(float(accuracy_score(y_cls[test_mask], cls_pred)), 4),
             "test_macro_f1": round(float(f1_score(y_cls[test_mask], cls_pred, average="macro")), 4),
+            "severe_recall": round(float(report["Severe"]["recall"]), 4),
+            "per_class": {
+                name: {
+                    "precision": round(float(report[name]["precision"]), 4),
+                    "recall": round(float(report[name]["recall"]), 4),
+                    "f1": round(float(report[name]["f1-score"]), 4),
+                    "support": int(report[name]["support"]),
+                }
+                for name in CLASSES
+            },
             "confusion_matrix": confusion_matrix(y_cls[test_mask], cls_pred, labels=[0, 1, 2]).tolist(),
         },
         "regression": {
@@ -335,19 +474,21 @@ def train_and_save(output_dir: Path = DEFAULT_OUTPUT_DIR, seed: int = 42) -> Dic
             "Doubtful": "May need doctor",
             "Severe": "Urgent need",
         },
+        **({"per_source_test": per_source_test} if per_source_test else {}),
     }
 
     config = {
-        "model_version": MODEL_VERSION,
-        "feature_names": FEATURE_NAMES,
+        "model_version": model_version,
+        "feature_names": active_features,
         "classes": CLASSES,
         "classifier_type": "RandomForestClassifier",
         "regressor_type": "GradientBoostingRegressor",
         "clinically_validated": False,
-        "dataset_type": "synthetic_bootstrap_NOT_clinically_validated",
+        "dataset_type": dataset_type,
         "prediction_mapping": metrics["prediction_mapping"],
     }
 
+    joblib.dump(imputer, output_dir / "imputer.joblib")
     joblib.dump(scaler, output_dir / "scaler.joblib")
     joblib.dump(classifier, output_dir / "classifier.joblib")
     joblib.dump(regressor, output_dir / "regressor.joblib")
@@ -359,8 +500,9 @@ def train_and_save(output_dir: Path = DEFAULT_OUTPUT_DIR, seed: int = 42) -> Dic
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description="Train standalone Omega AI health ML models.")
+    parser.add_argument("--csv", type=Path, default=None, help="Path to canonical training CSV.")
     parser.add_argument("--output-dir", type=Path, default=DEFAULT_OUTPUT_DIR)
     parser.add_argument("--seed", type=int, default=42)
     args = parser.parse_args()
-    result = train_and_save(output_dir=args.output_dir, seed=args.seed)
+    result = train_and_save(output_dir=args.output_dir, seed=args.seed, csv_path=args.csv)
     print(json.dumps(result, indent=2))

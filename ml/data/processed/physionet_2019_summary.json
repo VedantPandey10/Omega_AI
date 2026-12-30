@@ -1,0 +1,46 @@
+{
+  "source": "PhysioNet/CinC Challenge 2019 (generalized ICU vitals; SepsisLabel removed)",
+  "source_url": "https://physionet.org/content/challenge-2019/1.0.0/",
+  "s3_bucket": "https://physionet-open.s3.amazonaws.com",
+  "sets_requested": [
+    "training_setA",
+    "training_setB"
+  ],
+  "available_patients_per_set": {
+    "training_setA": 20336,
+    "training_setB": 20000
+  },
+  "patients_downloaded": 40336,
+  "patients_failed": 0,
+  "patients_with_complete_4vitals": 39844,
+  "raw_rows_written": 1405466,
+  "processed_complete_rows": 485040,
+  "label_mode": "4vital",
+  "class_counts": {
+    "Normal (0)": 406043,
+    "Doubtful (1)": 73296,
+    "Severe (2)": 5701
+  },
+  "vital_ranges": {
+    "heart_rate": [
+      30.0,
+      219.0
+    ],
+    "respiratory_rate": [
+      4.0,
+      60.0
+    ],
+    "body_temperature": [
+      32.0,
+      42.22
+    ],
+    "spo2": [
+      50.0,
+      100.0
+    ]
+  },
+  "raw_output": "D:\\OneDrive\\Desktop\\Omega\\ml\\data\\raw\\physionet_2019_merged.csv",
+  "processed_output": "D:\\OneDrive\\Desktop\\Omega\\ml\\data\\processed\\vitals_news2_physionet2019.csv",
+  "elapsed_seconds": 404.68,
+  "sample_errors": []
+}

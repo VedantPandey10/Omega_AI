@@ -1,0 +1,177 @@
+{
+  "model_version": "omega-health-ml-v4.0.0",
+  "trained_at": "2026-12-30T07:51:31.500625+00:00",
+  "dataset_type": "NEWS2_4vital_kaggle_dataset1,NEWS2_4vital_kaggle_vitals2024,NEWS2_4vital_physionet2019",
+  "clinically_validated": false,
+  "features_used": [
+    "heart_rate",
+    "spo2",
+    "body_temperature",
+    "respiratory_rate"
+  ],
+  "split_strategy": "subject_independent_70_15_15",
+  "counts": {
+    "train_samples": 477777,
+    "val_samples": 104000,
+    "test_samples": 104076,
+    "train_subjects": 167925,
+    "val_subjects": 35984,
+    "test_subjects": 35985,
+    "test_class_distribution": {
+      "Normal": 91774,
+      "Doubtful": 11477,
+      "Severe": 825
+    }
+  },
+  "classification": {
+    "classes": [
+      "Normal",
+      "Doubtful",
+      "Severe"
+    ],
+    "val_accuracy": 0.9995,
+    "test_accuracy": 0.9996,
+    "test_macro_f1": 0.9966,
+    "severe_recall": 0.9927,
+    "per_class": {
+      "Normal": {
+        "precision": 1.0,
+        "recall": 0.9998,
+        "f1": 0.9999,
+        "support": 91774
+      },
+      "Doubtful": {
+        "precision": 0.9976,
+        "recall": 0.9992,
+        "f1": 0.9984,
+        "support": 11477
+      },
+      "Severe": {
+        "precision": 0.9903,
+        "recall": 0.9927,
+        "f1": 0.9915,
+        "support": 825
+      }
+    },
+    "confusion_matrix": [
+      [
+        91752,
+        22,
+        0
+      ],
+      [
+        1,
+        11468,
+        8
+      ],
+      [
+        0,
+        6,
+        819
+      ]
+    ]
+  },
+  "regression": {
+    "target": "adversity_score_0_100",
+    "test_mae": 0.058,
+    "test_rmse": 0.23,
+    "test_r2": 0.9992
+  },
+  "prediction_mapping": {
+    "Normal": null,
+    "Doubtful": "May need doctor",
+    "Severe": "Urgent need"
+  },
+  "per_source_test": {
+    "NEWS2_4vital_kaggle_dataset1": {
+      "samples": 177,
+      "class_distribution": {
+        "Normal": 126,
+        "Doubtful": 51,
+        "Severe": 0
+      },
+      "accuracy": 0.9944,
+      "macro_f1": 0.9932,
+      "severe_recall": 0.0,
+      "confusion_matrix": [
+        [
+          125,
+          1,
+          0
+        ],
+        [
+          0,
+          51,
+          0
+        ],
+        [
+          0,
+          0,
+          0
+        ]
+      ],
+      "mae": 0.321,
+      "rmse": 0.766
+    },
+    "NEWS2_4vital_kaggle_vitals2024": {
+      "samples": 29923,
+      "class_distribution": {
+        "Normal": 29923,
+        "Doubtful": 0,
+        "Severe": 0
+      },
+      "accuracy": 1.0,
+      "macro_f1": 1.0,
+      "severe_recall": 0.0,
+      "confusion_matrix": [
+        [
+          29923,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0
+        ]
+      ],
+      "mae": 0.025,
+      "rmse": 0.312
+    },
+    "NEWS2_4vital_physionet2019": {
+      "samples": 73976,
+      "class_distribution": {
+        "Normal": 61725,
+        "Doubtful": 11426,
+        "Severe": 825
+      },
+      "accuracy": 0.9995,
+      "macro_f1": 0.9966,
+      "severe_recall": 0.9927,
+      "confusion_matrix": [
+        [
+          61704,
+          21,
+          0
+        ],
+        [
+          1,
+          11417,
+          8
+        ],
+        [
+          0,
+          6,
+          819
+        ]
+      ],
+      "mae": 0.071,
+      "rmse": 0.184
+    }
+  }
+}

@@ -1,0 +1,23 @@
+{
+  "model_version": "omega-health-ml-v2.0.0-d1",
+  "feature_names": [
+    "heart_rate",
+    "spo2",
+    "body_temperature",
+    "respiratory_rate"
+  ],
+  "classes": [
+    "Normal",
+    "Doubtful",
+    "Severe"
+  ],
+  "classifier_type": "RandomForestClassifier",
+  "regressor_type": "GradientBoostingRegressor",
+  "clinically_validated": false,
+  "dataset_type": "NEWS2_7param_derived_dataset1",
+  "prediction_mapping": {
+    "Normal": null,
+    "Doubtful": "May need doctor",
+    "Severe": "Urgent need"
+  }
+}

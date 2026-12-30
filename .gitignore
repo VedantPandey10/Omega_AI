@@ -75,6 +75,7 @@ Thumbs.db
 *.db-wal
 backend/omega.db
 backend/uploads/
+ml/data/raw/physionet_2019_merged.csv
 .pytest_cache/
 .nx/
 dist/

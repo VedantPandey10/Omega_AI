@@ -1,0 +1,55 @@
+{
+  "output_csv": "D:\\OneDrive\\Desktop\\Omega\\ml\\data\\processed\\vitals_news2_all.csv",
+  "labeling": "NEWS2_4vital_unified_no_sepsis_label",
+  "clinically_validated": false,
+  "total_rows": 685853,
+  "unique_subjects": 239894,
+  "rows_by_source": {
+    "physionet_2019": 485040,
+    "kaggle_dataset_1": 793,
+    "kaggle_vitals_2024": 200020
+  },
+  "dropped_invalid_by_source": {
+    "kaggle_dataset_1": 207
+  },
+  "class_counts_total": {
+    "Normal (0)": 606609,
+    "Doubtful (1)": 73542,
+    "Severe (2)": 5702
+  },
+  "class_counts_by_source": {
+    "physionet_2019": {
+      "Normal (0)": 406043,
+      "Doubtful (1)": 73296,
+      "Severe (2)": 5701
+    },
+    "kaggle_dataset_1": {
+      "Normal (0)": 546,
+      "Doubtful (1)": 246,
+      "Severe (2)": 1
+    },
+    "kaggle_vitals_2024": {
+      "Normal (0)": 200020,
+      "Doubtful (1)": 0,
+      "Severe (2)": 0
+    }
+  },
+  "vital_ranges": {
+    "heart_rate": [
+      30.0,
+      219.0
+    ],
+    "respiratory_rate": [
+      4.0,
+      60.0
+    ],
+    "body_temperature": [
+      32.0,
+      42.22
+    ],
+    "spo2": [
+      50.0,
+      100.0
+    ]
+  }
+}

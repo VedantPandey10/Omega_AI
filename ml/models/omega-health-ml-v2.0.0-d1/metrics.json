@@ -1,0 +1,85 @@
+{
+  "model_version": "omega-health-ml-v2.0.0-d1",
+  "trained_at": "2026-12-30T07:20:44.319512+00:00",
+  "dataset_type": "NEWS2_7param_derived_dataset1",
+  "clinically_validated": false,
+  "features_used": [
+    "heart_rate",
+    "spo2",
+    "body_temperature",
+    "respiratory_rate"
+  ],
+  "split_strategy": "subject_independent_70_15_15",
+  "counts": {
+    "train_samples": 537,
+    "val_samples": 110,
+    "test_samples": 146,
+    "train_subjects": 21,
+    "val_subjects": 4,
+    "test_subjects": 5,
+    "test_class_distribution": {
+      "Normal": 14,
+      "Doubtful": 75,
+      "Severe": 57
+    }
+  },
+  "classification": {
+    "classes": [
+      "Normal",
+      "Doubtful",
+      "Severe"
+    ],
+    "val_accuracy": 0.4,
+    "test_accuracy": 0.5068,
+    "test_macro_f1": 0.3925,
+    "severe_recall": 0.5439,
+    "per_class": {
+      "Normal": {
+        "precision": 0.0588,
+        "recall": 0.0714,
+        "f1": 0.0645,
+        "support": 14
+      },
+      "Doubtful": {
+        "precision": 0.6176,
+        "recall": 0.56,
+        "f1": 0.5874,
+        "support": 75
+      },
+      "Severe": {
+        "precision": 0.5082,
+        "recall": 0.5439,
+        "f1": 0.5254,
+        "support": 57
+      }
+    },
+    "confusion_matrix": [
+      [
+        1,
+        8,
+        5
+      ],
+      [
+        8,
+        42,
+        25
+      ],
+      [
+        8,
+        18,
+        31
+      ]
+    ]
+  },
+  "regression": {
+    "target": "adversity_score_0_100",
+    "test_mae": 10.315,
+    "test_rmse": 12.699,
+    "test_r2": 0.0531
+  },
+  "prediction_mapping": {
+    "Normal": null,
+    "Doubtful": "May need doctor",
+    "Severe": "Urgent need"
+  }
+}

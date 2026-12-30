@@ -1,0 +1,4 @@
+Class,Precision,Recall,F1,Support
+Normal,1.0,0.9998,0.9999,91774
+Doubtful,0.9976,0.9992,0.9984,11477
+Severe,0.9903,0.9927,0.9915,825
