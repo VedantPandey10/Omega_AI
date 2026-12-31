@@ -7,9 +7,20 @@
 
 import io
 import os
+import subprocess
 import sys
 import tempfile
 from pathlib import Path
+
+# If launched directly with the wrong venv (e.g., root .venv via IDE Play button),
+# automatically re-run under backend/.venv with pytest.
+if __name__ == "__main__":
+    _repo_root = Path(__file__).resolve().parents[2]
+    _backend_py = _repo_root / "backend" / ".venv" / "Scripts" / "python.exe"
+    if _backend_py.exists() and Path(sys.executable).resolve() != _backend_py.resolve():
+        raise SystemExit(
+            subprocess.call([str(_backend_py), "-m", "pytest", str(Path(__file__).resolve()), "-v"])
+        )
 
 import pytest
 from fastapi.testclient import TestClient
@@ -233,3 +244,7 @@ def test_caretaker_upgrade_end_to_end_and_rbac(client: TestClient):
     logs = client.get(f"/camera/logs/{pid}", headers=c_hdr).json()
     actions = {l["action"] for l in logs}
     assert {"start", "view_start", "view_stop", "stop", "denied", "monitoring_paused", "monitoring_enabled"}.issubset(actions)
+
+
+if __name__ == "__main__":
+    raise SystemExit(pytest.main([str(Path(__file__).resolve()), "-v"]))

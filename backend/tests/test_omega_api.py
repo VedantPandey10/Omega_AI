@@ -5,9 +5,20 @@ or external AI API calls.
 """
 
 import os
+import subprocess
 import sys
 import tempfile
 from pathlib import Path
+
+# If launched directly with the wrong venv (e.g., root .venv via IDE Play button),
+# automatically re-run under backend/.venv with pytest.
+if __name__ == "__main__":
+    _repo_root = Path(__file__).resolve().parents[2]
+    _backend_py = _repo_root / "backend" / ".venv" / "Scripts" / "python.exe"
+    if _backend_py.exists() and Path(sys.executable).resolve() != _backend_py.resolve():
+        raise SystemExit(
+            subprocess.call([str(_backend_py), "-m", "pytest", str(Path(__file__).resolve()), "-v"])
+        )
 
 import pytest
 from fastapi.testclient import TestClient
@@ -273,11 +284,12 @@ def test_full_patient_caretaker_workflow(client: TestClient):
     assert rep.json()["status"] == "sent"
 
     # 12. Privacy-safe push notification excludes raw numeric vitals
-    from types import SimpleNamespace
+    import uuid
     from datetime import datetime, timezone
+    from models.db_models import HealthAlert
     payload = build_privacy_safe_push_payload(
-        SimpleNamespace(
-            id="alert-1",
+        HealthAlert(
+            id=uuid.uuid4(),
             level="red",
             severity="critical",
             requires_emergency_services=True,
@@ -383,3 +395,7 @@ def test_supabase_url_normalization():
     )
     assert local_url == "postgresql+asyncpg://postgres:postgres@localhost:5432/omega"
     assert "statement_cache_size" not in local_args
+
+
+if __name__ == "__main__":
+    raise SystemExit(pytest.main([str(Path(__file__).resolve()), "-v"]))
