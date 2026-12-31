@@ -178,3 +178,58 @@ Saved CSV exports:
 - **One-click evaluation + interactive Matplotlib plots:** run [run_evaluation.py](../ml/evaluation/run_evaluation.py).
 - **Important caveat:** `v3.0.0` and `v4.0.0` score near `1.0` because their `NEWS2_4vital` targets are computed deterministically from the exact same 4 input vitals. This validates clean, leak-free generalization across unseen patients, **not** independent clinical disease diagnosis.
 - **`v2.0.0` / `v2.0.0-d1` lower scores:** Their `NEWS2_7param` labels included hidden unmeasured fields (`SBP`, `avpu`, `masktype`) while the models only received 4 vitals.
+
+---
+
+## 7. Face-Cue & Expression Models (RAF-DB — Zero External LLM)
+
+Trained on the official **RAF-DB** split (`15,339` aligned RGB faces; `12,271` train / `3,068` test). No Gemini/OpenAI dependency; `clinically_validated: false`.
+
+### Side-by-Side Comparison
+
+| Model | Input | Device | 7-Class Acc | 7-Class Macro-F1 | **3-Class Acc** | **3-Class Macro-F1** |
+| :--- | :--- | :--- | ---: | ---: | ---: | ---: |
+| `omega-face-cue-v1.0.0` *(live browser)* | `37` MediaPipe landmarks | CPU | — | — | `0.7553` | `0.6651` |
+| `omega-face-cue-v1.0.0` *(blendshapes)* | `89` (landmarks + blendshapes) | CPU | `0.6880` | `0.5847` | `0.7649` | `0.6806` |
+| **`omega-face-cnn-v2.0.0`** | **Raw `160×160` RGB (`ResNet18`, FP16 AMP)** | **RTX 2050 GPU** | **`0.8592`** *(+17.1%)* | **`0.7851`** *(+20.0%)* | **`0.8885`** *(+12.4%)* | **`0.8472`** *(+16.7%)* |
+
+### `omega-face-cnn-v2.0.0` — Per-Class 3-Class Care Cues (`3,068` test faces, Best Epoch `12`)
+
+| Class | Precision | Recall | F1-Score | Support |
+| :--- | ---: | ---: | ---: | ---: |
+| **Calm** *(Happiness + Neutral)* | `0.9329` | `0.9324` | `0.9327` | `1,865` |
+| **Uneasy** *(Surprise + Sadness)* | `0.8473` | `0.8525` | `0.8499` | `807` |
+| **Discomfort** *(Fear + Disgust + Anger)* | `0.7628` | `0.7551` | `0.7589` | `396` |
+
+**3-Class Confusion Matrix (`omega-face-cnn-v2.0.0`):**
+
+| Actual \ Predicted | Calm | Uneasy | Discomfort |
+| :--- | ---: | ---: | ---: |
+| **Calm** | **`1,739`** | `79` | `47` |
+| **Uneasy** | `73` | **`688`** | `46` |
+| **Discomfort** | `52` | `45` | **`299`** |
+
+### `omega-face-cnn-v2.0.0` — Per-Class 7-Class Expressions
+
+| Class | Precision | Recall | F1-Score | Support |
+| :--- | ---: | ---: | ---: | ---: |
+| Surprise | `0.8611` | `0.8480` | `0.8545` | `329` |
+| Fear | `0.6173` | `0.6757` | `0.6452` | `74` |
+| Disgust | `0.6383` | `0.5625` | `0.5980` | `160` |
+| Happiness | `0.9488` | `0.9376` | `0.9431` | `1,185` |
+| Sadness | `0.8149` | `0.8473` | `0.8308` | `478` |
+| Anger | `0.7937` | `0.7840` | `0.7888` | `162` |
+| Neutral | `0.8271` | `0.8441` | `0.8355` | `680` |
+
+### Face CNN Plots & Artifacts
+
+![GPU Face CNN Training Curves](../ml/models/omega-face-cnn-v2.0.0/eval_plots/training_curves.png)
+
+![GPU Face CNN 3-Class Confusion Matrix](../ml/models/omega-face-cnn-v2.0.0/eval_plots/confusion_matrix_3class.png)
+
+![GPU Face CNN 7-Class Confusion Matrix](../ml/models/omega-face-cnn-v2.0.0/eval_plots/confusion_matrix_7class.png)
+
+- Model weights: [best_model.pt](../ml/models/omega-face-cnn-v2.0.0/best_model.pt) (`42.72 MB`)
+- Metrics JSON: [metrics.json](../ml/models/omega-face-cnn-v2.0.0/metrics.json)
+- GPU trainer: [train_face_cnn_gpu.py](../ml/face/train_face_cnn_gpu.py)
+- Landmark viewer: [run_face_evaluation.py](../ml/face/run_face_evaluation.py)
