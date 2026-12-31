@@ -77,6 +77,23 @@ export interface DashboardData {
   recent_alerts: LiveAlert[];
 }
 
+export interface CaretakerMLAssessment {
+  available: boolean;
+  classification?: 'Normal' | 'Doubtful' | 'Severe' | null;
+  category?: 'Normal' | 'Abnormal' | 'Critical' | null;
+  severity_color?: 'green' | 'yellow' | 'red' | null;
+  prediction?: 'May need doctor' | 'Urgent need' | null;
+  response_message?: string;
+  vital_flags?: string[];
+  recommended_actions?: string[];
+  urgent_precautions?: string[];
+  adversity_score?: number | null;
+  confidence?: number;
+  probabilities?: Record<string, number>;
+  model_version?: string;
+  clinically_validated?: boolean;
+}
+
 export interface HealthReadingItem {
   id: string;
   patient_id: string;
@@ -92,6 +109,8 @@ export interface HealthReadingItem {
   condition_state: string;
   risk_score: number | null;
   recorded_at: string;
+  metadata_json?: { ml_assessment?: CaretakerMLAssessment } | null;
+  ml_assessment?: CaretakerMLAssessment | null;
 }
 
 export interface CaregiverNoteItem {
@@ -534,17 +553,41 @@ export const deleteMedicalReport = (reportId: string) =>
 
 // ─── Live Camera (WebRTC) ────────────────────────────────────────────────────
 
+export interface FaceCuesSnapshot {
+  ml_cue?: 'Calm' | 'Uneasy' | 'Discomfort' | null;
+  ml_confidence?: number;
+  sweat_cue: number;
+  uneasiness_cue: number;
+  discomfort_cue: number;
+  condition_state: 'GOOD' | 'CONCERNING' | 'CRITICAL' | 'UNCERTAIN';
+  signals?: string[];
+  updated_at?: string;
+}
+
 export interface CameraStatusItem {
   patient_id: string;
   patient_online: boolean;
   consent_camera: boolean;
+  consent_monitoring?: boolean;
   status: 'active' | 'waiting' | 'stopped';
   session_id?: string | null;
   consent_confirmed: boolean;
   stream_quality: string;
   recording: boolean;
   started_at?: string | null;
+  face_cues?: FaceCuesSnapshot | null;
 }
+
+export const setMonitoringControl = (patientId: string, enabled: boolean) =>
+  apiFetch<{
+    patient_id: string;
+    consent_monitoring: boolean;
+    consent_camera: boolean;
+    requires_patient_consent: boolean;
+  }>(`/camera/monitoring-control/${patientId}`, {
+    method: 'POST',
+    body: JSON.stringify({ enabled }),
+  });
 
 export interface CameraLogItem {
   id: string;

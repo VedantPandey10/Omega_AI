@@ -1,0 +1,52 @@
+{
+  "source_dir": "D:\\Downloads\\DATASET",
+  "output_csv": "D:\\OneDrive\\Desktop\\Omega\\ml\\data\\processed\\raf_db_landmarks.csv",
+  "total_images_scanned": 15339,
+  "faces_detected": 13998,
+  "faces_missed": 1341,
+  "detection_rate": 0.9126,
+  "geometric_features": 37,
+  "blendshape_features": 52,
+  "detected_by_split_and_expression": {
+    "test:Anger": 130,
+    "test:Disgust": 148,
+    "test:Fear": 63,
+    "test:Happiness": 1109,
+    "test:Neutral": 608,
+    "test:Sadness": 427,
+    "test:Surprise": 310,
+    "train:Anger": 584,
+    "train:Disgust": 657,
+    "train:Fear": 250,
+    "train:Happiness": 4482,
+    "train:Neutral": 2227,
+    "train:Sadness": 1793,
+    "train:Surprise": 1210
+  },
+  "detected_by_split_and_omega_cue": {
+    "test:Calm": 1717,
+    "test:Discomfort": 341,
+    "test:Uneasy": 737,
+    "train:Calm": 6709,
+    "train:Discomfort": 1491,
+    "train:Uneasy": 3003
+  },
+  "missed_by_split_and_expression": {
+    "test:Anger": 32,
+    "test:Disgust": 12,
+    "test:Fear": 11,
+    "test:Happiness": 76,
+    "test:Neutral": 72,
+    "test:Sadness": 51,
+    "test:Surprise": 19,
+    "train:Anger": 121,
+    "train:Disgust": 60,
+    "train:Fear": 31,
+    "train:Happiness": 290,
+    "train:Neutral": 297,
+    "train:Sadness": 189,
+    "train:Surprise": 80
+  },
+  "elapsed_seconds": 406.7,
+  "clinically_validated": false
+}

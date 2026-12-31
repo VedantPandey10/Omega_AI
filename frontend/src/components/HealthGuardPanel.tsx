@@ -5,7 +5,6 @@ import {
   getMLModelInfo,
   HealthReadingItem,
   HealthSummary,
-  ingestHealthReading,
   MLAssessment,
   MLModelInfo,
   predictHealthSeverity,
@@ -73,18 +72,8 @@ export default function HealthGuardPanel({ userId }: HealthGuardPanelProps) {
   const [modelInfo, setModelInfo] = useState<MLModelInfo | null>(null);
   const [mlResult, setMlResult] = useState<MLAssessment | null>(null);
   const [loading, setLoading] = useState(true);
-  const [submitting, setSubmitting] = useState(false);
   const [predicting, setPredicting] = useState(false);
   const [feedback, setFeedback] = useState<string | null>(null);
-
-  const [hr, setHr] = useState("76");
-  const [spo2, setSpo2] = useState("98");
-  const [temp, setTemp] = useState("36.8");
-  const [rr, setRr] = useState("16");
-  const [eda, setEda] = useState("32");
-  const [movement, setMovement] = useState<"normal" | "restless" | "minimal" | "immobile">("normal");
-  const [fallDetected, setFallDetected] = useState(false);
-  const [sourceType, setSourceType] = useState<"manual" | "sensor" | "simulated">("manual");
 
   const loadData = async () => {
     try {
@@ -112,17 +101,22 @@ export default function HealthGuardPanel({ userId }: HealthGuardPanelProps) {
   }, [userId]);
 
   const handleRunLocalML = async () => {
+    const cur = summary?.latest_reading;
+    if (!cur) {
+      setFeedback("Waiting for your caretaker to log SpO2 & Heart Rate first.");
+      return;
+    }
     setPredicting(true);
     setFeedback(null);
     try {
       const res = await predictHealthSeverity({
-        heart_rate: hr ? Number(hr) : undefined,
-        spo2: spo2 ? Number(spo2) : undefined,
-        body_temperature: temp ? Number(temp) : undefined,
-        respiratory_rate: rr ? Number(rr) : undefined,
-        eda_level: eda ? Number(eda) : undefined,
-        movement_status: movement,
-        fall_detected: fallDetected,
+        heart_rate: cur.heart_rate ?? undefined,
+        spo2: cur.spo2 ?? undefined,
+        body_temperature: cur.body_temperature ?? undefined,
+        respiratory_rate: cur.respiratory_rate ?? undefined,
+        eda_level: cur.eda_level ?? undefined,
+        movement_status: (cur.movement_status as "normal" | "restless" | "minimal" | "immobile") || "normal",
+        fall_detected: Boolean(cur.fall_detected),
       });
       setMlResult(res.data);
       setFeedback(
@@ -135,43 +129,6 @@ export default function HealthGuardPanel({ userId }: HealthGuardPanelProps) {
       setFeedback("Failed to run local ML prediction.");
     } finally {
       setPredicting(false);
-    }
-  };
-
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    setSubmitting(true);
-    setFeedback(null);
-    try {
-      const res = await ingestHealthReading({
-        heart_rate: hr ? Number(hr) : undefined,
-        spo2: spo2 ? Number(spo2) : undefined,
-        body_temperature: temp ? Number(temp) : undefined,
-        respiratory_rate: rr ? Number(rr) : undefined,
-        eda_level: eda ? Number(eda) : undefined,
-        movement_status: movement,
-        fall_detected: fallDetected,
-        source_type: sourceType,
-      });
-      if (res.data.ml_assessment) {
-        setMlResult(res.data.ml_assessment);
-      }
-      const mlTag = res.data.ml_assessment?.available
-        ? ` | Local ML: ${res.data.ml_assessment.classification}` +
-          (res.data.ml_assessment.prediction ? ` (${res.data.ml_assessment.prediction})` : "")
-        : "";
-      setFeedback(
-        `Reading saved (${res.data.source_type.toUpperCase()}). Rule state: ${res.data.condition_state}${mlTag}` +
-          (res.data.rule_level !== "green" || res.data.ml_assessment?.classification === "Severe"
-            ? " — Caretaker alerted."
-            : " — Normal."),
-      );
-      setFallDetected(false);
-      await loadData();
-    } catch {
-      setFeedback("Failed to submit reading. Check values are within valid sensor bounds.");
-    } finally {
-      setSubmitting(false);
     }
   };
 
@@ -369,140 +326,32 @@ export default function HealthGuardPanel({ userId }: HealthGuardPanelProps) {
             />
           </div>
 
-          <form onSubmit={handleSubmit} className="reading-form">
-            <h3>Test / Record Measurement</h3>
-            <div className="reading-inputs">
-              <label>
-                <span>Heart Rate (BPM)</span>
-                <input type="number" step="1" value={hr} onChange={(e) => setHr(e.target.value)} />
-              </label>
-              <label>
-                <span>SpO2 (%)</span>
-                <input
-                  type="number"
-                  step="0.1"
-                  value={spo2}
-                  onChange={(e) => setSpo2(e.target.value)}
-                />
-              </label>
-              <label>
-                <span>Temp (°C)</span>
-                <input
-                  type="number"
-                  step="0.1"
-                  value={temp}
-                  onChange={(e) => setTemp(e.target.value)}
-                />
-              </label>
-              <label>
-                <span>Resp. Rate (/min)</span>
-                <input type="number" step="1" value={rr} onChange={(e) => setRr(e.target.value)} />
-              </label>
-              <label>
-                <span>EDA / Sweat (0–100)</span>
-                <input
-                  type="number"
-                  step="1"
-                  min="0"
-                  max="100"
-                  value={eda}
-                  onChange={(e) => setEda(e.target.value)}
-                />
-              </label>
-              <label>
-                <span>Movement</span>
-                <select
-                  value={movement}
-                  onChange={(e) => setMovement(e.target.value as typeof movement)}
-                >
-                  <option value="normal">Normal</option>
-                  <option value="restless">Restless</option>
-                  <option value="minimal">Minimal</option>
-                  <option value="immobile">Immobile</option>
-                </select>
-              </label>
-              <label>
-                <span>Data Source</span>
-                <select
-                  value={sourceType}
-                  onChange={(e) => setSourceType(e.target.value as typeof sourceType)}
-                >
-                  <option value="manual">Manual Measurement</option>
-                  <option value="sensor">Connected Sensor</option>
-                  <option value="simulated">Simulated Test</option>
-                </select>
-              </label>
-              <label className="checkbox-field">
-                <input
-                  type="checkbox"
-                  checked={fallDetected}
-                  onChange={(e) => setFallDetected(e.target.checked)}
-                />
-                <span>Fall Detected</span>
-              </label>
-            </div>
-            <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
-              <button
-                type="button"
-                className="secondary-btn"
-                onClick={() => {
-                  setHr("74");
-                  setSpo2("98");
-                  setTemp("36.7");
-                  setRr("15");
-                  setEda("28");
-                  setMovement("normal");
-                  setFallDetected(false);
-                }}
-              >
-                Preset: Normal
-              </button>
-              <button
-                type="button"
-                className="secondary-btn"
-                onClick={() => {
-                  setHr("106");
-                  setSpo2("93");
-                  setTemp("37.8");
-                  setRr("22");
-                  setEda("62");
-                  setMovement("restless");
-                  setFallDetected(false);
-                }}
-              >
-                Preset: Doubtful
-              </button>
-              <button
-                type="button"
-                className="secondary-btn"
-                onClick={() => {
-                  setHr("132");
-                  setSpo2("88");
-                  setTemp("39.1");
-                  setRr("30");
-                  setEda("86");
-                  setMovement("restless");
-                  setFallDetected(false);
-                }}
-              >
-                Preset: Severe
-              </button>
-            </div>
-            {feedback && <div className="status-banner">{feedback}</div>}
+          <div className="reading-form">
+            <h3>Vitals Source &amp; Caretaker Control</h3>
+            <p className="muted-text" style={{ margin: 0 }}>
+              <strong>SpO2 (%)</strong> and <strong>Heart Rate (BPM)</strong> are measured and fed
+              exclusively by your authorized caretaker through the <strong>Omega Caretaker App</strong>.
+              Values shown above update automatically as soon as your caretaker logs a new reading.
+            </p>
             <div style={{ display: "flex", gap: 10, flexWrap: "wrap" }}>
               <button
                 type="button"
                 className="secondary-btn"
-                onClick={handleRunLocalML}
-                disabled={predicting}
+                onClick={loadData}
               >
-                {predicting ? "PREDICTING..." : "🧠 RUN LOCAL ML ONLY"}
+                ↻ REFRESH CARETAKER VITALS
               </button>
-              <button type="submit" className="neural-button" disabled={submitting}>
-                {submitting ? "ANALYZING..." : "SUBMIT & ANALYZE READING"}
+              <button
+                type="button"
+                className="neural-button"
+                onClick={handleRunLocalML}
+                disabled={predicting || !latest}
+              >
+                {predicting ? "ANALYZING..." : "🧠 RE-RUN LOCAL ML ON LATEST VITALS"}
               </button>
             </div>
-          </form>
+            {feedback && <div className="status-banner">{feedback}</div>}
+          </div>
 
           {summary && summary.recent_alerts.length > 0 && (
             <div className="sub-section">

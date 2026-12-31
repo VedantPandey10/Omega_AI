@@ -164,6 +164,24 @@ export default function App() {
           setActiveSosAlert(null);
         }
       }
+      if (ev.type === "monitoring_control") {
+        const enabled = Boolean(ev.enabled);
+        const actor = String(ev.updated_by || "Caretaker");
+        if (!enabled) {
+          setShowCamera(false);
+          showToast(`Monitoring paused by ${actor}`);
+        } else {
+          setProfile((prev) => {
+            if (prev?.consent_camera) {
+              setShowCamera(true);
+              showToast(`Monitoring enabled by ${actor}`);
+            } else {
+              showToast(`${actor} requested monitoring — tap Allow Camera when ready.`);
+            }
+            return prev ? { ...prev, consent_monitoring: true } : prev;
+          });
+        }
+      }
       if (ev.type === "caretaker_reply") {
         const sender = String(ev.sender_name || "Caretaker");
         const replyText = String(ev.text || "");
@@ -590,10 +608,25 @@ export default function App() {
     }
   };
 
+  const lastCuePushRef = useRef<number>(0);
   const handleTelemetry = useCallback((t: LiveTelemetry) => {
     setTelemetry(t);
     if (t.detectedCue && t.detectedCue !== "neutral") {
       setDetectedEmotion(t.detectedCue);
+    }
+    const now = Date.now();
+    if (t.faceDetected && now - lastCuePushRef.current > 2500) {
+      lastCuePushRef.current = now;
+      caretakerWs.sendJson({
+        type: "face_cues",
+        ml_cue: t.mlCue || null,
+        ml_confidence: t.mlCueConfidence || 0,
+        sweat_cue: t.sweatCue,
+        uneasiness_cue: t.uneasinessCue,
+        discomfort_cue: t.discomfortCue,
+        condition_state: t.conditionState,
+        signals: t.signals,
+      });
     }
   }, []);
 

@@ -149,7 +149,15 @@ export default function Patients({ refreshSignal }: PatientsProps) {
             <div className="mt-4 grid grid-cols-4 gap-2 text-xs font-mono">
               <div className="rounded border border-primary/20 p-2">
                 <div className="text-text-dim">State</div>
-                <div className="mt-1">{p.condition_state}</div>
+                <div className="mt-1 font-semibold">
+                  {p.condition_state === 'GOOD'
+                    ? 'NORMAL'
+                    : p.condition_state === 'CONCERNING'
+                      ? 'POTENTIAL EMERGENCY'
+                      : p.condition_state === 'CRITICAL'
+                        ? 'URGENT CARE'
+                        : p.condition_state}
+                </div>
               </div>
               <div className="rounded border border-primary/20 p-2">
                 <div className="text-text-dim">HR</div>

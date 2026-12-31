@@ -121,11 +121,27 @@ def test_caretaker_upgrade_end_to_end_and_rbac(client: TestClient):
     assert reply.status_code == 200
 
     # ── 2. Instant SOS (zero AI delay) + Snapshot + Acknowledge + Escalate + Resolve ──
-    client.post(
+    # Patients cannot manually enter SpO2/HR — must be entered by authorized caretaker
+    denied_manual = client.post(
         "/health/readings",
-        json={"heart_rate": 118, "spo2": 91, "body_temperature": 38.4, "respiratory_rate": 26, "source_type": "manual"},
+        json={"heart_rate": 118, "spo2": 91, "source_type": "manual"},
         headers=p_hdr,
     )
+    assert denied_manual.status_code == 403
+
+    caretaker_reading = client.post(
+        "/health/readings",
+        json={
+            "patient_id": pid,
+            "heart_rate": 118,
+            "spo2": 91,
+            "body_temperature": 38.4,
+            "respiratory_rate": 26,
+            "source_type": "manual",
+        },
+        headers=c_hdr,
+    )
+    assert caretaker_reading.status_code == 200, caretaker_reading.text
     sos_res = client.post(
         "/sos/trigger",
         json={"trigger_source": "manual_button", "message": "Need help urgently"},
@@ -205,6 +221,15 @@ def test_caretaker_upgrade_end_to_end_and_rbac(client: TestClient):
     assert client.post(f"/camera/view/{pid}/stop", headers=c_hdr).status_code == 200
     assert client.post("/camera/session/stop", json={}, headers=p_hdr).status_code == 200
 
+    # Caretaker monitoring control switch (RBAC + transparent patient consent preserved)
+    assert client.post(f"/camera/monitoring-control/{pid}", json={"enabled": False}, headers=p_hdr).status_code == 403
+    assert client.post(f"/camera/monitoring-control/{pid}", json={"enabled": False}, headers=x_hdr).status_code == 403
+    ctrl_off = client.post(f"/camera/monitoring-control/{pid}", json={"enabled": False}, headers=c_hdr)
+    assert ctrl_off.status_code == 200 and ctrl_off.json()["consent_monitoring"] is False
+    assert client.get(f"/camera/status/{pid}", headers=c_hdr).json()["consent_monitoring"] is False
+    ctrl_on = client.post(f"/camera/monitoring-control/{pid}", json={"enabled": True}, headers=c_hdr)
+    assert ctrl_on.status_code == 200 and ctrl_on.json()["consent_monitoring"] is True
+
     logs = client.get(f"/camera/logs/{pid}", headers=c_hdr).json()
     actions = {l["action"] for l in logs}
-    assert {"start", "view_start", "view_stop", "stop", "denied"}.issubset(actions)
+    assert {"start", "view_start", "view_stop", "stop", "denied", "monitoring_paused", "monitoring_enabled"}.issubset(actions)

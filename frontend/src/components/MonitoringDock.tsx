@@ -32,21 +32,6 @@ const GESTURE_BUTTONS = [
   { key: "two_fingers", icon: "✌️", label: "Next" },
 ];
 
-function Meter({ label, value, warnAt = 55, critAt = 75 }: { label: string; value: number; warnAt?: number; critAt?: number }) {
-  const color = value >= critAt ? "#d94646" : value >= warnAt ? "#d4891a" : "#6f8d42";
-  return (
-    <div className="dock-meter">
-      <div className="dock-meter-row">
-        <span>{label}</span>
-        <strong style={{ color }}>{value}%</strong>
-      </div>
-      <div className="dock-meter-track">
-        <div className="dock-meter-fill" style={{ width: `${Math.min(100, value)}%`, background: color }} />
-      </div>
-    </div>
-  );
-}
-
 export default function MonitoringDock({
   cameraActive,
   onToggleCamera,
@@ -83,18 +68,28 @@ export default function MonitoringDock({
 
   return (
     <aside className={`monitoring-dock ${expanded ? "is-expanded" : "is-collapsed"}`}>
-      {/* Compact Header */}
+      {/* Calm Header — subtle camera-active indicator preserved for privacy/consent */}
       <div className="dock-header">
-        <div className="dock-title">
-          <span className={`dock-state-dot dock-state-dot--${state.toLowerCase()}`} />
-          <span>{cameraActive ? `LIVE: ${state}` : "MONITOR: OFF"}</span>
+        <div
+          className="dock-title"
+          title={
+            cameraActive
+              ? "Camera is active with consent for physical comfort cues (no HR/SpO2 estimates)."
+              : "Camera is currently off — controlled from Caretaker App."
+          }
+        >
+          <span
+            className={`dock-state-dot ${cameraActive ? `dock-state-dot--${state.toLowerCase()}` : ""}`}
+            aria-label={cameraActive ? "Camera active" : "Camera off"}
+          />
+          <span>{cameraActive ? "CAM ON" : "ASSIST PANEL"}</span>
         </div>
         <div className="dock-header-btns">
           <button
             type="button"
             className={`dock-chip-btn ${autoSosEnabled ? "dock-chip-btn--on" : ""}`}
             onClick={onToggleAutoSos}
-            title="Automatically alert caretaker when sustained heavy breathing, high stress cues, or abnormal readings are detected"
+            title="Automatically alert caretaker when sustained distress cues are detected"
           >
             AUTO-SOS {autoSosEnabled ? "ON" : "OFF"}
           </button>
@@ -108,13 +103,13 @@ export default function MonitoringDock({
         </div>
       </div>
 
-      {/* Camera stays mounted even when minimized so continuous monitoring never stops */}
+      {/* Camera stays mounted even when minimized so gesture & comfort cues stay responsive */}
       <div className={`dock-cam-frame ${expanded ? "" : "is-minimized"}`}>
         {!cameraActive && expanded && (
           <div className="dock-cam-placeholder">
-            <p>Enable continuous camera monitoring for head tracking & distress/breathing cues.</p>
+            <p>Monitoring switch is controlled by your caretaker. You can allow camera access below when ready.</p>
             <button type="button" className="neural-button" onClick={onToggleCamera}>
-              START MONITORING
+              ALLOW CAMERA
             </button>
           </div>
         )}
@@ -133,25 +128,22 @@ export default function MonitoringDock({
 
       {expanded && (
         <div className="dock-body">
+          {/* Calm privacy control — monitoring schedule/switch lives in Caretaker App */}
           <div className="dock-controls-row">
-            <button type="button" className="icon-action-btn" onClick={onToggleCamera}>
-              {cameraActive ? "⏹ Pause Cam" : "▶ Enable Cam"}
-            </button>
             <span className="dock-blink-readout">
-              Blinks/m: <strong>{telemetry?.blinkRate ?? 0}</strong>
+              {cameraActive ? "Care cues active (caretaker controlled)" : "Paused by caretaker / off"}
             </span>
+            {cameraActive && (
+              <button
+                type="button"
+                className="dock-chip-btn"
+                onClick={onToggleCamera}
+                title="Withdraw camera permission at any time"
+              >
+                Stop Cam
+              </button>
+            )}
           </div>
-
-          {/* Continuous Live Telemetry */}
-          <div className="dock-meters">
-            <Meter label="Breath / Mouth Cue" value={telemetry?.mouthOpenRatio ?? 0} warnAt={55} critAt={75} />
-            <Meter label="Breath Motion" value={telemetry?.breathMotion ?? 0} warnAt={50} critAt={72} />
-            <Meter label="Tension / Stress Cue" value={telemetry?.stressCue ?? 0} warnAt={60} critAt={78} />
-          </div>
-
-          {telemetry?.signals && telemetry.signals.length > 0 && (
-            <div className="dock-signal-note">{telemetry.signals[0]}</div>
-          )}
 
           {/* Live Hand Detection Status */}
           {cameraActive && (
@@ -206,7 +198,7 @@ export default function MonitoringDock({
           <LiveCameraShare />
 
           <p className="dock-disclaimer">
-            Camera signals are assistive cues only. Connect PPG/EDA sensors for real heart-rate & sweating data.
+            SpO2 &amp; Heart Rate are entered by your caretaker. Camera is used only for visible comfort cues (sweat sheen, uneasiness, discomfort).
           </p>
         </div>
       )}

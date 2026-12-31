@@ -316,7 +316,10 @@ def test_standalone_local_ml_classification_and_regression(client: TestClient):
     assert normal.status_code == 200
     nb = normal.json()
     assert nb["classification"] == "Normal"
+    assert nb["category"] == "Normal"
     assert nb["prediction"] is None
+    assert nb["response_message"]
+    assert nb["urgent_precautions"] == []
     assert 0.0 <= nb["adversity_score"] < 30.0
     assert nb["external_ai_dependency"] is False
 
@@ -336,7 +339,9 @@ def test_standalone_local_ml_classification_and_regression(client: TestClient):
     assert doubtful.status_code == 200
     db = doubtful.json()
     assert db["classification"] == "Doubtful"
+    assert db["category"] == "Abnormal"
     assert db["prediction"] == "May need doctor"
+    assert "potential emergency" in db["response_message"].lower()
 
     severe = client.post(
         "/api/health/ml/predict",
@@ -354,7 +359,9 @@ def test_standalone_local_ml_classification_and_regression(client: TestClient):
     assert severe.status_code == 200
     sb = severe.json()
     assert sb["classification"] == "Severe"
+    assert sb["category"] == "Critical"
     assert sb["prediction"] == "Urgent need"
+    assert len(sb["urgent_precautions"]) >= 4
     assert sb["adversity_score"] >= 55.0
 
 

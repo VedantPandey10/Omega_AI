@@ -90,9 +90,23 @@ async def ingest_health_reading(
     db: AsyncSession = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ):
-    """Ingest a sensor, manual, or simulated health reading, analyze it, and alert if abnormal."""
+    """Ingest a sensor, manual, or simulated health reading, analyze it, and alert if abnormal.
+
+    Manual entry of SpO2 and Heart Rate is restricted to authorized caretakers/doctors.
+    Hardware sensor feeds (`source_type="sensor"`) remain permitted for connected devices.
+    """
     patient_id = req.patient_id or current_user.id
     await ensure_patient_access(db, current_user, patient_id)
+
+    if (
+        req.source_type == "manual"
+        and (req.heart_rate is not None or req.spo2 is not None)
+        and current_user.role == "patient"
+    ):
+        raise HTTPException(
+            status_code=403,
+            detail="SpO2 and Heart Rate must be entered by an authorized caretaker in the Caretaker App.",
+        )
 
     prof_res = await db.execute(
         select(PatientProfile).where(PatientProfile.user_id == patient_id)
@@ -153,24 +167,25 @@ async def ingest_health_reading(
 
     if effective_level in ("yellow", "red"):
         is_sos = effective_level == "red"
+        ml_category = ml_result.get("category") or ("Critical" if is_sos else "Abnormal")
         title = (
-            "AUTO-SOS: Severe Condition Detected"
+            "URGENT CARE NEEDED: Critical SpO2 / Heart Rate"
             if is_sos
-            else "Doubtful Health Pattern — May Need Doctor"
+            else "POTENTIAL EMERGENCY: Abnormal Vitals — May Need Doctor"
         )
         conditions = list(assessment["detected_conditions"])
         if ml_result.get("available") and ml_cls != "Normal":
             conditions.append(
-                f"Local ML: {ml_cls} ({ml_pred or ''}, adversity {ml_result.get('adversity_score')}/100)"
+                f"Local ML: {ml_category} ({ml_pred or ''}, adversity {ml_result.get('adversity_score')}/100)"
             )
-        msg = (
-            f"Detected: {', '.join(conditions)}. "
-            + (
-                "Immediate caretaker response requested. Do not wait for an app response before contacting emergency medical services if needed."
-                if is_sos
-                else "Please review patient measurements in Omega Caretaker."
-            )
+        base_msg = ml_result.get("response_message") if ml_result.get("available") else (
+            f"Detected: {', '.join(conditions)}."
         )
+        precautions = ml_result.get("urgent_precautions") or []
+        precaution_suffix = ""
+        if is_sos and precautions:
+            precaution_suffix = " Urgent steps: " + " | ".join(precautions[:4])
+        msg = f"{base_msg}{precaution_suffix}"
         await create_and_notify_alert(
             db,
             patient_id=patient_id,

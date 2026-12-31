@@ -89,6 +89,17 @@ class WebSocketClient {
     }
   }
 
+  public sendJson(payload: Record<string, unknown>) {
+    if (this.ws && this.ws.readyState === WebSocket.OPEN) {
+      this.ws.send(
+        JSON.stringify({
+          ...payload,
+          timestamp: new Date().toISOString(),
+        }),
+      );
+    }
+  }
+
   public sendSignal(
     type: "webrtc_offer" | "webrtc_answer" | "webrtc_ice",
     targetId: string,

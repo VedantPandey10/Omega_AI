@@ -166,7 +166,13 @@ export default function Dashboard({ refreshSignal }: DashboardProps) {
                           </p>
                         </div>
                         <span className={`px-2 py-0.5 rounded border text-[10px] font-mono ${stateBadge[p.condition_state] || stateBadge.UNCERTAIN}`}>
-                          {p.condition_state}
+                          {p.condition_state === 'GOOD'
+                            ? 'NORMAL'
+                            : p.condition_state === 'CONCERNING'
+                              ? 'POTENTIAL EMERGENCY'
+                              : p.condition_state === 'CRITICAL'
+                                ? 'URGENT CARE'
+                                : p.condition_state}
                         </span>
                       </div>
 

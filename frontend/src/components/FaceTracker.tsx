@@ -10,10 +10,16 @@ import {
   HAND_CONNECTIONS,
   HandGestureName,
 } from "../features/accessibility/handGestureClassifier";
+import { FaceCueClass, predictFaceCue } from "../features/accessibility/faceCueModel";
 
 export interface LiveTelemetry {
   faceDetected: boolean;
   trackingConfidence: number; // 0-1
+  mlCue?: FaceCueClass | null; // trained RAF-DB MLP output (Calm | Uneasy | Discomfort)
+  mlCueConfidence?: number; // 0-1
+  sweatCue: number; // 0-100 visual skin-sheen / gloss cue (non-diagnostic)
+  uneasinessCue: number; // 0-100 restless motion + blink cue (non-diagnostic)
+  discomfortCue: number; // 0-100 brow-furrow / squint / grimace cue (non-diagnostic)
   mouthOpenRatio: number; // 0-100 visual score
   breathMotion: number; // 0-100 vertical motion energy
   stressCue: number; // 0-100 brow-furrow / tension cue (non-diagnostic)
@@ -96,6 +102,9 @@ export default function FaceTracker({
   const motionWindowRef = useRef<number[]>([]);
   const mouthWindowRef = useRef<number[]>([]);
   const stressWindowRef = useRef<number[]>([]);
+  const sweatWindowRef = useRef<number[]>([]);
+  const mlProbWindowRef = useRef<Array<{ Calm: number; Uneasy: number; Discomfort: number }>>([]);
+  const sampleCanvasRef = useRef<HTMLCanvasElement | null>(null);
   const lastFaceSeenRef = useRef<number>(Date.now());
   const abnormalSinceRef = useRef<{ type: string; start: number } | null>(null);
   const lastAutoSosRef = useRef<number>(0);
@@ -377,6 +386,97 @@ export default function FaceTracker({
           pushWindow(stressWindowRef.current, stressScore, 40);
           const smoothStress = avg(stressWindowRef.current);
 
+          // Visual forehead/cheek specular sheen (sweat proxy) — strictly non-diagnostic
+          let sweatInstant = 0;
+          if (vw > 0 && vh > 0) {
+            if (!sampleCanvasRef.current) {
+              const off = document.createElement("canvas");
+              off.width = 96;
+              off.height = 72;
+              sampleCanvasRef.current = off;
+            }
+            const sctx = sampleCanvasRef.current.getContext("2d", { willReadFrequently: true });
+            if (sctx) {
+              sctx.drawImage(videoRef.current, 0, 0, 96, 72);
+              const sx = 96 / vw;
+              const sy = 72 / vh;
+              const rois = [
+                { pt: kp[151], r: 6 }, // forehead center
+                { pt: kp[108], r: 4 }, // forehead left
+                { pt: kp[337], r: 4 }, // forehead right
+                { pt: kp[50], r: 4 },  // left cheek
+                { pt: kp[280], r: 4 }, // right cheek
+              ];
+              let lumSum = 0;
+              let lumCount = 0;
+              let glossyCount = 0;
+              const samples: number[] = [];
+              for (const roi of rois) {
+                const cx = Math.max(0, Math.min(95, Math.round(roi.pt.x * sx)));
+                const cy = Math.max(0, Math.min(71, Math.round(roi.pt.y * sy)));
+                const x0 = Math.max(0, cx - roi.r);
+                const y0 = Math.max(0, cy - roi.r);
+                const rw = Math.min(96 - x0, roi.r * 2 + 1);
+                const rh = Math.min(72 - y0, roi.r * 2 + 1);
+                const img = sctx.getImageData(x0, y0, rw, rh).data;
+                for (let p = 0; p < img.length; p += 4) {
+                  const l = 0.299 * img[p] + 0.587 * img[p + 1] + 0.114 * img[p + 2];
+                  samples.push(l);
+                  lumSum += l;
+                  lumCount += 1;
+                }
+              }
+              if (lumCount > 0) {
+                const meanLum = lumSum / lumCount;
+                const hiThresh = Math.max(175, meanLum + 38);
+                for (const l of samples) {
+                  if (l >= hiThresh) glossyCount += 1;
+                }
+                const sheenRatio = glossyCount / lumCount;
+                sweatInstant = Math.max(0, Math.min(100, (sheenRatio / 0.22) * 100));
+              }
+            }
+          }
+          pushWindow(sweatWindowRef.current, sweatInstant, 30);
+          const smoothSweat = avg(sweatWindowRef.current);
+
+          // Trained local RAF-DB face-cue MLP (100% browser-side, zero Gemini/OpenAI)
+          let mlCue: FaceCueClass | null = null;
+          let mlCueConfidence = 0;
+          if (kp.length >= 455) {
+            try {
+              const pred = predictFaceCue(kp);
+              mlProbWindowRef.current.push(pred.probabilities);
+              if (mlProbWindowRef.current.length > 14) mlProbWindowRef.current.shift();
+              const n = mlProbWindowRef.current.length;
+              const avgCalm = mlProbWindowRef.current.reduce((s, p) => s + p.Calm, 0) / n;
+              const avgUneasy = mlProbWindowRef.current.reduce((s, p) => s + p.Uneasy, 0) / n;
+              const avgDisc = mlProbWindowRef.current.reduce((s, p) => s + p.Discomfort, 0) / n;
+              if (avgDisc >= avgUneasy && avgDisc >= avgCalm && avgDisc >= 0.45) {
+                mlCue = "Discomfort";
+                mlCueConfidence = avgDisc;
+              } else if (avgUneasy >= avgCalm && avgUneasy >= 0.45) {
+                mlCue = "Uneasy";
+                mlCueConfidence = avgUneasy;
+              } else {
+                mlCue = "Calm";
+                mlCueConfidence = avgCalm;
+              }
+            } catch {
+              // ignore transient landmark edge cases
+            }
+          }
+
+          // Combined physical cues (no HR/SpO2 inferred from camera)
+          const smoothUneasiness = Math.max(
+            0,
+            Math.min(100, smoothMotion * 0.72 + Math.min(100, (blinkRate / 35) * 100) * 0.28),
+          );
+          const smoothDiscomfort = Math.max(
+            0,
+            Math.min(100, smoothStress * 0.65 + smoothMouth * 0.35),
+          );
+
           // Draw lightweight mesh
           if (ctx) {
             ctx.fillStyle = "rgba(0, 240, 255, 0.5)";
@@ -441,6 +541,21 @@ export default function FaceTracker({
             if (conditionState === "GOOD") conditionState = "CONCERNING";
           }
 
+          if (mlCue === "Discomfort" && mlCueConfidence >= 0.58) {
+            signals.push(`Local face model: Discomfort cue (${Math.round(mlCueConfidence * 100)}%)`);
+            if (conditionState !== "CRITICAL") conditionState = "CONCERNING";
+            if (mlCueConfidence >= 0.72) {
+              conditionState = "CRITICAL";
+              if (!criticalType) {
+                criticalType = "facial_discomfort_ml";
+                criticalMessage = "Sustained physical discomfort cue detected by local face monitoring model.";
+              }
+            }
+          } else if (mlCue === "Uneasy" && mlCueConfidence >= 0.55 && conditionState === "GOOD") {
+            signals.push(`Local face model: Uneasy cue (${Math.round(mlCueConfidence * 100)}%)`);
+            conditionState = "CONCERNING";
+          }
+
           // Instant Auto-SOS after ~2.5s of sustained critical cue (35s cooldown)
           if (criticalType && autoSosEnabledRef.current) {
             if (!abnormalSinceRef.current || abnormalSinceRef.current.type !== criticalType) {
@@ -470,6 +585,11 @@ export default function FaceTracker({
             onTelemetryRef.current?.({
               faceDetected: true,
               trackingConfidence: 0.9,
+              mlCue,
+              mlCueConfidence: Number(mlCueConfidence.toFixed(3)),
+              sweatCue: Math.round(smoothSweat),
+              uneasinessCue: Math.round(smoothUneasiness),
+              discomfortCue: Math.round(smoothDiscomfort),
               mouthOpenRatio: Math.round(smoothMouth),
               breathMotion: Math.round(smoothMotion),
               stressCue: Math.round(smoothStress),
@@ -494,6 +614,9 @@ export default function FaceTracker({
             onTelemetryRef.current?.({
               faceDetected: false,
               trackingConfidence: 0,
+              sweatCue: 0,
+              uneasinessCue: 0,
+              discomfortCue: 0,
               mouthOpenRatio: 0,
               breathMotion: 0,
               stressCue: 0,

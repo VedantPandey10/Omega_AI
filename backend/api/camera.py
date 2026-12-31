@@ -43,6 +43,10 @@ class StopCameraRequest(BaseModel):
     patient_id: Optional[UUID] = None
 
 
+class MonitoringControlRequest(BaseModel):
+    enabled: bool
+
+
 def _ice_servers() -> list[dict]:
     raw = os.getenv("WEBRTC_ICE_SERVERS_JSON", "").strip()
     if raw:
@@ -245,16 +249,101 @@ async def get_camera_status(
         )
     ).scalar_one_or_none()
 
+    live_status = manager.get_patient_status(str(patient_id))
     return {
         "patient_id": str(patient_id),
         "patient_online": manager.is_user_online(str(patient_id)),
         "consent_camera": bool(prof.consent_camera) if prof else False,
+        "consent_monitoring": bool(prof.consent_monitoring) if prof else True,
         "status": session.status if session else "stopped",
         "session_id": str(session.id) if session else None,
         "consent_confirmed": bool(session.consent_confirmed) if session else False,
         "stream_quality": session.stream_quality if session else "auto",
         "recording": False,
         "started_at": session.started_at.isoformat() if session and session.started_at else None,
+        "face_cues": live_status.get("face_cues"),
+    }
+
+
+@router.post("/monitoring-control/{patient_id}")
+async def set_monitoring_control(
+    patient_id: UUID,
+    req: MonitoringControlRequest,
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    """Authorized caretaker enables or pauses live physical-cue monitoring for a patient.
+
+    Privacy guarantee: enabling monitoring sends a transparent request to the patient app
+    and still requires visible patient-side camera consent; it never activates a hidden camera.
+    """
+    if current_user.role not in ("caregiver", "doctor"):
+        raise HTTPException(
+            status_code=403,
+            detail="Only an authorized caretaker or doctor can change the monitoring control switch.",
+        )
+    await ensure_patient_access(db, current_user, patient_id)
+
+    prof = (
+        await db.execute(select(PatientProfile).where(PatientProfile.user_id == patient_id))
+    ).scalar_one_or_none()
+    if not prof:
+        prof = PatientProfile(user_id=patient_id, consent_monitoring=req.enabled)
+        db.add(prof)
+    else:
+        prof.consent_monitoring = req.enabled
+
+    db.add(
+        CameraAccessLog(
+            patient_id=patient_id,
+            actor_id=current_user.id,
+            action="monitoring_enabled" if req.enabled else "monitoring_paused",
+            details={
+                "enabled": req.enabled,
+                "actor_role": current_user.role,
+                "requires_patient_consent": True,
+            },
+        )
+    )
+    await db.commit()
+
+    # Immediately notify the patient device and linked caretakers
+    await notify_caretaker(
+        str(patient_id),
+        "monitoring_control",
+        {
+            "patient_id": str(patient_id),
+            "enabled": req.enabled,
+            "updated_by": current_user.full_name or current_user.username,
+            "requires_patient_consent": True,
+        },
+    )
+    caretakers = await get_linked_caretakers(db, patient_id, escalation_level=2)
+    for cid in caretakers:
+        await notify_caretaker(
+            str(cid),
+            "camera_status",
+            {
+                "patient_id": str(patient_id),
+                "consent_monitoring": req.enabled,
+                "status": "active" if (prof.consent_camera and req.enabled) else "paused",
+            },
+        )
+
+    await log_audit(
+        db,
+        action="monitoring_control_updated",
+        actor_id=current_user.id,
+        target_user_id=patient_id,
+        resource_type="patient_profile",
+        resource_id=str(patient_id),
+    )
+
+    return {
+        "patient_id": str(patient_id),
+        "consent_monitoring": req.enabled,
+        "consent_camera": bool(prof.consent_camera),
+        "requires_patient_consent": True,
     }
 
 

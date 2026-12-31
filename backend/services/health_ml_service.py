@@ -64,12 +64,153 @@ CLASSES = ["Normal", "Doubtful", "Severe"]
 _CACHE: dict[str, Any] = {"loaded": False}
 
 
+CATEGORY_MAP = {
+    "Normal": "Normal",
+    "Doubtful": "Abnormal",
+    "Severe": "Critical",
+}
+
+COLOR_MAP = {
+    "Normal": "green",
+    "Abnormal": "yellow",
+    "Critical": "red",
+}
+
+
 def prediction_for_class(label: str) -> Optional[str]:
     if label == "Doubtful":
         return "May need doctor"
     if label == "Severe":
         return "Urgent need"
     return None
+
+
+def build_ml_guidance(
+    classification: str,
+    values: Dict[str, float],
+    missing_fields: list[str],
+) -> Dict[str, Any]:
+    """Generate clear, non-diagnostic caretaker responses & urgent precautions from ML output.
+
+    100% deterministic local clinical-safety guidance — zero Gemini/OpenAI dependency.
+    """
+    category = CATEGORY_MAP.get(classification, "Normal")
+    color = COLOR_MAP.get(category, "green")
+
+    hr = values.get("heart_rate") if "heart_rate" not in missing_fields else None
+    spo2 = values.get("spo2") if "spo2" not in missing_fields else None
+    temp = values.get("body_temperature") if "body_temperature" not in missing_fields else None
+    rr = values.get("respiratory_rate") if "respiratory_rate" not in missing_fields else None
+
+    flags: list[str] = []
+    if spo2 is not None:
+        if spo2 < 90:
+            flags.append(f"Critically low SpO2 ({spo2:.1f}%)")
+        elif spo2 < 95:
+            flags.append(f"Low SpO2 ({spo2:.1f}%)")
+    if hr is not None:
+        if hr >= 120:
+            flags.append(f"Severely elevated Heart Rate ({hr:.0f} BPM)")
+        elif hr > 100:
+            flags.append(f"Elevated Heart Rate ({hr:.0f} BPM)")
+        elif hr < 45:
+            flags.append(f"Critically low Heart Rate ({hr:.0f} BPM)")
+        elif hr < 55:
+            flags.append(f"Low Heart Rate ({hr:.0f} BPM)")
+    if temp is not None:
+        if temp >= 39.0:
+            flags.append(f"High fever ({temp:.1f}°C)")
+        elif temp >= 37.8:
+            flags.append(f"Elevated temperature ({temp:.1f}°C)")
+        elif temp <= 35.5:
+            flags.append(f"Low body temperature ({temp:.1f}°C)")
+    if rr is not None:
+        if rr >= 26:
+            flags.append(f"Rapid breathing ({rr:.0f}/min)")
+        elif rr > 20:
+            flags.append(f"Slightly fast breathing ({rr:.0f}/min)")
+        elif rr < 10:
+            flags.append(f"Slow breathing ({rr:.0f}/min)")
+
+    if category == "Normal":
+        return {
+            "category": "Normal",
+            "severity_color": color,
+            "vital_flags": flags,
+            "response_message": (
+                "Measured SpO2 and Heart Rate are within typical resting ranges. "
+                "Continue routine monitoring and keep logging readings as scheduled."
+            ),
+            "recommended_actions": [
+                "No urgent action required.",
+                "Continue regular scheduled SpO2 & Heart Rate checks.",
+                "Ensure the patient remains comfortable and hydrated.",
+            ],
+            "urgent_precautions": [],
+        }
+
+    if category == "Abnormal":
+        flag_note = f" ({', '.join(flags)})" if flags else ""
+        return {
+            "category": "Abnormal",
+            "severity_color": color,
+            "vital_flags": flags,
+            "response_message": (
+                f"Potential emergency: abnormal SpO2 / Heart Rate pattern detected{flag_note}. "
+                "May need doctor review — check on the patient and re-measure closely."
+            ),
+            "recommended_actions": [
+                "Re-check SpO2 and Heart Rate after 2–3 minutes with the patient resting calmly.",
+                "Confirm the pulse oximeter sits snugly on a warm finger with no motion.",
+                "Ask the patient about dizziness, chest discomfort, or shortness of breath.",
+                "Contact the patient's doctor if abnormal readings persist or worsen.",
+                "Stay nearby and prepare recent readings in case urgent care is needed.",
+            ],
+            "urgent_precautions": [],
+        }
+
+    # Critical category — tailored urgent precautions & immediate steps
+    flag_note = f" ({', '.join(flags)})" if flags else ""
+    precautions: list[str] = [
+        "Call local emergency medical services (EMS) immediately — do not wait for another app reading.",
+        "Stay with the patient continuously and keep them calm; never leave them unattended.",
+        "Check responsiveness, airway, and breathing immediately (begin trained first aid/CPR only if unresponsive and not breathing normally).",
+    ]
+    if spo2 is not None and spo2 < 92:
+        precautions.append(
+            "Low SpO2 precaution: Help the patient sit upright (or lean slightly forward) to ease breathing, loosen tight clothing, ensure fresh airflow, and follow their prescribed oxygen plan only if previously ordered by a clinician."
+        )
+    if hr is not None and hr >= 120:
+        precautions.append(
+            "High Heart Rate precaution: Have the patient rest flat or semi-upright, avoid all physical exertion or caffeine, and watch closely for chest pain, fainting, or confusion."
+        )
+    elif hr is not None and hr < 50:
+        precautions.append(
+            "Low Heart Rate precaution: Keep the patient lying down safely to prevent falls/fainting and alert EMS immediately if dizzy, drowsy, or weak."
+        )
+    if temp is not None and temp >= 39.0:
+        precautions.append(
+            "High temperature precaution: Keep the patient cool with light clothing and inform EMS/physician of fever duration and current medications."
+        )
+    precautions.extend([
+        "Re-verify the pulse oximeter sensor position quickly on a warm finger without delaying emergency care.",
+        "Keep the patient's medication list, allergies, recent medical report summaries, and latest vitals ready for paramedics.",
+    ])
+
+    return {
+        "category": "Critical",
+        "severity_color": color,
+        "vital_flags": flags,
+        "response_message": (
+            f"URGENT CARE NEEDED: Critical SpO2 / Heart Rate reading detected{flag_note}. "
+            "Follow urgent precautions immediately and contact emergency medical services."
+        ),
+        "recommended_actions": [
+            "Trigger emergency contact / call EMS right away.",
+            "Monitor breathing and responsiveness continuously until help arrives.",
+        ],
+        "urgent_precautions": precautions,
+    }
 
 
 def _load_artifacts() -> bool:
@@ -176,11 +317,18 @@ def predict_health_severity(payload: Dict[str, Any]) -> Dict[str, Any]:
 
     adversity_score = round(float(np.clip(_CACHE["regressor"].predict(X_scaled)[0], 0.0, 100.0)), 1)
     prediction = prediction_for_class(classification)
+    guidance = build_ml_guidance(classification, values, missing_fields)
 
     return {
         "available": True,
-        "classification": classification,           # Normal | Doubtful | Severe
+        "classification": classification,           # Normal | Doubtful | Severe (legacy contract)
+        "category": guidance["category"],           # Normal | Abnormal | Critical (caretaker UX)
+        "severity_color": guidance["severity_color"],  # green | yellow | red
         "prediction": prediction,                   # None | "May need doctor" | "Urgent need"
+        "response_message": guidance["response_message"],
+        "vital_flags": guidance["vital_flags"],
+        "recommended_actions": guidance["recommended_actions"],
+        "urgent_precautions": guidance["urgent_precautions"],
         "adversity_score": adversity_score,         # 0.0 - 100.0 continuous regression score
         "confidence": confidence,
         "probabilities": probabilities,
@@ -190,7 +338,7 @@ def predict_health_severity(payload: Dict[str, Any]) -> Dict[str, Any]:
         "external_ai_dependency": False,
         "clinically_validated": False,
         "disclaimer": (
-            "Standalone local ML estimate (RandomForestClassifier + GradientBoostingRegressor) "
-            "trained on synthetic bootstrap data. Not a medical diagnosis."
+            "Standalone local ML estimate (RandomForestClassifier + GradientBoostingRegressor). "
+            "Precautions are general emergency-preparedness guidance, not a medical diagnosis."
         ),
     }

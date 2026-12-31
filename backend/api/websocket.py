@@ -178,6 +178,45 @@ async def caretaker_websocket(websocket: WebSocket, user_id: str):
                         )
                     except Exception:
                         pass
+                elif msg_type == "face_cues":
+                    # Non-diagnostic visual cues only (sweat/sheen, uneasiness, discomfort) — never HR/SpO2.
+                    if not claims:
+                        continue
+                    cues_payload = {
+                        "ml_cue": str(msg.get("ml_cue")) if msg.get("ml_cue") else None,
+                        "ml_confidence": float(msg.get("ml_confidence") or 0.0),
+                        "sweat_cue": max(0, min(100, int(msg.get("sweat_cue") or 0))),
+                        "uneasiness_cue": max(0, min(100, int(msg.get("uneasiness_cue") or 0))),
+                        "discomfort_cue": max(0, min(100, int(msg.get("discomfort_cue") or 0))),
+                        "condition_state": str(msg.get("condition_state") or "UNCERTAIN"),
+                        "signals": list(msg.get("signals") or [])[:5],
+                        "updated_at": datetime.now(timezone.utc).isoformat(),
+                    }
+                    manager.update_patient_status(channel_id, {"face_cues": cues_payload})
+                    try:
+                        from database import get_session_maker
+                        from models.db_models import User
+                        from services.notification_service import get_linked_caretakers
+
+                        session_factory = get_session_maker()
+                        async with session_factory() as db:
+                            patient_user = await db.get(User, UUID(channel_id))
+                            patient_name = (
+                                (patient_user.full_name or patient_user.username)
+                                if patient_user
+                                else "Patient"
+                            )
+                            caretakers = await get_linked_caretakers(
+                                db, UUID(channel_id), escalation_level=2
+                            )
+                        for cid in caretakers:
+                            await notify_caretaker(
+                                str(cid),
+                                "face_cues",
+                                {"patient_id": channel_id, "patient_name": patient_name, **cues_payload},
+                            )
+                    except Exception:
+                        pass
                 elif msg_type in ("typing", "emotion_change", "status", "gesture"):
                     manager.update_patient_status(
                         channel_id,

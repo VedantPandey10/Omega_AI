@@ -5,11 +5,13 @@ import {
   fetchCameraStatus,
   fetchIceConfig,
   fetchPatients,
+  setMonitoringControl,
   startViewingCamera,
   stopPatientCamera,
   stopViewingCamera,
   type CameraLogItem,
   type CameraStatusItem,
+  type FaceCuesSnapshot,
   type LivePatient,
 } from '../services/api';
 import { caretakerSocket } from '../services/websocket';
@@ -24,6 +26,8 @@ export default function LiveCamera({ refreshSignal }: LiveCameraProps) {
   const [status, setStatus] = useState<CameraStatusItem | null>(null);
   const [logs, setLogs] = useState<CameraLogItem[]>([]);
   const [streamState, setStreamState] = useState<'idle' | 'connecting' | 'connected' | 'disconnected'>('idle');
+  const [faceCues, setFaceCues] = useState<FaceCuesSnapshot | null>(null);
+  const [togglingMonitor, setTogglingMonitor] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   const videoRef = useRef<HTMLVideoElement | null>(null);
@@ -47,6 +51,7 @@ export default function LiveCamera({ refreshSignal }: LiveCameraProps) {
         fetchCameraLogs(selectedPatient),
       ]);
       setStatus(st);
+      if (st.face_cues) setFaceCues(st.face_cues);
       setLogs(lg);
       setError(null);
     } catch (err) {
@@ -74,6 +79,16 @@ export default function LiveCamera({ refreshSignal }: LiveCameraProps) {
       if (ev.type === 'camera_status' && ev.patient_id === selectedPatient) {
         loadMeta();
         if (ev.status === 'stopped') cleanupPc();
+      }
+      if (ev.type === 'face_cues' && ev.patient_id === selectedPatient) {
+        setFaceCues({
+          sweat_cue: Number(ev.sweat_cue || 0),
+          uneasiness_cue: Number(ev.uneasiness_cue || 0),
+          discomfort_cue: Number(ev.discomfort_cue || 0),
+          condition_state: (ev.condition_state as FaceCuesSnapshot['condition_state']) || 'UNCERTAIN',
+          signals: Array.isArray(ev.signals) ? (ev.signals as string[]) : [],
+          updated_at: String(ev.updated_at || new Date().toISOString()),
+        });
       }
       if (ev.type === 'webrtc_offer' && ev.from_id === selectedPatient && ev.sdp) {
         try {
@@ -153,6 +168,21 @@ export default function LiveCamera({ refreshSignal }: LiveCameraProps) {
     await loadMeta();
   };
 
+  const handleToggleMonitoring = async () => {
+    if (!selectedPatient) return;
+    const next = !(status?.consent_monitoring ?? true);
+    setTogglingMonitor(true);
+    setError(null);
+    try {
+      await setMonitoringControl(selectedPatient, next);
+      await loadMeta();
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Unable to update live monitoring switch');
+    } finally {
+      setTogglingMonitor(false);
+    }
+  };
+
   const toggleFullscreen = () => {
     if (!containerRef.current) return;
     if (document.fullscreenElement) {
@@ -189,7 +219,61 @@ export default function LiveCamera({ refreshSignal }: LiveCameraProps) {
 
       <div className="p-3 rounded-xl border border-[#8aa362]/40 bg-[#edf2e4] text-[#3f5222] text-xs inline-flex items-center gap-2">
         <ShieldCheck size={15} />
-        Privacy protection active: cameras cannot be activated silently. The patient must grant explicit consent and always sees a live indicator.
+        Live monitoring analyzes visible sweat/sheen, uneasiness, and discomfort cues only (SpO2 &amp; HR are fed manually by you). Patient consent and a visible active indicator remain required.
+      </div>
+
+      {/* Caretaker Live Monitoring Switch & Physical Cues */}
+      <div className="bg-bg-panel border border-primary/20 rounded-2xl p-5 flex flex-col gap-4">
+        <div className="flex items-center justify-between flex-wrap gap-3">
+          <div>
+            <div className="text-xs font-mono font-bold uppercase text-primary">
+              Live Physical-Cue Monitoring Switch
+            </div>
+            <div className="text-xs text-text-dim">
+              Toggle facial-cue monitoring for this patient (honors patient camera consent).
+            </div>
+          </div>
+          <button
+            type="button"
+            disabled={togglingMonitor || !selectedPatient}
+            onClick={handleToggleMonitoring}
+            className={`px-4 py-2 rounded-full font-mono text-xs font-bold transition ${
+              status?.consent_monitoring ?? true
+                ? 'bg-[#6f8d42] text-white'
+                : 'bg-bg-deep border border-primary/30 text-text-main'
+            }`}
+          >
+            {togglingMonitor
+              ? 'Updating...'
+              : (status?.consent_monitoring ?? true)
+                ? '● Monitoring: ON (Click to Pause)'
+                : '○ Monitoring: OFF (Click to Enable)'}
+          </button>
+        </div>
+
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 font-mono text-xs">
+          {[
+            { label: 'Sweat / Facial Sheen', value: faceCues?.sweat_cue ?? 0 },
+            { label: 'Uneasiness', value: faceCues?.uneasiness_cue ?? 0 },
+            { label: 'Discomfort / Tension', value: faceCues?.discomfort_cue ?? 0 },
+          ].map((m) => {
+            const color = m.value >= 75 ? '#d94646' : m.value >= 55 ? '#d4891a' : '#6f8d42';
+            return (
+              <div key={m.label} className="rounded-lg bg-bg-deep border border-primary/15 p-3 space-y-1.5">
+                <div className="flex justify-between">
+                  <span className="text-text-dim">{m.label}</span>
+                  <strong style={{ color }}>{m.value}%</strong>
+                </div>
+                <div className="h-2 rounded-full bg-white overflow-hidden">
+                  <div
+                    className="h-full rounded-full transition-all"
+                    style={{ width: `${Math.min(100, m.value)}%`, background: color }}
+                  />
+                </div>
+              </div>
+            );
+          })}
+        </div>
       </div>
 
       {error && (
