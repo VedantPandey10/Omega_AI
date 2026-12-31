@@ -21,10 +21,35 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
+import subprocess
+import sys
 import time
 from datetime import datetime, timezone
 from pathlib import Path
-from typing import Dict, List, Tuple, cast
+from typing import Any, Dict, List, Tuple, cast
+
+REPO_ROOT = Path(__file__).resolve().parents[2]
+if str(REPO_ROOT) not in sys.path:
+    sys.path.insert(0, str(REPO_ROOT))
+
+# If launched with a Python interpreter missing GPU/ML packages (e.g., root .venv),
+# automatically re-run under backend/.venv where torch+CUDA/matplotlib/sklearn live.
+try:
+    import matplotlib  # noqa: F401
+    import torch  # noqa: F401
+    import torchvision  # noqa: F401
+except ModuleNotFoundError:
+    backend_py = REPO_ROOT / "backend" / ".venv" / "Scripts" / "python.exe"
+    if backend_py.exists() and Path(sys.executable).resolve() != backend_py.resolve():
+        env = os.environ.copy()
+        env.setdefault("TORCH_HOME", r"D:\Temp\torch_cache")
+        raise SystemExit(
+            subprocess.call([str(backend_py), str(Path(__file__).resolve()), *sys.argv[1:]], env=env)
+        )
+    raise
+
+os.environ.setdefault("TORCH_HOME", r"D:\Temp\torch_cache")
 
 import matplotlib
 import numpy as np
@@ -35,7 +60,6 @@ from sklearn.metrics import accuracy_score, classification_report, confusion_mat
 from torch.utils.data import DataLoader, Dataset
 from torchvision import models, transforms
 
-REPO_ROOT = Path(__file__).resolve().parents[2]
 DEFAULT_RAF_ROOT = Path(r"D:\Downloads\DATASET")
 DEFAULT_OUT_DIR = REPO_ROOT / "ml" / "models" / "omega-face-cnn-v2.0.0"
 
@@ -71,17 +95,17 @@ class RafDbDataset(Dataset):
 def _build_model(arch: str, num_classes: int = 7) -> nn.Module:
     if arch == "mobilenet_v3_small":
         m = models.mobilenet_v3_small(weights=models.MobileNet_V3_Small_Weights.DEFAULT)
-        in_f = m.classifier[-1].in_features
+        in_f = cast(nn.Linear, m.classifier[-1]).in_features
         m.classifier[-1] = nn.Linear(in_f, num_classes)
         return m
     if arch == "efficientnet_b0":
         m = models.efficientnet_b0(weights=models.EfficientNet_B0_Weights.DEFAULT)
-        in_f = m.classifier[-1].in_features
+        in_f = cast(nn.Linear, m.classifier[-1]).in_features
         m.classifier[-1] = nn.Linear(in_f, num_classes)
         return m
     # Default: ResNet18 (fast, strong accuracy, low VRAM on RTX 2050 4GB)
     m = models.resnet18(weights=models.ResNet18_Weights.DEFAULT)
-    m.fc = nn.Sequential(nn.Dropout(0.25), nn.Linear(m.fc.in_features, num_classes))
+    setattr(m, "fc", nn.Sequential(nn.Dropout(0.25), nn.Linear(m.fc.in_features, num_classes)))
     return m
 
 
@@ -101,13 +125,13 @@ def _compute_metrics(y_true: np.ndarray, y_pred: np.ndarray, classes: List[str])
             labels=list(range(len(classes))),
             target_names=classes,
             output_dict=True,
-            zero_division=cast(float, 0),
+            zero_division=cast(Any, 0),
         ),
     )
     return {
         "accuracy": round(float(accuracy_score(y_true, y_pred)), 4),
-        "macro_f1": round(float(f1_score(y_true, y_pred, average="macro", zero_division=cast(float, 0))), 4),
-        "weighted_f1": round(float(f1_score(y_true, y_pred, average="weighted", zero_division=cast(float, 0))), 4),
+        "macro_f1": round(float(f1_score(y_true, y_pred, average="macro", zero_division=cast(Any, 0))), 4),
+        "weighted_f1": round(float(f1_score(y_true, y_pred, average="weighted", zero_division=cast(Any, 0))), 4),
         "per_class": {
             c: {
                 "precision": round(float(rep[c]["precision"]), 4),
