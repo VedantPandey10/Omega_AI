@@ -131,7 +131,7 @@ export default function Messages({ refreshSignal, onUnreadChanged }: MessagesPro
                   onClick={() => setSelectedId(p.id)}
                   className={`w-full text-left px-3 py-2.5 rounded-lg border transition flex items-center justify-between gap-2 ${
                     p.id === selectedId
-                      ? 'bg-[#edf2e4] border-[#8aa362]/60 text-[#1e231c]'
+                      ? 'bg-[#e3f7f2] border-[#0d6876]/55 text-[#111d20]'
                       : 'bg-bg-deep border-primary/10 text-text-dim hover:border-primary/40'
                   }`}
                 >
@@ -164,7 +164,7 @@ export default function Messages({ refreshSignal, onUnreadChanged }: MessagesPro
               {activePatient ? activePatient.name : 'Select a patient'}
             </div>
             {activePatient && (
-              <span className="text-[10px] font-mono uppercase px-2.5 py-1 rounded-full bg-[#edf2e4] text-[#3f5222]">
+              <span className="text-[10px] font-mono uppercase px-2.5 py-1 rounded-full bg-[#a2ebfb]/45 text-[#00414d]">
                 {activePatient.condition_state}
               </span>
             )}
@@ -185,8 +185,8 @@ export default function Messages({ refreshSignal, onUnreadChanged }: MessagesPro
                         m.priority === 'emergency'
                           ? 'bg-[#fdecec] border-[#d94646]/60 text-[#7d1818]'
                           : isPatient
-                            ? 'bg-white border-[#8aa362]/30 text-[#1e231c]'
-                            : 'bg-[#f28a49] border-[#f28a49] text-white'
+                            ? 'bg-white border-[#0d6876]/25 text-[#111d20]'
+                            : 'bg-primary border-primary text-white'
                       }`}
                     >
                       <div className={`text-[10px] font-mono mb-1 flex items-center justify-between gap-3 ${isPatient ? 'text-text-dim' : 'text-white/80'}`}>
@@ -241,7 +241,7 @@ export default function Messages({ refreshSignal, onUnreadChanged }: MessagesPro
                   type="button"
                   disabled={!selectedId || sending}
                   onClick={() => handleSend(qr)}
-                  className="text-[11px] font-mono px-2.5 py-1 rounded-full border border-[#8aa362]/40 bg-[#edf2e4] text-[#3f5222] hover:bg-[#8aa362] hover:text-white transition"
+                  className="text-[11px] font-mono px-2.5 py-1 rounded-full border border-[#0d6876]/35 bg-[#e3f7f2] text-[#00414d] hover:bg-[#0d6876] hover:text-white transition"
                 >
                   {qr}
                 </button>
@@ -260,7 +260,7 @@ export default function Messages({ refreshSignal, onUnreadChanged }: MessagesPro
                 type="button"
                 disabled={!selectedId || !draft.trim() || sending}
                 onClick={() => handleSend()}
-                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-[#f28a49] text-white font-mono text-xs font-bold hover:opacity-90 disabled:opacity-50"
+                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-primary text-white font-mono text-xs font-bold hover:bg-primary-container disabled:opacity-50"
               >
                 <Send size={14} /> Reply
               </button>

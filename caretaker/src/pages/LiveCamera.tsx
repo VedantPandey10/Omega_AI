@@ -217,7 +217,7 @@ export default function LiveCamera({ refreshSignal }: LiveCameraProps) {
         </select>
       </header>
 
-      <div className="p-3 rounded-xl border border-[#8aa362]/40 bg-[#edf2e4] text-[#3f5222] text-xs inline-flex items-center gap-2">
+      <div className="p-3 rounded-xl border border-[#0d6876]/40 bg-[#e3f7f2] text-[#00414d] text-xs inline-flex items-center gap-2">
         <ShieldCheck size={15} />
         Live monitoring analyzes visible sweat/sheen, uneasiness, and discomfort cues only (SpO2 &amp; HR are fed manually by you). Patient consent and a visible active indicator remain required.
       </div>
@@ -288,7 +288,7 @@ export default function LiveCamera({ refreshSignal }: LiveCameraProps) {
           <div className="flex items-center justify-between text-xs font-mono flex-wrap gap-2">
             <div>
               Status:{' '}
-              <strong className={status?.status === 'active' ? 'text-[#3f5222]' : 'text-text-dim'}>
+              <strong className={status?.status === 'active' ? 'text-[#00414d]' : 'text-text-dim'}>
                 {status?.status?.toUpperCase() || 'STOPPED'}
               </strong>{' '}
               • Consent: <strong>{status?.consent_confirmed ? 'GRANTED' : 'REQUIRED'}</strong>
@@ -300,7 +300,7 @@ export default function LiveCamera({ refreshSignal }: LiveCameraProps) {
 
           <div
             ref={containerRef}
-            className="relative w-full aspect-video rounded-xl overflow-hidden bg-[#1e231c] flex items-center justify-center"
+            className="relative w-full aspect-video rounded-xl overflow-hidden bg-[#111d20] flex items-center justify-center"
           >
             <video ref={videoRef} autoPlay playsInline className="w-full h-full object-cover" />
             {streamState !== 'connected' && (
@@ -328,7 +328,7 @@ export default function LiveCamera({ refreshSignal }: LiveCameraProps) {
                 type="button"
                 disabled={status?.status !== 'active'}
                 onClick={handleStartView}
-                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-[#f28a49] text-white text-xs font-mono font-bold disabled:opacity-40"
+                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-primary text-white text-xs font-mono font-bold hover:bg-primary-container disabled:opacity-40"
               >
                 <Video size={14} /> Start Viewing
               </button>
@@ -336,7 +336,7 @@ export default function LiveCamera({ refreshSignal }: LiveCameraProps) {
               <button
                 type="button"
                 onClick={handleStopView}
-                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-[#1e231c] text-white text-xs font-mono font-bold"
+                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-[#111d20] text-white text-xs font-mono font-bold"
               >
                 <VideoOff size={14} /> Stop Viewing
               </button>

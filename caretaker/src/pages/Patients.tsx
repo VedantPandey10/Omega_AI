@@ -94,14 +94,14 @@ export default function Patients({ refreshSignal }: PatientsProps) {
         </select>
         <button
           type="submit"
-          className="px-4 py-2 rounded bg-primary text-bg-deep font-mono font-bold text-xs"
+          className="px-4 py-2 rounded bg-primary text-white font-mono font-bold text-xs hover:bg-primary-container transition"
         >
           LINK PATIENT
         </button>
       </form>
 
       {status && (
-        <div className="p-3 rounded-xl border border-[#8aa362]/45 bg-[#edf2e4] text-[#3f5222] text-xs font-mono font-semibold">
+        <div className="p-3 rounded-xl border border-[#0d6876]/40 bg-[#e3f7f2] text-[#00414d] text-xs font-mono font-semibold">
           {status}
         </div>
       )}
@@ -151,7 +151,7 @@ export default function Patients({ refreshSignal }: PatientsProps) {
                 className={`px-2 py-1 text-[10px] rounded font-mono ${
                   p.status === 'online'
                     ? 'bg-primary/20 text-primary'
-                    : 'bg-[#eef1e7] text-[#555e4f]'
+                    : 'bg-[#e3f0f4] text-[#4d6065]'
                 }`}
               >
                 {p.status.toUpperCase()}

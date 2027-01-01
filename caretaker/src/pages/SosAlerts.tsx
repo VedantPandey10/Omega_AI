@@ -12,7 +12,7 @@ const statusStyles: Record<string, string> = {
   active: 'bg-[#d94646] text-white',
   escalated: 'bg-[#a12727] text-white',
   acknowledged: 'bg-[#fef6df] text-[#7a4f00] border border-[#d4891a]/50',
-  resolved: 'bg-[#edf2e4] text-[#3f5222] border border-[#8aa362]/40',
+  resolved: 'bg-[#e3f7f2] text-[#00414d] border border-[#0d6876]/40',
   cancelled: 'bg-bg-deep text-text-dim border border-primary/20',
 };
 
@@ -117,7 +117,7 @@ export default function SosAlerts({ refreshSignal, onAlertsChanged }: SosAlertsP
                 <div className="mt-4 flex flex-wrap gap-2 items-center">
                   <Link
                     to={`/patient/${sos.patient_id}`}
-                    className="text-xs font-mono font-bold px-3.5 py-2 rounded-full border border-primary/40 bg-bg-deep text-text-main hover:bg-[#edf2e4]"
+                    className="text-xs font-mono font-bold px-3.5 py-2 rounded-full border border-primary/40 bg-bg-deep text-text-main hover:bg-[#e3f7f2]"
                   >
                     VIEW PATIENT
                   </Link>
@@ -141,7 +141,7 @@ export default function SosAlerts({ refreshSignal, onAlertsChanged }: SosAlertsP
                         <button
                           type="button"
                           onClick={() => handleAction(sos.id, 'acknowledge')}
-                          className="text-xs font-mono font-bold px-3.5 py-2 rounded-full bg-[#f28a49] text-white hover:opacity-90"
+                          className="text-xs font-mono font-bold px-3.5 py-2 rounded-full bg-primary text-white hover:bg-primary-container"
                         >
                           ACKNOWLEDGE SOS
                         </button>
@@ -158,13 +158,13 @@ export default function SosAlerts({ refreshSignal, onAlertsChanged }: SosAlertsP
                       <button
                         type="button"
                         onClick={() => handleAction(sos.id, 'resolve')}
-                        className="text-xs font-mono font-bold px-3 py-2 rounded-full border border-[#8aa362]/50 bg-[#edf2e4] text-[#3f5222]"
+                        className="text-xs font-mono font-bold px-3 py-2 rounded-full border border-[#0d6876]/45 bg-[#e3f7f2] text-[#00414d]"
                       >
                         Resolve
                       </button>
                     </>
                   ) : (
-                    <span className="inline-flex items-center gap-1.5 text-xs font-mono font-bold text-[#3f5222]">
+                    <span className="inline-flex items-center gap-1.5 text-xs font-mono font-bold text-[#00414d]">
                       <CheckCircle2 size={14} /> {sos.status.toUpperCase()}
                     </span>
                   )}

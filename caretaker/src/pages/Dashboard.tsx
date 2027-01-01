@@ -1,57 +1,23 @@
 import { useEffect, useState } from 'react';
-import { AlertTriangle, Gauge, HeartPulse, RefreshCw, Search, User } from 'lucide-react';
-import { Link, useNavigate } from 'react-router-dom';
-import { fetchDashboard, linkPatientByCode, type DashboardData } from '../services/api';
+import { AlertTriangle, Gauge, HeartPulse, RefreshCw, User } from 'lucide-react';
+import { Link } from 'react-router-dom';
+import { fetchDashboard, type DashboardData } from '../services/api';
 
 interface DashboardProps {
   refreshSignal: number;
 }
 
 const stateBadge: Record<string, string> = {
-  GOOD: 'bg-[#edf2e4] text-[#3f5222] border-[#8aa362]/50',
-  CONCERNING: 'bg-[#fef6df] text-[#7a4f00] border-[#d4891a]/45',
-  CRITICAL: 'bg-[#fdecec] text-[#a12727] border-[#d94646]/50',
-  UNCERTAIN: 'bg-[#eef1e7] text-[#4b5246] border-[#d5dcc7]',
+  GOOD: 'bg-[#e3f7f2] text-[#00414d] border-[#0d6876]/40',
+  CONCERNING: 'bg-[#ffdbc8] text-[#8a3f0c] border-[#f28c45]/50',
+  CRITICAL: 'bg-[#ffdad6] text-[#9e1f1f] border-[#dc4545]/50',
+  UNCERTAIN: 'bg-[#e3f0f4] text-[#4d6065] border-[#70797b]/30',
 };
 
 export default function Dashboard({ refreshSignal }: DashboardProps) {
-  const navigate = useNavigate();
   const [data, setData] = useState<DashboardData | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
-  const [patientIdInput, setPatientIdInput] = useState('');
-  const [lookupBusy, setLookupBusy] = useState(false);
-  const [lookupError, setLookupError] = useState<string | null>(null);
-
-  const handleOpenByPatientId = async (e: React.FormEvent) => {
-    e.preventDefault();
-    const code = patientIdInput.trim().toUpperCase();
-    if (!code) return;
-    setLookupError(null);
-    // 1. Check already-linked patients first for instant navigation
-    const match = data?.patients.find(
-      (p) => (p.user_code || '').toUpperCase() === code || p.username.toUpperCase() === code,
-    );
-    if (match) {
-      setPatientIdInput('');
-      navigate(`/patient/${match.id}`);
-      return;
-    }
-    // 2. Otherwise link via Supabase backend by PAT-xxxxYear code & open logs immediately
-    setLookupBusy(true);
-    try {
-      const res = await linkPatientByCode(code, 'primary');
-      setPatientIdInput('');
-      await load();
-      navigate(`/patient/${res.patient_id}`);
-    } catch (err) {
-      setLookupError(
-        err instanceof Error ? err.message : `Patient ID "${code}" not found.`,
-      );
-    } finally {
-      setLookupBusy(false);
-    }
-  };
 
   const load = async () => {
     try {
@@ -74,10 +40,10 @@ export default function Dashboard({ refreshSignal }: DashboardProps) {
       <header className="flex items-end justify-between gap-4 flex-wrap">
         <div>
           <h1 className="text-3xl font-bold font-mono tracking-wide text-text-main">
-            System <span className="text-primary">Overview</span>
+            Caretaker <span className="text-primary">Dashboard</span>
           </h1>
           <p className="text-text-dim mt-1 font-mono text-sm">
-            Live HealthGuard & assistive communication monitoring
+            All your activities, alerts, and linked patients
           </p>
         </div>
         <button
@@ -99,45 +65,13 @@ export default function Dashboard({ refreshSignal }: DashboardProps) {
         <div className="text-text-dim font-mono text-sm">Loading live patient dashboard...</div>
       ) : (
         <>
-          {/* Quick Patient ID Entry (shown immediately after login for multi-patient caretakers) */}
-          <form
-            onSubmit={handleOpenByPatientId}
-            className="bg-bg-panel border-2 border-primary/30 rounded-2xl p-4 flex flex-col gap-2 shadow-sm"
-          >
-            <div className="flex flex-wrap items-center gap-3">
-              <div className="flex items-center gap-2 text-primary font-mono text-xs font-bold uppercase tracking-wider">
-                <Search size={15} />
-                Enter Patient ID
-              </div>
-              <input
-                value={patientIdInput}
-                onChange={(e) => {
-                  setPatientIdInput(e.target.value);
-                  setLookupError(null);
-                }}
-                placeholder="e.g. PAT-00012027"
-                className="flex-1 min-w-[200px] bg-bg-deep border border-primary/25 rounded-full px-4 py-2 text-sm font-mono uppercase focus:border-primary focus:outline-none"
-              />
-              <button
-                type="submit"
-                disabled={lookupBusy || !patientIdInput.trim()}
-                className="px-5 py-2 rounded-full bg-primary text-white font-mono font-bold text-xs disabled:opacity-50"
-              >
-                {lookupBusy ? 'Loading...' : 'Open Patient Logs'}
-              </button>
-            </div>
-            {lookupError && (
-              <div className="text-xs font-mono text-[#a12727] px-1">{lookupError}</div>
-            )}
-          </form>
-
           <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5">
             {[
-              { label: 'Messages', to: '/messages', tone: 'bg-[#edf2e4] border-[#8aa362]/40 text-[#3f5222]' },
-              { label: 'SOS Alerts', to: '/sos', tone: 'bg-[#fdecec] border-[#d94646]/50 text-[#a12727]' },
-              { label: 'Live Camera', to: '/camera', tone: 'bg-[#f4f1fc] border-[#b794ec]/50 text-[#523484]' },
-              { label: 'Medical Reports', to: '/reports', tone: 'bg-[#fef6df] border-[#d4891a]/45 text-[#7a4f00]' },
-              { label: 'Health History', to: '/alerts', tone: 'bg-bg-panel border-primary/25 text-text-main' },
+              { label: 'Patient Dashboard', to: '/patient-dashboard', tone: 'bg-primary text-white border-primary' },
+              { label: 'Messages', to: '/messages', tone: 'bg-[#a2ebfb]/45 border-[#0d6876]/35 text-[#00414d]' },
+              { label: 'SOS Alerts', to: '/sos', tone: 'bg-[#ffdad6] border-[#dc4545]/50 text-[#9e1f1f]' },
+              { label: 'Live Camera', to: '/camera', tone: 'bg-[#e3f0f4] border-[#0e5a68]/30 text-[#0e5a68]' },
+              { label: 'Medical Reports', to: '/reports', tone: 'bg-[#ffdbc8]/80 border-[#f28c45]/45 text-[#8a3f0c]' },
               { label: 'Patients', to: '/patients', tone: 'bg-bg-panel border-primary/25 text-text-main' },
             ].map((tile) => (
               <Link

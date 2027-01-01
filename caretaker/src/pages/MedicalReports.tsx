@@ -211,7 +211,7 @@ export default function MedicalReports({ refreshSignal }: MedicalReportsProps) {
           type="button"
           disabled={!file || !selectedPatient || !title.trim() || uploading}
           onClick={handleUpload}
-          className="px-5 py-2 rounded-full bg-[#f28a49] text-white font-mono text-xs font-bold disabled:opacity-50"
+          className="px-5 py-2 rounded-full bg-primary text-white font-mono text-xs font-bold hover:bg-primary-container disabled:opacity-50"
         >
           {uploading ? 'EXTRACTING & SUMMARIZING...' : 'UPLOAD & SUMMARIZE'}
         </button>
@@ -243,7 +243,7 @@ export default function MedicalReports({ refreshSignal }: MedicalReportsProps) {
                   onClick={() => setActiveReport(r)}
                   className={`w-full text-left p-3 rounded-lg border transition ${
                     activeReport?.id === r.id
-                      ? 'bg-[#edf2e4] border-[#8aa362]/60'
+                      ? 'bg-[#e3f7f2] border-[#0d6876]/55'
                       : 'bg-bg-deep border-primary/10 hover:border-primary/40'
                   }`}
                 >
@@ -328,7 +328,7 @@ export default function MedicalReports({ refreshSignal }: MedicalReportsProps) {
                     <button
                       type="button"
                       onClick={() => handleDownload(`/reports/summary/${activeReport.summary!.id}/pdf`, `${activeReport.title}-summary.pdf`)}
-                      className="inline-flex items-center gap-1.5 text-xs font-mono font-bold px-3 py-1.5 rounded-full bg-[#8aa362] text-white"
+                      className="inline-flex items-center gap-1.5 text-xs font-mono font-bold px-3 py-1.5 rounded-full bg-[#0d6876] text-white"
                     >
                       <Download size={13} /> Summary PDF
                     </button>
@@ -426,14 +426,14 @@ export default function MedicalReports({ refreshSignal }: MedicalReportsProps) {
                 <div className="flex items-center justify-between">
                   <span className="font-mono text-xs font-bold uppercase text-text-dim">Caretaker Notes</span>
                   {activeReport.summary?.doctor_reviewed ? (
-                    <span className="inline-flex items-center gap-1 text-xs font-mono font-bold text-[#3f5222]">
+                    <span className="inline-flex items-center gap-1 text-xs font-mono font-bold text-[#00414d]">
                       <CheckCircle2 size={14} /> REVIEWED
                     </span>
                   ) : (
                     <button
                       type="button"
                       onClick={handleReview}
-                      className="text-[11px] font-mono font-bold px-3 py-1 rounded-full border border-[#8aa362] text-[#3f5222]"
+                      className="text-[11px] font-mono font-bold px-3 py-1 rounded-full border border-[#0d6876] text-[#00414d]"
                     >
                       Mark Reviewed
                     </button>

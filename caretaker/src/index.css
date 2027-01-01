@@ -1,15 +1,24 @@
 @import "tailwindcss";
 
 @theme {
-  --color-primary: #f28a49;
-  --color-primary-glow: rgba(242, 138, 73, 0.25);
-  --color-sage: #8aa362;
-  --color-lavender: #b794ec;
-  --color-butter: #f4d37b;
-  --color-bg-deep: #f4f6f0;
+  --color-primary: #00414d;
+  --color-primary-container: #0e5a68;
+  --color-secondary: #0d6876;
+  --color-secondary-container: #a2ebfb;
+  --color-tertiary: #f28c45;
+  --color-tertiary-container: #ffdbc8;
+  --color-primary-glow: rgba(0, 65, 77, 0.22);
+  --color-sage: #0d6876;
+  --color-lavender: #0e5a68;
+  --color-butter: #f28c45;
+  --color-error: #dc4545;
+  --color-error-container: #ffdad6;
+  --color-bg-deep: #e9f6fa;
+  --color-surface-container: #e3f0f4;
   --color-bg-panel: #ffffff;
-  --color-text-main: #1e231c;
-  --color-text-dim: #656d60;
+  --color-outline: #70797b;
+  --color-text-main: #111d20;
+  --color-text-dim: #4d6065;
 
   --font-main: "Plus Jakarta Sans", system-ui, sans-serif;
   --font-mono: "JetBrains Mono", monospace;
@@ -27,8 +36,8 @@ body,
 body {
   background-color: var(--color-bg-deep);
   background-image:
-    radial-gradient(circle at 0% 0%, rgba(138, 163, 98, 0.2), transparent 40%),
-    radial-gradient(circle at 100% 100%, rgba(244, 211, 123, 0.2), transparent 45%);
+    radial-gradient(circle at 0% 0%, rgba(162, 235, 251, 0.28), transparent 42%),
+    radial-gradient(circle at 100% 100%, rgba(13, 104, 118, 0.08), transparent 45%);
   color: var(--color-text-main);
   font-family: var(--font-main);
   margin: 0;
@@ -45,7 +54,7 @@ body {
   background: transparent;
 }
 ::-webkit-scrollbar-thumb {
-  background: rgba(138, 163, 98, 0.45);
+  background: rgba(13, 104, 118, 0.35);
   border-radius: 10px;
 }
 ::-webkit-scrollbar-thumb:hover {

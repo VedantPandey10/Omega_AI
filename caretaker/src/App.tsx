@@ -7,6 +7,7 @@ import ConditionAlertOverlay, {
   type ActiveYellowWarning,
 } from './components/ConditionAlertOverlay';
 import Dashboard from './pages/Dashboard';
+import PatientDashboard from './pages/PatientDashboard';
 import PatientDetail from './pages/PatientDetail';
 import Patients from './pages/Patients';
 import Alerts from './pages/Alerts';
@@ -346,6 +347,10 @@ function App() {
             <Routes>
               <Route path="/" element={<Navigate to="/dashboard" replace />} />
               <Route path="/dashboard" element={<Dashboard refreshSignal={refreshSignal} />} />
+              <Route
+                path="/patient-dashboard"
+                element={<PatientDashboard refreshSignal={refreshSignal} />}
+              />
               <Route path="/patients" element={<Patients refreshSignal={refreshSignal} />} />
               <Route
                 path="/messages"

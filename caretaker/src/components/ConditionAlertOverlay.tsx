@@ -204,7 +204,7 @@ export default function ConditionAlertOverlay({
                     navigate(`/patient/${severeAlarm.patientId}`);
                     onAcknowledgeSevere();
                   }}
-                  className="flex-1 inline-flex items-center justify-center gap-2 px-4 py-3 rounded-full bg-[#1e231c] text-white font-mono font-bold text-xs hover:opacity-95"
+                  className="flex-1 inline-flex items-center justify-center gap-2 px-4 py-3 rounded-full bg-[#111d20] text-white font-mono font-bold text-xs hover:opacity-95"
                 >
                   <User size={15} /> VIEW PATIENT
                 </button>

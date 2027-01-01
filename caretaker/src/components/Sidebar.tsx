@@ -3,6 +3,7 @@ import {
   Activity,
   Bell,
   FileText,
+  HeartPulse,
   LogOut,
   MessageSquare,
   Settings,
@@ -32,7 +33,8 @@ export default function Sidebar({
   onLogout,
 }: SidebarProps) {
   const navItems = [
-    { name: 'Home', path: '/dashboard', icon: Activity },
+    { name: 'Caretaker Dashboard', path: '/dashboard', icon: Activity },
+    { name: 'Patient Dashboard', path: '/patient-dashboard', icon: HeartPulse },
     { name: 'Messages', path: '/messages', icon: MessageSquare, badge: unreadMessages },
     { name: 'SOS Alerts', path: '/sos', icon: Siren, badge: activeSosCount, urgent: true },
     { name: 'Live Camera', path: '/camera', icon: Video },

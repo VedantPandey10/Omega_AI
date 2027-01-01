@@ -1,4 +1,4 @@
-import { Activity, FileText, MessageSquare, Siren, Video } from 'lucide-react';
+import { Activity, FileText, HeartPulse, MessageSquare, Siren, Video } from 'lucide-react';
 import { NavLink } from 'react-router-dom';
 
 interface MobileNavProps {
@@ -9,6 +9,7 @@ interface MobileNavProps {
 export default function MobileNav({ activeSosCount = 0, unreadMessages = 0 }: MobileNavProps) {
   const items = [
     { to: '/dashboard', label: 'Home', icon: Activity },
+    { to: '/patient-dashboard', label: 'Patient', icon: HeartPulse },
     { to: '/messages', label: 'Msgs', icon: MessageSquare, badge: unreadMessages },
     { to: '/sos', label: 'SOS', icon: Siren, badge: activeSosCount },
     { to: '/camera', label: 'Cam', icon: Video },
@@ -17,7 +18,7 @@ export default function MobileNav({ activeSosCount = 0, unreadMessages = 0 }: Mo
 
   return (
     <nav className="md:hidden fixed bottom-0 inset-x-0 border-t border-primary/20 bg-bg-panel/95 backdrop-blur px-1.5 py-2 z-40">
-      <div className="grid grid-cols-5 gap-1">
+      <div className="grid grid-cols-6 gap-1">
         {items.map((item) => (
           <NavLink
             key={item.to}

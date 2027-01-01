@@ -34,10 +34,17 @@ import { caretakerSocket } from '../services/websocket';
 
 interface PatientDetailProps {
   refreshSignal: number;
+  patientId?: string;
+  onSwitchPatient?: () => void;
 }
 
-export default function PatientDetail({ refreshSignal }: PatientDetailProps) {
-  const { id = '' } = useParams();
+export default function PatientDetail({
+  refreshSignal,
+  patientId,
+  onSwitchPatient,
+}: PatientDetailProps) {
+  const params = useParams();
+  const id = patientId ?? params.id ?? '';
   const [patient, setPatient] = useState<LivePatient | null>(null);
   const [readings, setReadings] = useState<HealthReadingItem[]>([]);
   const [notes, setNotes] = useState<CaregiverNoteItem[]>([]);
@@ -182,12 +189,23 @@ export default function PatientDetail({ refreshSignal }: PatientDetailProps) {
   return (
     <div className="p-6 md:p-8 h-full flex flex-col gap-6">
       <header>
-        <Link
-          to="/dashboard"
-          className="inline-flex items-center gap-2 text-primary hover:text-text-main font-mono text-sm mb-3"
-        >
-          <ArrowLeft size={16} /> Back to Dashboard
-        </Link>
+        <div className="flex flex-wrap items-center justify-between gap-3 mb-3">
+          <Link
+            to="/dashboard"
+            className="inline-flex items-center gap-2 text-primary hover:text-text-main font-mono text-sm"
+          >
+            <ArrowLeft size={16} /> Back to Caretaker Dashboard
+          </Link>
+          {onSwitchPatient && (
+            <button
+              type="button"
+              onClick={onSwitchPatient}
+              className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full border border-primary/40 bg-primary/10 text-primary hover:bg-primary hover:text-white font-mono text-xs font-bold transition"
+            >
+              Switch Patient ID
+            </button>
+          )}
+        </div>
         <div className="flex items-end justify-between gap-4 flex-wrap">
           <div>
             <h1 className="text-3xl font-bold font-mono tracking-wide flex items-center gap-3">
@@ -305,7 +323,7 @@ export default function PatientDetail({ refreshSignal }: PatientDetailProps) {
             <button
               type="submit"
               disabled={savingReading}
-              className="px-4 py-2 rounded-full bg-primary text-bg-deep font-mono font-bold"
+              className="px-4 py-2 rounded-full bg-primary text-white font-mono font-bold hover:bg-primary-container transition"
             >
               {savingReading ? 'Saving...' : 'Save SpO2 & HR'}
             </button>
@@ -326,9 +344,9 @@ export default function PatientDetail({ refreshSignal }: PatientDetailProps) {
                 : 'Normal');
           const styleMap = {
             Normal: {
-              box: 'border-[#8aa362]/50 bg-[#edf2e4]',
+              box: 'border-[#0d6876]/40 bg-[#e3f7f2]',
               badge: 'bg-[#6f8d42] text-white',
-              text: 'text-[#3f5222]',
+              text: 'text-[#00414d]',
               bar: '#6f8d42',
             },
             Abnormal: {
@@ -515,17 +533,17 @@ export default function PatientDetail({ refreshSignal }: PatientDetailProps) {
               <ResponsiveContainer width="100%" height="100%">
                 <LineChart data={chartData}>
                   <CartesianGrid strokeDasharray="3 3" stroke="rgba(101,109,96,0.18)" />
-                  <XAxis dataKey="time" stroke="#656d60" fontSize={11} />
-                  <YAxis stroke="#656d60" fontSize={11} />
+                  <XAxis dataKey="time" stroke="#4d6065" fontSize={11} />
+                  <YAxis stroke="#4d6065" fontSize={11} />
                   <Tooltip
                     contentStyle={{
                       backgroundColor: '#ffffff',
                       borderColor: '#dfe5d4',
                       borderRadius: '12px',
-                      color: '#1e231c',
+                      color: '#111d20',
                     }}
                   />
-                  <Line type="monotone" dataKey="hr" name="Heart Rate" stroke="#f28a49" strokeWidth={2.5} />
+                  <Line type="monotone" dataKey="hr" name="Heart Rate" stroke="#f28c45" strokeWidth={2.5} />
                   <Line type="monotone" dataKey="spo2" name="SpO2" stroke="#6f8d42" strokeWidth={2.5} />
                   <Line type="monotone" dataKey="rr" name="Resp. Rate" stroke="#8d5fd3" strokeWidth={2.5} />
                 </LineChart>
@@ -583,7 +601,7 @@ export default function PatientDetail({ refreshSignal }: PatientDetailProps) {
             <button
               type="submit"
               disabled={sendingReply}
-              className="px-3 py-2 rounded bg-primary text-bg-deep font-mono font-bold text-xs"
+              className="px-3 py-2 rounded bg-primary text-white font-mono font-bold text-xs hover:bg-primary-container transition"
             >
               {sendingReply ? 'Sending...' : 'Speak Reply'}
             </button>
@@ -629,7 +647,7 @@ export default function PatientDetail({ refreshSignal }: PatientDetailProps) {
               placeholder="Add care observation note..."
               className="flex-1 bg-bg-deep border border-primary/20 rounded px-3 py-2 text-sm focus:border-primary focus:outline-none"
             />
-            <button type="submit" className="px-3 py-2 rounded bg-primary text-bg-deep font-mono font-bold text-xs">
+            <button type="submit" className="px-3 py-2 rounded bg-primary text-white font-mono font-bold text-xs hover:bg-primary-container transition">
               Save
             </button>
           </form>

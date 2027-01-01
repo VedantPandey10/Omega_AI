@@ -123,7 +123,7 @@ export default function Settings({ user, wsOnline, onUserUpdated }: SettingsProp
             </label>
 
             {feedback && (
-              <div className="p-2.5 rounded-lg border border-[#8aa362]/45 bg-[#edf2e4] text-[#3f5222] text-xs font-mono font-semibold">
+              <div className="p-2.5 rounded-lg border border-[#0d6876]/40 bg-[#e3f7f2] text-[#00414d] text-xs font-mono font-semibold">
                 {feedback}
               </div>
             )}

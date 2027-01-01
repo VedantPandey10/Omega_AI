@@ -49,7 +49,7 @@ export default function Login({ onAuthenticated }: LoginProps) {
     <div className="min-h-[100dvh] w-full bg-bg-deep text-text-main flex items-start justify-center overflow-x-hidden overflow-y-auto p-4 sm:p-6">
       <div className="w-full max-w-md my-auto bg-bg-panel border border-primary/30 rounded-xl p-6 sm:p-8 backdrop-blur-md shadow-lg">
         <div className="flex items-center gap-3 mb-6">
-          <div className="w-11 h-11 rounded-xl bg-primary text-bg-deep flex items-center justify-center font-mono font-bold text-xl">
+          <div className="w-11 h-11 rounded-xl bg-primary text-white flex items-center justify-center font-mono font-bold text-xl">
             Ω
           </div>
           <div>
@@ -67,8 +67,8 @@ export default function Login({ onAuthenticated }: LoginProps) {
             }}
             className={`flex-1 py-2 rounded font-mono text-xs border transition ${
               mode === 'login'
-                ? 'bg-primary text-bg-deep border-primary font-bold'
-                : 'border-primary/30 text-text-dim'
+                ? 'bg-primary text-white border-primary font-bold'
+                : 'border-primary/25 text-text-dim bg-surface-container/60'
             }`}
           >
             SIGN IN
@@ -81,8 +81,8 @@ export default function Login({ onAuthenticated }: LoginProps) {
             }}
             className={`flex-1 py-2 rounded font-mono text-xs border transition ${
               mode === 'register'
-                ? 'bg-primary text-bg-deep border-primary font-bold'
-                : 'border-primary/30 text-text-dim'
+                ? 'bg-primary text-white border-primary font-bold'
+                : 'border-primary/25 text-text-dim bg-surface-container/60'
             }`}
           >
             REGISTER
@@ -197,14 +197,14 @@ export default function Login({ onAuthenticated }: LoginProps) {
           <button
             type="submit"
             disabled={loading}
-            className="w-full py-2.5 rounded bg-primary text-bg-deep font-mono font-bold text-sm hover:opacity-90 disabled:opacity-50"
+            className="w-full py-2.5 rounded-lg bg-primary text-white font-mono font-bold text-sm hover:bg-primary-container transition disabled:opacity-50"
           >
             {loading ? 'CONNECTING...' : mode === 'login' ? 'OPEN COMMAND CENTER' : 'CREATE ACCOUNT'}
           </button>
         </form>
 
-        <p className="mt-5 flex items-center justify-center gap-2 text-[11px] text-text-dim text-center">
-          <ShieldCheck size={14} className="text-primary shrink-0" />
+        <p className="mt-5 flex items-center justify-center gap-2 text-[11px] text-[#7a3f10] bg-tertiary-container/70 border border-tertiary/30 rounded-xl px-3 py-2.5 text-center">
+          <ShieldCheck size={14} className="text-tertiary shrink-0" />
           Authenticated access required for patient health records.
         </p>
       </div>

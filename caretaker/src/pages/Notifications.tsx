@@ -54,7 +54,7 @@ export default function Notifications({ refreshSignal, onChanged }: Notification
         <button
           type="button"
           onClick={handleReadAll}
-          className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full border border-[#8aa362]/50 bg-[#edf2e4] text-[#3f5222] text-xs font-mono font-bold"
+          className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full border border-[#0d6876]/40 bg-[#e3f7f2] text-[#00414d] text-xs font-mono font-bold"
         >
           <CheckCheck size={14} /> Mark All Read
         </button>
@@ -74,7 +74,7 @@ export default function Notifications({ refreshSignal, onChanged }: Notification
                   ? 'bg-bg-panel border-primary/15 opacity-75'
                   : n.priority === 'critical'
                     ? 'bg-[#fdecec] border-[#d94646]/60'
-                    : 'bg-white border-[#8aa362]/40'
+                    : 'bg-white border-[#0d6876]/35'
               }`}
             >
               <div className="flex gap-3">
