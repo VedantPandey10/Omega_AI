@@ -91,11 +91,13 @@ class User(Base):
     __tablename__ = "users"
 
     id = Column(Uuid(as_uuid=True), primary_key=True, default=uuid.uuid4)
+    user_code = Column(String(32), unique=True, nullable=True, index=True)  # PAT-xxxxYYYY | CARE-xxxxYYYY
     username = Column(String(100), unique=True, nullable=False, index=True)
     hashed_password = Column(String(255), nullable=False)
     full_name = Column(String(200), nullable=True)
     email = Column(String(200), nullable=True)
     phone = Column(String(50), nullable=True)
+    address = Column(Text, nullable=True)
     role = Column(String(50), default="patient", index=True)  # patient | caregiver | doctor
     is_active = Column(Boolean, default=True)
     created_at = Column(DateTime(timezone=True), default=utcnow)

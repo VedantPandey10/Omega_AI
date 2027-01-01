@@ -98,9 +98,14 @@ export default function Sidebar({
       </nav>
 
       <div className="p-4 border-t border-primary/20 space-y-3">
-        <div className="px-2 text-xs font-mono">
+        <div className="px-2 text-xs font-mono space-y-0.5">
           <div className="text-text-main font-semibold truncate">{user.full_name || user.username}</div>
           <div className="text-text-dim uppercase text-[10px]">{user.role}</div>
+          {user.user_code && (
+            <div className="inline-block mt-1 px-2 py-0.5 rounded bg-primary/10 border border-primary/25 text-primary text-[10px] font-bold">
+              {user.user_code}
+            </div>
+          )}
         </div>
         <button
           type="button"

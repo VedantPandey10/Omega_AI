@@ -12,6 +12,9 @@ export default function Login({ onAuthenticated }: LoginProps) {
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [fullName, setFullName] = useState('');
+  const [phone, setPhone] = useState('');
+  const [email, setEmail] = useState('');
+  const [address, setAddress] = useState('');
   const [role, setRole] = useState<'caregiver' | 'doctor'>('caregiver');
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
@@ -28,6 +31,9 @@ export default function Login({ onAuthenticated }: LoginProps) {
               username: username.trim(),
               password,
               full_name: fullName.trim() || undefined,
+              phone: phone.trim() || undefined,
+              email: email.trim() || undefined,
+              address: address.trim() || undefined,
               role,
             });
       saveAuth(data);
@@ -89,10 +95,46 @@ export default function Login({ onAuthenticated }: LoginProps) {
               <label className="block">
                 <span className="text-xs font-mono text-text-dim">Full Name</span>
                 <input
+                  required
                   value={fullName}
                   onChange={(e) => setFullName(e.target.value)}
                   className="mt-1 w-full bg-bg-deep border border-primary/25 rounded px-3 py-2 text-sm focus:border-primary focus:outline-none"
                   placeholder="Dr. / Caregiver Name"
+                />
+              </label>
+              <label className="block">
+                <span className="text-xs font-mono text-text-dim">Mobile Number</span>
+                <input
+                  required
+                  type="tel"
+                  value={phone}
+                  onChange={(e) => setPhone(e.target.value)}
+                  className="mt-1 w-full bg-bg-deep border border-primary/25 rounded px-3 py-2 text-sm focus:border-primary focus:outline-none"
+                  placeholder="e.g. +91 9876543210"
+                  autoComplete="tel"
+                />
+              </label>
+              <label className="block">
+                <span className="text-xs font-mono text-text-dim">Email ID</span>
+                <input
+                  required
+                  type="email"
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                  className="mt-1 w-full bg-bg-deep border border-primary/25 rounded px-3 py-2 text-sm focus:border-primary focus:outline-none"
+                  placeholder="e.g. caretaker@example.com"
+                  autoComplete="email"
+                />
+              </label>
+              <label className="block">
+                <span className="text-xs font-mono text-text-dim">Address</span>
+                <input
+                  required
+                  value={address}
+                  onChange={(e) => setAddress(e.target.value)}
+                  className="mt-1 w-full bg-bg-deep border border-primary/25 rounded px-3 py-2 text-sm focus:border-primary focus:outline-none"
+                  placeholder="Full residential address"
+                  autoComplete="street-address"
                 />
               </label>
               <label className="block">

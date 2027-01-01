@@ -12,10 +12,12 @@ export const api = axios.create({
 
 export interface AuthUser {
   id: string;
+  user_code?: string | null;
   username: string;
   full_name?: string | null;
   email?: string | null;
   phone?: string | null;
+  address?: string | null;
   role: "patient" | "caregiver" | "doctor";
   is_active: boolean;
   created_at: string;
@@ -102,6 +104,7 @@ export const registerUser = (payload: {
   full_name?: string;
   email?: string;
   phone?: string;
+  address?: string;
   role?: "patient" | "caregiver" | "doctor";
 }) => api.post<TokenResponse>("/auth/register", { role: "patient", ...payload });
 

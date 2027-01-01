@@ -129,13 +129,22 @@ def test_full_patient_caretaker_workflow(client: TestClient):
     denied_conv = client.get(f"/api/caregiver/conversations/{patient_id}", headers=s_hdr)
     assert denied_conv.status_code == 403
 
-    # 4. Link primary caretaker to patient
+    # 4. Auto-generated PAT-/CARE-xxxxYear IDs & link by Patient ID (case-insensitive)
+    import re
+    from datetime import datetime, timezone
+    yr = datetime.now(timezone.utc).year
+    pat_code = patient["user"]["user_code"]
+    care_code = caretaker["user"]["user_code"]
+    assert pat_code and re.match(rf"^PAT-\d{{4}}{yr}$", pat_code), pat_code
+    assert care_code and re.match(rf"^CARE-\d{{4}}{yr}$", care_code), care_code
+
     link = client.post(
         "/api/caregiver/patients/link",
         headers=c_hdr,
-        json={"patient_username": "alice_patient", "relationship_role": "primary", "is_primary": True},
+        json={"patient_code": pat_code.lower(), "relationship_role": "primary", "is_primary": True},
     )
     assert link.status_code == 200, link.text
+    assert link.json()["patient_code"] == pat_code
 
     # 5. Chat session creation, message persistence, prediction fallback, and deletion
     sess = client.post("/api/chat/sessions", headers=p_hdr, json={"title": "Morning Check"})

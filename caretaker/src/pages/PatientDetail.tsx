@@ -196,6 +196,11 @@ export default function PatientDetail({ refreshSignal }: PatientDetailProps) {
             </h1>
             {patient && (
               <p className="text-text-dim mt-1 font-mono text-sm">
+                {patient.user_code && (
+                  <span className="inline-block mr-2 px-2 py-0.5 rounded bg-primary/10 border border-primary/30 text-primary font-bold text-xs">
+                    {patient.user_code}
+                  </span>
+                )}
                 @{patient.username} • {patient.condition} • Room {patient.room} • Local ML:{' '}
                 <strong className="text-primary">
                   {patient.ml_classification || patient.condition_state}

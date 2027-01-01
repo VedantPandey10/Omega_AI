@@ -654,7 +654,8 @@ export default function App() {
           <div className="brand-text">
             <div>OMEGA AI</div>
             <div className="subtitle">
-              {user.full_name || user.username} • Continuous Monitoring & Assistive AI
+              {user.full_name || user.username}
+              {user.user_code ? ` • ID: ${user.user_code}` : ""} • Assistive AI
             </div>
           </div>
         </div>

@@ -6,11 +6,13 @@ const USER_KEY = 'omega_caretaker_user';
 
 export interface CaretakerUser {
   id: string;
+  user_code?: string | null;
   username: string;
   full_name?: string | null;
   role: 'patient' | 'caregiver' | 'doctor';
   email?: string | null;
   phone?: string | null;
+  address?: string | null;
 }
 
 export interface TokenResponse {
@@ -22,6 +24,7 @@ export interface TokenResponse {
 
 export interface LivePatient {
   id: string;
+  user_code?: string | null;
   username: string;
   name: string;
   condition: string;
@@ -212,6 +215,9 @@ export const registerCaretaker = (payload: {
   username: string;
   password: string;
   full_name?: string;
+  phone?: string;
+  email?: string;
+  address?: string;
   role: 'caregiver' | 'doctor';
 }) =>
   apiFetch<TokenResponse>('/auth/register', {
@@ -222,15 +228,37 @@ export const registerCaretaker = (payload: {
 export const fetchMe = () => apiFetch<CaretakerUser>('/auth/me');
 export const fetchDashboard = () => apiFetch<DashboardData>('/caregiver/dashboard');
 export const fetchPatients = () => apiFetch<LivePatient[]>('/caregiver/patients');
-export const linkPatient = (patient_username: string, relationship_role: 'primary' | 'secondary' | 'doctor' = 'primary') =>
-  apiFetch('/caregiver/patients/link', {
-    method: 'POST',
-    body: JSON.stringify({
-      patient_username,
-      relationship_role,
-      is_primary: relationship_role === 'primary',
-    }),
-  });
+export const linkPatient = (
+  patient_username: string,
+  relationship_role: 'primary' | 'secondary' | 'doctor' = 'primary',
+) =>
+  apiFetch<{ status: string; patient_id: string; patient_code?: string | null; patient_name: string }>(
+    '/caregiver/patients/link',
+    {
+      method: 'POST',
+      body: JSON.stringify({
+        patient_username,
+        relationship_role,
+        is_primary: relationship_role === 'primary',
+      }),
+    },
+  );
+
+export const linkPatientByCode = (
+  patient_code: string,
+  relationship_role: 'primary' | 'secondary' | 'doctor' = 'primary',
+) =>
+  apiFetch<{ status: string; patient_id: string; patient_code?: string | null; patient_name: string }>(
+    '/caregiver/patients/link',
+    {
+      method: 'POST',
+      body: JSON.stringify({
+        patient_code: patient_code.trim().toUpperCase(),
+        relationship_role,
+        is_primary: relationship_role === 'primary',
+      }),
+    },
+  );
 
 export const fetchAlerts = (status?: string) =>
   apiFetch<LiveAlert[]>(`/health/alerts${status ? `?status=${encodeURIComponent(status)}` : ''}`);

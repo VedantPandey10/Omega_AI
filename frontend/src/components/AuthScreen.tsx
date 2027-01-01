@@ -12,6 +12,9 @@ export default function AuthScreen({ onAuthenticated }: AuthScreenProps) {
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
   const [fullName, setFullName] = useState("");
+  const [phone, setPhone] = useState("");
+  const [email, setEmail] = useState("");
+  const [address, setAddress] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
 
@@ -27,6 +30,9 @@ export default function AuthScreen({ onAuthenticated }: AuthScreenProps) {
               username: username.trim(),
               password,
               full_name: fullName.trim() || undefined,
+              phone: phone.trim() || undefined,
+              email: email.trim() || undefined,
+              address: address.trim() || undefined,
               role: "patient",
             });
       saveAuth(res.data);
@@ -77,15 +83,51 @@ export default function AuthScreen({ onAuthenticated }: AuthScreenProps) {
 
         <form onSubmit={handleSubmit} className="auth-form">
           {mode === "register" && (
-            <label>
-              <span>Full Name</span>
-              <input
-                type="text"
-                value={fullName}
-                onChange={(e) => setFullName(e.target.value)}
-                placeholder="e.g. Sarah K."
-              />
-            </label>
+            <>
+              <label>
+                <span>Full Name</span>
+                <input
+                  type="text"
+                  required
+                  value={fullName}
+                  onChange={(e) => setFullName(e.target.value)}
+                  placeholder="e.g. Sarah K."
+                />
+              </label>
+              <label>
+                <span>Mobile Number</span>
+                <input
+                  type="tel"
+                  required
+                  value={phone}
+                  onChange={(e) => setPhone(e.target.value)}
+                  placeholder="e.g. +91 9876543210"
+                  autoComplete="tel"
+                />
+              </label>
+              <label>
+                <span>Email ID</span>
+                <input
+                  type="email"
+                  required
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                  placeholder="e.g. patient@example.com"
+                  autoComplete="email"
+                />
+              </label>
+              <label>
+                <span>Address</span>
+                <input
+                  type="text"
+                  required
+                  value={address}
+                  onChange={(e) => setAddress(e.target.value)}
+                  placeholder="Full residential address"
+                  autoComplete="street-address"
+                />
+              </label>
+            </>
           )}
           <label>
             <span>Username</span>

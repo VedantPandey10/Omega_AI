@@ -8,11 +8,13 @@ DO $$ BEGIN CREATE TYPE emotiontype AS ENUM ('HAPPY', 'SAD', 'PAIN', 'FEAR', 'NE
 
 CREATE TABLE IF NOT EXISTS users (
 	id UUID NOT NULL, 
+	user_code VARCHAR(32), 
 	username VARCHAR(100) NOT NULL, 
 	hashed_password VARCHAR(255) NOT NULL, 
 	full_name VARCHAR(200), 
 	email VARCHAR(200), 
 	phone VARCHAR(50), 
+	address TEXT, 
 	role VARCHAR(50), 
 	is_active BOOLEAN, 
 	created_at TIMESTAMP WITH TIME ZONE, 
@@ -21,6 +23,7 @@ CREATE TABLE IF NOT EXISTS users (
 );
 
 CREATE INDEX IF NOT EXISTS ix_users_role ON users (role);
+CREATE UNIQUE INDEX IF NOT EXISTS ix_users_user_code ON users (user_code);
 
 CREATE UNIQUE INDEX IF NOT EXISTS ix_users_username ON users (username);
 

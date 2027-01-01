@@ -12,6 +12,7 @@ class UserCreate(BaseModel):
     full_name: Optional[str] = None
     email: Optional[str] = None
     phone: Optional[str] = None
+    address: Optional[str] = None
     role: Literal["patient", "caregiver", "doctor"] = "patient"
 
 
@@ -24,10 +25,12 @@ class UserResponse(BaseModel):
     model_config = ConfigDict(from_attributes=True)
 
     id: UUID
+    user_code: Optional[str] = None
     username: str
     full_name: Optional[str] = None
     email: Optional[str] = None
     phone: Optional[str] = None
+    address: Optional[str] = None
     role: str
     is_active: bool
     created_at: datetime
@@ -244,7 +247,8 @@ class CaregiverNoteResponse(BaseModel):
 
 
 class LinkPatientRequest(BaseModel):
-    patient_username: str
+    patient_code: Optional[str] = None  # Preferred: PAT-xxxxYYYY
+    patient_username: Optional[str] = None  # Backward compatible
     relationship_role: Literal["primary", "secondary", "doctor"] = "primary"
     is_primary: bool = True
 

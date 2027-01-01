@@ -31,9 +31,11 @@ async def register(req: UserCreate, db: AsyncSession = Depends(get_db)):
     """Register a new patient, caregiver, or doctor account."""
     user = await register_user(db, req.username, req.password, req.full_name, req.role)
     if req.email:
-        setattr(user, "email", req.email)
+        setattr(user, "email", req.email.strip())
     if req.phone:
-        setattr(user, "phone", req.phone)
+        setattr(user, "phone", req.phone.strip())
+    if req.address:
+        setattr(user, "address", req.address.strip())
 
     # Provision default Settings and PatientProfile for patient users
     db.add(Settings(user_id=user.id))

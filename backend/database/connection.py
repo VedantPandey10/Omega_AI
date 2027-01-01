@@ -167,6 +167,78 @@ def _describe_database_target(url: str) -> str:
     return f"{host}:{port}/{db_name}"
 
 
+async def _ensure_user_code_column_and_backfill() -> None:
+    """Safely add users.user_code on existing DBs (Supabase/Postgres/SQLite) and backfill IDs."""
+    from datetime import datetime, timezone
+    from sqlalchemy import select, text
+    from models.db_models import User
+
+    async with engine.begin() as conn:
+        if active_database_url.startswith("sqlite"):
+            cols = (await conn.execute(text("PRAGMA table_info(users)"))).fetchall()
+            col_names = {row[1] for row in cols}
+            if "user_code" not in col_names:
+                await conn.execute(text("ALTER TABLE users ADD COLUMN user_code VARCHAR(32)"))
+            if "address" not in col_names:
+                await conn.execute(text("ALTER TABLE users ADD COLUMN address TEXT"))
+            await conn.execute(
+                text("CREATE UNIQUE INDEX IF NOT EXISTS ix_users_user_code ON users (user_code)")
+            )
+        else:
+            await conn.execute(
+                text("ALTER TABLE users ADD COLUMN IF NOT EXISTS user_code VARCHAR(32)")
+            )
+            await conn.execute(
+                text("ALTER TABLE users ADD COLUMN IF NOT EXISTS address TEXT")
+            )
+            await conn.execute(
+                text("CREATE UNIQUE INDEX IF NOT EXISTS ix_users_user_code ON users (user_code)")
+            )
+
+    # Backfill any existing users missing user_code (ordered by created_at for deterministic numbering)
+    session_factory = get_session_maker()
+    async with session_factory() as session:
+        existing_codes = {
+            c
+            for c in (
+                await session.execute(select(User.user_code).where(User.user_code.isnot(None)))
+            ).scalars().all()
+            if c
+        }
+        missing_users = (
+            await session.execute(
+                select(User).where(User.user_code.is_(None)).order_by(User.created_at.asc())
+            )
+        ).scalars().all()
+        if not missing_users:
+            return
+
+        counters: dict[tuple[str, int], int] = {}
+        for code in existing_codes:
+            # Parse PAT-00012027 or CARE-00012027
+            if "-" in code and len(code) >= 9:
+                prefix, tail = code.split("-", 1)
+                if len(tail) >= 8 and tail[-4:].isdigit() and tail[:-4].isdigit():
+                    key = (prefix, int(tail[-4:]))
+                    counters[key] = max(counters.get(key, 0), int(tail[:-4]))
+
+        for u in missing_users:
+            prefix = "PAT" if str(u.role) == "patient" else "CARE"
+            yr = (
+                u.created_at.year
+                if u.created_at is not None
+                else datetime.now(timezone.utc).year
+            )
+            seq = counters.get((prefix, yr), 0) + 1
+            while f"{prefix}-{seq:04d}{yr}" in existing_codes:
+                seq += 1
+            counters[(prefix, yr)] = seq
+            new_code = f"{prefix}-{seq:04d}{yr}"
+            existing_codes.add(new_code)
+            setattr(u, "user_code", new_code)
+        await session.commit()
+
+
 async def init_db() -> None:
     """Create all tables on startup, falling back to SQLite only in non-production."""
     import models.db_models  # noqa: F401
@@ -180,10 +252,12 @@ async def init_db() -> None:
     try:
         async with engine.begin() as conn:
             await conn.run_sync(Base.metadata.create_all)
+        await _ensure_user_code_column_and_backfill()
     except Exception as exc:
         if AUTO_SQLITE_FALLBACK and not active_database_url.startswith("sqlite"):
             await _switch_to_sqlite_fallback(exc)
             async with engine.begin() as conn:
                 await conn.run_sync(Base.metadata.create_all)
+            await _ensure_user_code_column_and_backfill()
         else:
             raise

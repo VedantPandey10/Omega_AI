@@ -136,6 +136,7 @@ async def get_caretaker_patients(
         items.append(
             {
                 "id": str(p.id),
+                "user_code": p.user_code,
                 "username": p.username,
                 "name": p.full_name or p.username,
                 "condition": (prof.condition if prof else None) or "Not specified",
@@ -236,15 +237,30 @@ async def link_patient(
     db: AsyncSession = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ):
-    """Link an existing patient account (by username) to this caretaker/doctor."""
+    """Link an existing patient account (by PAT-xxxxYear Patient ID or username) to this caretaker/doctor."""
     if current_user.role not in ("caregiver", "doctor"):
         raise HTTPException(status_code=403, detail="Only caregivers or doctors can link patients")
 
-    patient = (
-        await db.execute(select(User).where(User.username == req.patient_username))
-    ).scalar_one_or_none()
-    if not patient or patient.role != "patient":
-        raise HTTPException(status_code=404, detail="Patient username not found")
+    code_input = (req.patient_code or "").strip().upper()
+    username_input = (req.patient_username or "").strip()
+    if not code_input and not username_input:
+        raise HTTPException(
+            status_code=400,
+            detail="Please provide a Patient ID (e.g. PAT-00012027) or patient username.",
+        )
+
+    if code_input:
+        patient = (
+            await db.execute(select(User).where(func.upper(User.user_code) == code_input))
+        ).scalar_one_or_none()
+        if not patient or patient.role != "patient":
+            raise HTTPException(status_code=404, detail=f"Patient ID '{code_input}' not found")
+    else:
+        patient = (
+            await db.execute(select(User).where(User.username == username_input))
+        ).scalar_one_or_none()
+        if not patient or patient.role != "patient":
+            raise HTTPException(status_code=404, detail="Patient username not found")
 
     existing = (
         await db.execute(
@@ -281,6 +297,7 @@ async def link_patient(
     return {
         "status": "linked",
         "patient_id": str(patient.id),
+        "patient_code": patient.user_code,
         "patient_name": patient.full_name or patient.username,
     }
 

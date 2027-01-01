@@ -42,6 +42,30 @@ def create_refresh_token(data: dict) -> str:
     return jwt.encode(to_encode, SECRET_KEY, algorithm=ALGORITHM)
 
 
+async def generate_user_code(db: AsyncSession, role: str, year: int | None = None) -> str:
+    """Generate a unique human-readable ID: PAT-xxxxYYYY for patients, CARE-xxxxYYYY for caretakers."""
+    prefix = "PAT" if role == "patient" else "CARE"
+    yr = year or datetime.now(timezone.utc).year
+    pattern = f"{prefix}-%{yr}"
+    existing = {
+        c
+        for c in (
+            await db.execute(select(User.user_code).where(User.user_code.like(pattern)))
+        ).scalars().all()
+        if c
+    }
+    max_seq = 0
+    for code in existing:
+        tail = code.split("-", 1)[-1]
+        if len(tail) >= 8 and tail[-4:] == str(yr) and tail[:-4].isdigit():
+            max_seq = max(max_seq, int(tail[:-4]))
+
+    seq = max_seq + 1
+    while f"{prefix}-{seq:04d}{yr}" in existing:
+        seq += 1
+    return f"{prefix}-{seq:04d}{yr}"
+
+
 async def register_user(
     db: AsyncSession,
     username: str,
@@ -49,12 +73,14 @@ async def register_user(
     full_name: str | None = None,
     role: str = "patient",
 ) -> User:
-    """Register a new user. Raises 400 if username is taken."""
+    """Register a new user with an auto-generated PAT-/CARE-xxxxYear ID. Raises 400 if username is taken."""
     existing = await db.execute(select(User).where(User.username == username))
     if existing.scalar_one_or_none():
         raise HTTPException(status_code=400, detail="Username already taken")
 
+    user_code = await generate_user_code(db, role)
     user = User(
+        user_code=user_code,
         username=username,
         hashed_password=hash_password(password),
         full_name=full_name,

@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Search, User, UserPlus } from 'lucide-react';
-import { fetchPatients, linkPatient, type LivePatient } from '../services/api';
+import { fetchPatients, linkPatient, linkPatientByCode, type LivePatient } from '../services/api';
 
 interface PatientsProps {
   refreshSignal: number;
@@ -30,12 +30,16 @@ export default function Patients({ refreshSignal }: PatientsProps) {
 
   const handleLink = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!linkUsername.trim()) return;
+    const raw = linkUsername.trim();
+    if (!raw) return;
     setError(null);
     setStatus(null);
     try {
-      await linkPatient(linkUsername.trim(), linkRole);
-      setStatus(`Linked patient "${linkUsername.trim()}" successfully.`);
+      const isCode = /^PAT-\d{4,}\d{4}$/i.test(raw) || raw.toUpperCase().startsWith('PAT-');
+      const res = isCode
+        ? await linkPatientByCode(raw.toUpperCase(), linkRole)
+        : await linkPatient(raw, linkRole);
+      setStatus(`Linked patient "${res.patient_name}" (${res.patient_code || raw}) successfully.`);
       setLinkUsername('');
       await load();
     } catch (err) {
@@ -46,6 +50,7 @@ export default function Patients({ refreshSignal }: PatientsProps) {
   const filtered = patients.filter(
     (p) =>
       p.name.toLowerCase().includes(query.toLowerCase()) ||
+      (p.user_code || '').toLowerCase().includes(query.toLowerCase()) ||
       p.username.toLowerCase().includes(query.toLowerCase()) ||
       p.condition.toLowerCase().includes(query.toLowerCase()),
   );
@@ -75,8 +80,8 @@ export default function Patients({ refreshSignal }: PatientsProps) {
         <input
           value={linkUsername}
           onChange={(e) => setLinkUsername(e.target.value)}
-          placeholder="Enter registered patient username to link..."
-          className="flex-1 min-w-[200px] bg-bg-deep border border-primary/20 rounded px-3 py-2 text-sm focus:border-primary focus:outline-none"
+          placeholder="Enter Patient ID (e.g. PAT-00012027) or username to link..."
+          className="flex-1 min-w-[200px] bg-bg-deep border border-primary/20 rounded px-3 py-2 text-sm font-mono focus:border-primary focus:outline-none"
         />
         <select
           value={linkRole}
@@ -111,7 +116,7 @@ export default function Patients({ refreshSignal }: PatientsProps) {
         <input
           value={query}
           onChange={(e) => setQuery(e.target.value)}
-          placeholder="Search patients by name, username, or condition..."
+          placeholder="Search patients by name, ID (PAT-...), username, or condition..."
           className="w-full bg-transparent text-sm focus:outline-none"
         />
       </div>
@@ -129,7 +134,14 @@ export default function Patients({ refreshSignal }: PatientsProps) {
                   <User size={18} />
                 </div>
                 <div>
-                  <div className="text-lg font-semibold text-text-main">{p.name}</div>
+                  <div className="text-lg font-semibold text-text-main flex items-center gap-2 flex-wrap">
+                    <span>{p.name}</span>
+                    {p.user_code && (
+                      <span className="px-2 py-0.5 rounded bg-primary/10 border border-primary/25 text-primary font-mono text-[10px] font-bold">
+                        {p.user_code}
+                      </span>
+                    )}
+                  </div>
                   <div className="font-mono text-xs text-text-dim">
                     @{p.username} • {p.condition} • Room {p.room}
                   </div>

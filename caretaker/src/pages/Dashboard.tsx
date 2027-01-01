@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
-import { AlertTriangle, Gauge, HeartPulse, RefreshCw, User } from 'lucide-react';
-import { Link } from 'react-router-dom';
-import { fetchDashboard, type DashboardData } from '../services/api';
+import { AlertTriangle, Gauge, HeartPulse, RefreshCw, Search, User } from 'lucide-react';
+import { Link, useNavigate } from 'react-router-dom';
+import { fetchDashboard, linkPatientByCode, type DashboardData } from '../services/api';
 
 interface DashboardProps {
   refreshSignal: number;
@@ -15,9 +15,43 @@ const stateBadge: Record<string, string> = {
 };
 
 export default function Dashboard({ refreshSignal }: DashboardProps) {
+  const navigate = useNavigate();
   const [data, setData] = useState<DashboardData | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [patientIdInput, setPatientIdInput] = useState('');
+  const [lookupBusy, setLookupBusy] = useState(false);
+  const [lookupError, setLookupError] = useState<string | null>(null);
+
+  const handleOpenByPatientId = async (e: React.FormEvent) => {
+    e.preventDefault();
+    const code = patientIdInput.trim().toUpperCase();
+    if (!code) return;
+    setLookupError(null);
+    // 1. Check already-linked patients first for instant navigation
+    const match = data?.patients.find(
+      (p) => (p.user_code || '').toUpperCase() === code || p.username.toUpperCase() === code,
+    );
+    if (match) {
+      setPatientIdInput('');
+      navigate(`/patient/${match.id}`);
+      return;
+    }
+    // 2. Otherwise link via Supabase backend by PAT-xxxxYear code & open logs immediately
+    setLookupBusy(true);
+    try {
+      const res = await linkPatientByCode(code, 'primary');
+      setPatientIdInput('');
+      await load();
+      navigate(`/patient/${res.patient_id}`);
+    } catch (err) {
+      setLookupError(
+        err instanceof Error ? err.message : `Patient ID "${code}" not found.`,
+      );
+    } finally {
+      setLookupBusy(false);
+    }
+  };
 
   const load = async () => {
     try {
@@ -65,6 +99,38 @@ export default function Dashboard({ refreshSignal }: DashboardProps) {
         <div className="text-text-dim font-mono text-sm">Loading live patient dashboard...</div>
       ) : (
         <>
+          {/* Quick Patient ID Entry (shown immediately after login for multi-patient caretakers) */}
+          <form
+            onSubmit={handleOpenByPatientId}
+            className="bg-bg-panel border-2 border-primary/30 rounded-2xl p-4 flex flex-col gap-2 shadow-sm"
+          >
+            <div className="flex flex-wrap items-center gap-3">
+              <div className="flex items-center gap-2 text-primary font-mono text-xs font-bold uppercase tracking-wider">
+                <Search size={15} />
+                Enter Patient ID
+              </div>
+              <input
+                value={patientIdInput}
+                onChange={(e) => {
+                  setPatientIdInput(e.target.value);
+                  setLookupError(null);
+                }}
+                placeholder="e.g. PAT-00012027"
+                className="flex-1 min-w-[200px] bg-bg-deep border border-primary/25 rounded-full px-4 py-2 text-sm font-mono uppercase focus:border-primary focus:outline-none"
+              />
+              <button
+                type="submit"
+                disabled={lookupBusy || !patientIdInput.trim()}
+                className="px-5 py-2 rounded-full bg-primary text-white font-mono font-bold text-xs disabled:opacity-50"
+              >
+                {lookupBusy ? 'Loading...' : 'Open Patient Logs'}
+              </button>
+            </div>
+            {lookupError && (
+              <div className="text-xs font-mono text-[#a12727] px-1">{lookupError}</div>
+            )}
+          </form>
+
           <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5">
             {[
               { label: 'Messages', to: '/messages', tone: 'bg-[#edf2e4] border-[#8aa362]/40 text-[#3f5222]' },
@@ -161,6 +227,11 @@ export default function Dashboard({ refreshSignal }: DashboardProps) {
                       <div className="flex justify-between items-start mb-4">
                         <div>
                           <h3 className="font-bold text-lg">{p.name}</h3>
+                          {p.user_code && (
+                            <span className="inline-block my-0.5 px-2 py-0.5 rounded bg-primary/10 border border-primary/25 text-primary font-mono text-[10px] font-bold">
+                              {p.user_code}
+                            </span>
+                          )}
                           <p className="text-xs text-text-dim font-mono">
                             {p.condition} • Room {p.room}
                           </p>
