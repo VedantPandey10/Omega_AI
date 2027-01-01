@@ -44,7 +44,7 @@ export default function Sidebar({
   ];
 
   return (
-    <aside className="w-64 border-r border-primary/20 bg-bg-panel backdrop-blur-md flex-col h-full hidden md:flex">
+    <aside className="w-64 shrink-0 border-r border-primary/20 bg-bg-panel backdrop-blur-md flex-col h-full min-h-0 hidden md:flex">
       <div className="p-6 border-b border-primary/20 flex items-center gap-3">
         <div className="w-9 h-9 rounded-full bg-primary flex items-center justify-center text-white font-bold font-mono">
           Ω

@@ -46,8 +46,8 @@ export default function Login({ onAuthenticated }: LoginProps) {
   };
 
   return (
-    <div className="min-h-screen bg-bg-deep text-text-main flex items-center justify-center p-6">
-      <div className="w-full max-w-md bg-bg-panel border border-primary/30 rounded-xl p-8 backdrop-blur-md">
+    <div className="min-h-[100dvh] w-full bg-bg-deep text-text-main flex items-start justify-center overflow-x-hidden overflow-y-auto p-4 sm:p-6">
+      <div className="w-full max-w-md my-auto bg-bg-panel border border-primary/30 rounded-xl p-6 sm:p-8 backdrop-blur-md shadow-lg">
         <div className="flex items-center gap-3 mb-6">
           <div className="w-11 h-11 rounded-xl bg-primary text-bg-deep flex items-center justify-center font-mono font-bold text-xl">
             Ω

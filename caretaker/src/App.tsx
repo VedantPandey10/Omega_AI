@@ -291,7 +291,7 @@ function App() {
 
   if (!ready) {
     return (
-      <div className="min-h-screen bg-bg-deep text-text-dim font-mono flex items-center justify-center">
+      <div className="min-h-[100dvh] w-full bg-bg-deep text-text-dim font-mono flex items-center justify-center p-4 text-center">
         Initializing Omega Caretaker...
       </div>
     );
@@ -303,7 +303,7 @@ function App() {
 
   return (
     <BrowserRouter>
-      <div className="flex h-screen bg-bg-deep text-text-main overflow-hidden">
+      <div className="flex h-[100dvh] w-full max-w-full bg-bg-deep text-text-main overflow-hidden">
         <Sidebar
           user={user}
           pendingAlerts={pendingAlerts}
@@ -313,7 +313,7 @@ function App() {
           wsOnline={wsOnline}
           onLogout={handleLogout}
         />
-        <main className="flex-1 overflow-y-auto pb-20 md:pb-0 flex flex-col">
+        <main className="flex-1 min-w-0 min-h-0 overflow-y-auto overflow-x-hidden pb-20 md:pb-0 flex flex-col">
           <ConditionAlertOverlay
             yellowWarning={yellowWarning}
             severeAlarm={severeAlarm}

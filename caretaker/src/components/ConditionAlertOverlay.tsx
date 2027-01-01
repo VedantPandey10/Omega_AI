@@ -133,9 +133,9 @@ export default function ConditionAlertOverlay({
           role="alertdialog"
           aria-modal="true"
           aria-labelledby="urgent-alarm-title"
-          className="fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4"
+          className="fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-start justify-center overflow-y-auto overflow-x-hidden p-4"
         >
-          <div className="w-full max-w-lg rounded-3xl bg-white border-4 border-[#d94646] shadow-2xl overflow-hidden">
+          <div className="w-full max-w-lg my-auto rounded-3xl bg-white border-4 border-[#d94646] shadow-2xl overflow-hidden">
             {/* Top red header */}
             <div className="bg-[#d94646] text-white px-6 py-5 flex items-center justify-between gap-3">
               <div className="flex items-center gap-3">

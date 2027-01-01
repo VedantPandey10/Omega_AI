@@ -49,12 +49,19 @@
   padding: 0;
 }
 
+html, body {
+  width: 100%;
+  min-height: 100dvh;
+  overflow-x: hidden;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
 body {
   background: var(--bg-deep);
   color: var(--text-primary);
   font-family: var(--font-main);
-  min-height: 100vh;
-  overflow: hidden;
+  min-height: 100dvh;
   background-image:
     radial-gradient(circle at 0% 0%, rgba(138, 163, 98, 0.22), transparent 40%),
     radial-gradient(circle at 100% 100%, rgba(244, 211, 123, 0.22), transparent 45%),
@@ -62,8 +69,10 @@ body {
 }
 
 #root {
-  height: 100vh;
-  width: 100vw;
+  min-height: 100dvh;
+  height: 100dvh;
+  width: 100%;
+  max-width: 100%;
 }
 
 button, input, select {
@@ -74,8 +83,11 @@ button, input, select {
 .omega-shell {
   display: flex;
   flex-direction: column;
-  height: 100vh;
-  width: 100vw;
+  min-height: 100dvh;
+  height: 100dvh;
+  width: 100%;
+  max-width: 100%;
+  overflow: hidden;
 }
 
 /* Header & Navigation */
@@ -223,7 +235,10 @@ button, input, select {
 .omega-body {
   flex: 1;
   min-height: 0;
-  overflow: hidden;
+  overflow-x: hidden;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
 }
 
 /* Communicate Layout */
@@ -621,6 +636,7 @@ button, input, select {
   position: fixed;
   inset: 0;
   background: rgba(2, 10, 22, 0.92);
+  overflow: auto;
   z-index: 2000;
 }
 
@@ -969,7 +985,10 @@ button, input, select {
 
 /* Shared Module Panels */
 .module-panel {
-  height: 100%;
+  height: auto;
+  min-height: 100%;
+  width: 100%;
+  overflow-x: hidden;
   overflow-y: auto;
   padding: 24px 28px;
   max-width: 1280px;
@@ -1367,7 +1386,7 @@ button, input, select {
 /* Settings */
 .settings-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(280px, 100%), 1fr));
   gap: 16px;
 }
 
@@ -1479,22 +1498,26 @@ button, input, select {
     radial-gradient(circle at 15% 15%, rgba(244, 211, 123, 0.45), transparent 45%),
     radial-gradient(circle at 85% 85%, rgba(183, 148, 236, 0.35), transparent 45%);
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   justify-content: center;
-  padding: 20px;
+  padding: clamp(12px, 3vh, 28px) 16px;
+  overflow-x: hidden;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
   z-index: 3000;
 }
 
 .auth-card, .modal-card {
   width: 100%;
-  max-width: 440px;
+  max-width: min(440px, 100%);
+  margin: auto;
   background: #ffffff;
   border: 1px solid #e4e9db;
   border-radius: 26px;
-  padding: 32px 28px;
+  padding: clamp(20px, 3vh, 28px) clamp(18px, 4vw, 28px);
   display: flex;
   flex-direction: column;
-  gap: 18px;
+  gap: 14px;
   box-shadow: 0 22px 50px rgba(45, 58, 28, 0.16);
 }
 
@@ -1667,15 +1690,19 @@ button, input, select {
 .omega-workspace {
   flex: 1;
   min-height: 0;
+  min-width: 0;
+  width: 100%;
   display: flex;
-  overflow: hidden;
+  overflow-x: hidden;
+  overflow-y: auto;
 }
 
 .omega-main-pane {
   flex: 1;
   min-width: 0;
   min-height: 0;
-  overflow: hidden;
+  overflow-x: hidden;
+  overflow-y: auto;
 }
 
 .communicate-stack {
@@ -1683,11 +1710,12 @@ button, input, select {
   flex-direction: column;
   height: 100%;
   min-height: 0;
+  overflow-y: auto;
 }
 
 .communicate-stack .left-panel {
-  flex: 1;
-  min-height: 0;
+  flex: 1 1 0;
+  min-height: 160px;
   border-right: none;
 }
 
@@ -2021,13 +2049,21 @@ button, input, select {
 }
 
 @media (max-width: 960px) {
-  body {
-    overflow: hidden;
+  html, body {
+    overflow-x: hidden;
+    overflow-y: auto;
   }
 
   #root, .omega-shell {
-    height: 100dvh;
-    width: 100vw;
+    height: auto;
+    min-height: 100dvh;
+    width: 100%;
+    max-width: 100%;
+    overflow: visible;
+  }
+
+  .omega-body {
+    overflow: visible;
   }
 
   /* Compact two-row mobile header */
@@ -2106,16 +2142,17 @@ button, input, select {
     display: inline;
   }
 
-  /* Stack main pane + compact dock cleanly with NO overlap */
+  /* Stack main pane + compact dock cleanly and keep everything scrollable */
   .omega-workspace {
     flex-direction: column;
-    overflow: hidden;
+    overflow: visible;
   }
 
   .monitoring-dock {
     order: -1;
     width: 100% !important;
-    max-height: 44dvh;
+    max-height: none;
+    overflow: visible;
     border-left: none;
     border-bottom: var(--border-neural);
     border-bottom-left-radius: 0 !important;
@@ -2144,6 +2181,11 @@ button, input, select {
     max-height: 150px;
   }
 
+  .dock-body {
+    max-height: 36dvh;
+    overflow-y: auto;
+  }
+
   .dock-chip-btn {
     flex: 0 0 auto;
     padding: 4px 8px;
@@ -2151,24 +2193,29 @@ button, input, select {
   }
 
   .omega-main-pane {
-    flex: 1;
+    flex: 1 0 auto;
     min-height: 0;
-    overflow: hidden;
+    overflow: visible;
   }
 
-  /* Communicate view: chat scrolls cleanly ABOVE keyboard, zero overlap */
+  /* Communicate view: chat scrolls cleanly ABOVE keyboard, entire page also scrolls */
   .communicate-stack {
     display: flex;
     flex-direction: column;
-    height: 100%;
-    overflow: hidden;
+    height: auto;
+    overflow: visible;
   }
 
   .communicate-stack .left-panel {
-    flex: 1 1 auto;
-    min-height: 0;
+    flex: 0 0 auto;
+    min-height: 180px;
     padding: 8px 10px;
-    overflow: hidden;
+    overflow: visible;
+  }
+
+  .chat-history {
+    max-height: 42dvh;
+    overflow-y: auto;
   }
 
   .chat-toolbar {
@@ -2291,5 +2338,41 @@ button, input, select {
   .vitals-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 8px;
+  }
+}
+
+/* Short-height viewports (compact laptops, split-screen, landscape phones) */
+@media (max-height: 680px) {
+  .omega-shell {
+    height: auto;
+    min-height: 100dvh;
+    overflow: visible;
+  }
+
+  .omega-body,
+  .omega-workspace,
+  .omega-main-pane,
+  .communicate-stack {
+    height: auto;
+    overflow: visible;
+  }
+
+  .communicate-stack .left-panel {
+    flex: 0 0 auto;
+    min-height: 220px;
+  }
+
+  .chat-history {
+    max-height: 45dvh;
+    overflow-y: auto;
+  }
+
+  .monitoring-dock {
+    max-height: none;
+    overflow: visible;
+  }
+
+  .dock-body {
+    overflow: visible;
   }
 }
