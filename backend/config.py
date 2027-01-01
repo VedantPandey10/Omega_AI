@@ -61,7 +61,7 @@ CORS_ORIGINS = [
 ]
 CORS_ORIGIN_REGEX = os.getenv(
     "CORS_ORIGIN_REGEX",
-    r"^https://([a-z0-9-]+-vedantpandey10s-projects|omega(-ai|-caretaker)?)\.vercel\.app$",
+    r"^https://([a-z0-9-]+-vedantpandey10s-projects|omega(-[a-z0-9-]+)?)\.vercel\.app$",
 ).strip() or None
 
 # HealthGuard defaults (illustrative, clinician-configurable)
