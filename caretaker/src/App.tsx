@@ -27,6 +27,7 @@ import {
   fetchUnreadCounts,
   getStoredUser,
   getToken,
+  saveUser,
   type CaretakerUser,
   type TokenResponse,
 } from './services/api';
@@ -369,7 +370,19 @@ function App() {
                   />
                 }
               />
-              <Route path="/settings" element={<Settings user={user} wsOnline={wsOnline} />} />
+              <Route
+                path="/settings"
+                element={
+                  <Settings
+                    user={user}
+                    wsOnline={wsOnline}
+                    onUserUpdated={(updated) => {
+                      saveUser(updated);
+                      setUser(updated);
+                    }}
+                  />
+                }
+              />
               <Route
                 path="/patient/:id"
                 element={<PatientDetail refreshSignal={refreshSignal} />}

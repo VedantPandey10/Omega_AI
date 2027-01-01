@@ -21,6 +21,15 @@ class UserLogin(BaseModel):
     password: str
 
 
+class UserProfileUpdate(BaseModel):
+    """Editable account profile fields. Auto-generated `user_code`, `id`, `username`, and `role` are immutable."""
+
+    full_name: Optional[str] = Field(default=None, max_length=200)
+    email: Optional[str] = Field(default=None, max_length=200)
+    phone: Optional[str] = Field(default=None, max_length=50)
+    address: Optional[str] = Field(default=None, max_length=1000)
+
+
 class UserResponse(BaseModel):
     model_config = ConfigDict(from_attributes=True)
 

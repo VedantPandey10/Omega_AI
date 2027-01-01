@@ -22,6 +22,7 @@ import {
   getSettings,
   getStoredToken,
   getStoredUser,
+  saveStoredUser,
   HealthAlertItem,
   logGesture,
   PatientProfileData,
@@ -802,6 +803,11 @@ export default function App() {
 
           {activeTab === "settings" && (
             <SettingsPanel
+              user={user}
+              onUserUpdated={(updated) => {
+                saveStoredUser(updated);
+                setUser(updated);
+              }}
               settings={settings}
               profile={profile}
               onSaveSettings={handleSaveSettings}

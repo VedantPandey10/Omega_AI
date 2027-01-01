@@ -50,6 +50,10 @@ export function saveAuth(data: TokenResponse) {
   localStorage.setItem(USER_KEY, JSON.stringify(data.user));
 }
 
+export function saveStoredUser(user: AuthUser) {
+  localStorage.setItem(USER_KEY, JSON.stringify(user));
+}
+
 export function clearAuth() {
   localStorage.removeItem(TOKEN_KEY);
   localStorage.removeItem(REFRESH_KEY);
@@ -109,6 +113,13 @@ export const registerUser = (payload: {
 }) => api.post<TokenResponse>("/auth/register", { role: "patient", ...payload });
 
 export const fetchMe = () => api.get<AuthUser>("/auth/me");
+
+export const updateMyProfile = (payload: {
+  full_name?: string;
+  phone?: string;
+  email?: string;
+  address?: string;
+}) => api.put<AuthUser>("/auth/me", payload);
 
 // ─── Chat & Sessions ─────────────────────────────────────────────────────────
 

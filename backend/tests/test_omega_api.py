@@ -146,6 +146,28 @@ def test_full_patient_caretaker_workflow(client: TestClient):
     assert link.status_code == 200, link.text
     assert link.json()["patient_code"] == pat_code
 
+    # 4b. Profile editing updates name/phone/email/address while keeping user_code immutable
+    upd = client.put(
+        "/api/auth/me",
+        headers=p_hdr,
+        json={
+            "full_name": "Alice Updated",
+            "phone": "+919999900000",
+            "email": "alice@example.com",
+            "address": "42 Care Lane",
+            "user_code": "PAT-99999999",
+            "role": "doctor",
+        },
+    )
+    assert upd.status_code == 200, upd.text
+    ub = upd.json()
+    assert ub["full_name"] == "Alice Updated"
+    assert ub["phone"] == "+919999900000"
+    assert ub["email"] == "alice@example.com"
+    assert ub["address"] == "42 Care Lane"
+    assert ub["user_code"] == pat_code  # Immutable!
+    assert ub["role"] == "patient"       # Immutable!
+
     # 5. Chat session creation, message persistence, prediction fallback, and deletion
     sess = client.post("/api/chat/sessions", headers=p_hdr, json={"title": "Morning Check"})
     assert sess.status_code == 200

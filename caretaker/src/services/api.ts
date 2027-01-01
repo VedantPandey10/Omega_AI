@@ -161,6 +161,10 @@ export function saveAuth(data: TokenResponse) {
   localStorage.setItem(USER_KEY, JSON.stringify(data.user));
 }
 
+export function saveUser(user: CaretakerUser) {
+  localStorage.setItem(USER_KEY, JSON.stringify(user));
+}
+
 export function clearAuth() {
   localStorage.removeItem(TOKEN_KEY);
   localStorage.removeItem(REFRESH_KEY);
@@ -226,6 +230,18 @@ export const registerCaretaker = (payload: {
   });
 
 export const fetchMe = () => apiFetch<CaretakerUser>('/auth/me');
+
+export const updateMyProfile = (payload: {
+  full_name?: string;
+  phone?: string;
+  email?: string;
+  address?: string;
+}) =>
+  apiFetch<CaretakerUser>('/auth/me', {
+    method: 'PUT',
+    body: JSON.stringify(payload),
+  });
+
 export const fetchDashboard = () => apiFetch<DashboardData>('/caregiver/dashboard');
 export const fetchPatients = () => apiFetch<LivePatient[]>('/caregiver/patients');
 export const linkPatient = (

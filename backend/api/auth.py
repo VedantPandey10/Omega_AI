@@ -12,6 +12,7 @@ from models.schemas import (
     TokenResponse,
     UserCreate,
     UserLogin,
+    UserProfileUpdate,
     UserResponse,
 )
 from services.auth_service import (
@@ -116,4 +117,38 @@ async def refresh(req: RefreshRequest, db: AsyncSession = Depends(get_db)):
 @router.get("/me", response_model=UserResponse)
 async def get_me(current_user: User = Depends(get_current_user)):
     """Get the current authenticated user."""
+    return UserResponse.model_validate(current_user)
+
+
+@router.put("/me", response_model=UserResponse)
+async def update_me(
+    req: UserProfileUpdate,
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    """Update editable account details (name, phone, email, address).
+
+    Auto-generated `user_code` (PAT-/CARE-xxxxYear), `id`, `username`, and `role`
+    cannot be changed by this endpoint.
+    """
+    payload = req.model_dump(exclude_unset=True)
+    for field in ("full_name", "email", "phone", "address"):
+        if field in payload:
+            val = payload[field]
+            cleaned = val.strip() if isinstance(val, str) else val
+            setattr(current_user, field, cleaned or None)
+
+    await db.commit()
+    await db.refresh(current_user)
+
+    user_id = cast(UUID, current_user.id)
+    await log_audit(
+        db,
+        action="user_profile_updated",
+        actor_id=user_id,
+        target_user_id=user_id,
+        resource_type="user",
+        resource_id=str(user_id),
+        details={"fields": sorted(payload.keys())},
+    )
     return UserResponse.model_validate(current_user)

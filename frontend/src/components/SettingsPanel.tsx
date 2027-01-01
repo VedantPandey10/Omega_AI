@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import {
+  AuthUser,
   createEmergencyContact,
   createMedicine,
   createReminder,
@@ -12,12 +13,15 @@ import {
   MedicineItem,
   PatientProfileData,
   ReminderItem,
+  updateMyProfile,
   UserSettings,
   completeReminder,
 } from "../services/api";
 import { tts } from "../features/accessibility/TTSEngine";
 
 interface SettingsPanelProps {
+  user: AuthUser;
+  onUserUpdated: (updated: AuthUser) => void;
   settings: UserSettings;
   profile: PatientProfileData | null;
   onSaveSettings: (patch: Partial<UserSettings>) => Promise<void>;
@@ -25,11 +29,46 @@ interface SettingsPanelProps {
 }
 
 export default function SettingsPanel({
+  user,
+  onUserUpdated,
   settings,
   profile,
   onSaveSettings,
   onSaveProfile,
 }: SettingsPanelProps) {
+  const [acctName, setAcctName] = useState(user.full_name || "");
+  const [acctPhone, setAcctPhone] = useState(user.phone || "");
+  const [acctEmail, setAcctEmail] = useState(user.email || "");
+  const [acctAddress, setAcctAddress] = useState(user.address || "");
+  const [acctSaving, setAcctSaving] = useState(false);
+  const [acctError, setAcctError] = useState<string | null>(null);
+
+  useEffect(() => {
+    setAcctName(user.full_name || "");
+    setAcctPhone(user.phone || "");
+    setAcctEmail(user.email || "");
+    setAcctAddress(user.address || "");
+  }, [user]);
+
+  const handleSaveAccount = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setAcctSaving(true);
+    setAcctError(null);
+    try {
+      const res = await updateMyProfile({
+        full_name: acctName.trim(),
+        phone: acctPhone.trim(),
+        email: acctEmail.trim(),
+        address: acctAddress.trim(),
+      });
+      onUserUpdated(res.data);
+      flashSaved();
+    } catch {
+      setAcctError("Failed to save profile details.");
+    } finally {
+      setAcctSaving(false);
+    }
+  };
   const [contacts, setContacts] = useState<EmergencyContactItem[]>([]);
   const [medicines, setMedicines] = useState<MedicineItem[]>([]);
   const [reminders, setReminders] = useState<ReminderItem[]>([]);
@@ -88,6 +127,67 @@ export default function SettingsPanel({
       </div>
 
       <div className="settings-grid">
+        <section className="settings-card">
+          <h3>Edit Account Profile</h3>
+          <form onSubmit={handleSaveAccount} style={{ display: "grid", gap: 10 }}>
+            <label className="setting-row">
+              <span>Patient ID (Fixed — cannot be changed)</span>
+              <input
+                type="text"
+                value={user.user_code || "Pending"}
+                readOnly
+                disabled
+                style={{ fontWeight: 700, opacity: 0.85, cursor: "not-allowed" }}
+              />
+            </label>
+            <label className="setting-row">
+              <span>Username (Fixed)</span>
+              <input type="text" value={`@${user.username}`} readOnly disabled style={{ opacity: 0.75 }} />
+            </label>
+            <label className="setting-row">
+              <span>Full Name</span>
+              <input
+                type="text"
+                required
+                value={acctName}
+                onChange={(e) => setAcctName(e.target.value)}
+                placeholder="Full name"
+              />
+            </label>
+            <label className="setting-row">
+              <span>Mobile Number</span>
+              <input
+                type="tel"
+                value={acctPhone}
+                onChange={(e) => setAcctPhone(e.target.value)}
+                placeholder="e.g. +91 9876543210"
+              />
+            </label>
+            <label className="setting-row">
+              <span>Email ID</span>
+              <input
+                type="email"
+                value={acctEmail}
+                onChange={(e) => setAcctEmail(e.target.value)}
+                placeholder="e.g. patient@example.com"
+              />
+            </label>
+            <label className="setting-row">
+              <span>Address</span>
+              <input
+                type="text"
+                value={acctAddress}
+                onChange={(e) => setAcctAddress(e.target.value)}
+                placeholder="Full residential address"
+              />
+            </label>
+            {acctError && <div className="auth-error">{acctError}</div>}
+            <button type="submit" className="neural-button" disabled={acctSaving}>
+              {acctSaving ? "SAVING..." : "SAVE ACCOUNT PROFILE"}
+            </button>
+          </form>
+        </section>
+
         <section className="settings-card">
           <h3>Interaction & Display</h3>
           <label className="setting-row">
