@@ -210,8 +210,6 @@ async def _ensure_user_code_column_and_backfill() -> None:
                 select(User).where(User.user_code.is_(None)).order_by(User.created_at.asc())
             )
         ).scalars().all()
-        if not missing_users:
-            return
 
         counters: dict[tuple[str, int], int] = {}
         for code in existing_codes:
@@ -236,6 +234,16 @@ async def _ensure_user_code_column_and_backfill() -> None:
             new_code = f"{prefix}-{seq:04d}{yr}"
             existing_codes.add(new_code)
             setattr(u, "user_code", new_code)
+        if missing_users:
+            await session.commit()
+
+    # Ensure every user is mirrored into its dedicated role table (`patients` or `caretakers`)
+    from services.auth_service import sync_role_table
+
+    async with session_factory() as session:
+        all_users = (await session.execute(select(User))).scalars().all()
+        for u in all_users:
+            await sync_role_table(session, u)
         await session.commit()
 
 

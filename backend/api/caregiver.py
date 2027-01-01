@@ -250,9 +250,19 @@ async def link_patient(
         )
 
     if code_input:
-        patient = (
-            await db.execute(select(User).where(func.upper(User.user_code) == code_input))
+        from models.db_models import PatientAccount
+
+        pat_row = (
+            await db.execute(
+                select(PatientAccount).where(func.upper(PatientAccount.patient_code) == code_input)
+            )
         ).scalar_one_or_none()
+        if pat_row:
+            patient = await db.get(User, pat_row.user_id)
+        else:
+            patient = (
+                await db.execute(select(User).where(func.upper(User.user_code) == code_input))
+            ).scalar_one_or_none()
         if not patient or patient.role != "patient":
             raise HTTPException(status_code=404, detail=f"Patient ID '{code_input}' not found")
     else:

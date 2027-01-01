@@ -66,6 +66,62 @@ async def generate_user_code(db: AsyncSession, role: str, year: int | None = Non
     return f"{prefix}-{seq:04d}{yr}"
 
 
+async def sync_role_table(db: AsyncSession, user: User) -> None:
+    """Keep dedicated `patients` / `caretakers` tables strictly synced with `users`."""
+    from models.db_models import CaretakerAccount, PatientAccount
+
+    if str(user.role) == "patient":
+        existing = (
+            await db.execute(select(PatientAccount).where(PatientAccount.user_id == user.id))
+        ).scalar_one_or_none()
+        if existing:
+            setattr(existing, "full_name", user.full_name)
+            setattr(existing, "email", user.email)
+            setattr(existing, "phone", user.phone)
+            setattr(existing, "address", user.address)
+            setattr(existing, "is_active", user.is_active)
+        else:
+            db.add(
+                PatientAccount(
+                    patient_code=str(user.user_code),
+                    user_id=user.id,
+                    username=str(user.username),
+                    full_name=user.full_name,
+                    email=user.email,
+                    phone=user.phone,
+                    address=user.address,
+                    is_active=user.is_active,
+                    created_at=user.created_at,
+                )
+            )
+    else:
+        existing = (
+            await db.execute(select(CaretakerAccount).where(CaretakerAccount.user_id == user.id))
+        ).scalar_one_or_none()
+        if existing:
+            setattr(existing, "full_name", user.full_name)
+            setattr(existing, "email", user.email)
+            setattr(existing, "phone", user.phone)
+            setattr(existing, "address", user.address)
+            setattr(existing, "role", str(user.role))
+            setattr(existing, "is_active", user.is_active)
+        else:
+            db.add(
+                CaretakerAccount(
+                    caretaker_code=str(user.user_code),
+                    user_id=user.id,
+                    username=str(user.username),
+                    full_name=user.full_name,
+                    email=user.email,
+                    phone=user.phone,
+                    address=user.address,
+                    role=str(user.role),
+                    is_active=user.is_active,
+                    created_at=user.created_at,
+                )
+            )
+
+
 async def register_user(
     db: AsyncSession,
     username: str,
@@ -73,7 +129,7 @@ async def register_user(
     full_name: str | None = None,
     role: str = "patient",
 ) -> User:
-    """Register a new user with an auto-generated PAT-/CARE-xxxxYear ID. Raises 400 if username is taken."""
+    """Register a new user with an auto-generated PAT-/CARE-xxxxYear ID and sync role table."""
     existing = await db.execute(select(User).where(User.username == username))
     if existing.scalar_one_or_none():
         raise HTTPException(status_code=400, detail="Username already taken")
@@ -87,6 +143,8 @@ async def register_user(
         role=role,
     )
     db.add(user)
+    await db.flush()
+    await sync_role_table(db, user)
     await db.commit()
     await db.refresh(user)
     return user

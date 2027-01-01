@@ -124,6 +124,43 @@ class User(Base):
     gesture_history = relationship("GestureHistory", back_populates="user")
 
 
+class PatientAccount(Base):
+    """Dedicated Supabase table containing ONLY registered patient records."""
+
+    __tablename__ = "patients"
+
+    id = Column(Uuid(as_uuid=True), primary_key=True, default=uuid.uuid4)
+    patient_code = Column(String(32), unique=True, nullable=False, index=True)  # PAT-xxxxYYYY
+    user_id = Column(Uuid(as_uuid=True), ForeignKey("users.id"), unique=True, nullable=False, index=True)
+    username = Column(String(100), unique=True, nullable=False, index=True)
+    full_name = Column(String(200), nullable=True)
+    email = Column(String(200), nullable=True)
+    phone = Column(String(50), nullable=True)
+    address = Column(Text, nullable=True)
+    is_active = Column(Boolean, default=True)
+    created_at = Column(DateTime(timezone=True), default=utcnow)
+    updated_at = Column(DateTime(timezone=True), default=utcnow, onupdate=utcnow)
+
+
+class CaretakerAccount(Base):
+    """Dedicated Supabase table containing ONLY registered caretaker/doctor records."""
+
+    __tablename__ = "caretakers"
+
+    id = Column(Uuid(as_uuid=True), primary_key=True, default=uuid.uuid4)
+    caretaker_code = Column(String(32), unique=True, nullable=False, index=True)  # CARE-xxxxYYYY
+    user_id = Column(Uuid(as_uuid=True), ForeignKey("users.id"), unique=True, nullable=False, index=True)
+    username = Column(String(100), unique=True, nullable=False, index=True)
+    full_name = Column(String(200), nullable=True)
+    email = Column(String(200), nullable=True)
+    phone = Column(String(50), nullable=True)
+    address = Column(Text, nullable=True)
+    role = Column(String(50), default="caregiver")  # caregiver | doctor
+    is_active = Column(Boolean, default=True)
+    created_at = Column(DateTime(timezone=True), default=utcnow)
+    updated_at = Column(DateTime(timezone=True), default=utcnow, onupdate=utcnow)
+
+
 class PatientProfile(Base):
     __tablename__ = "patient_profiles"
 

@@ -168,6 +168,47 @@ def test_full_patient_caretaker_workflow(client: TestClient):
     assert ub["user_code"] == pat_code  # Immutable!
     assert ub["role"] == "patient"       # Immutable!
 
+    # 4c. Separate `patients` and `caretakers` tables stay strictly isolated and synced
+    import asyncio
+    from sqlalchemy import select
+    from database.connection import get_session_maker
+    from models.db_models import CaretakerAccount, PatientAccount
+
+    async def _verify_role_tables():
+        async with get_session_maker()() as s:
+            pat_rows = (await s.execute(select(PatientAccount))).scalars().all()
+            care_rows = (await s.execute(select(CaretakerAccount))).scalars().all()
+            return pat_rows, care_rows
+
+    pat_rows, care_rows = asyncio.run(_verify_role_tables())
+    pat_by_user = {
+        str(p.username): {
+            "patient_code": str(p.patient_code),
+            "full_name": None if p.full_name is None else str(p.full_name),
+            "phone": None if p.phone is None else str(p.phone),
+            "email": None if p.email is None else str(p.email),
+            "address": None if p.address is None else str(p.address),
+        }
+        for p in pat_rows
+    }
+    care_by_user = {str(c.username): str(c.caretaker_code) for c in care_rows}
+
+    assert "alice_patient" in pat_by_user
+    assert "bob_caretaker" not in pat_by_user
+    assert "eve_stranger" not in pat_by_user
+    assert "bob_caretaker" in care_by_user
+    assert "eve_stranger" in care_by_user
+    assert "alice_patient" not in care_by_user
+
+    alice_pat = pat_by_user["alice_patient"]
+    assert alice_pat["patient_code"] == pat_code
+    assert alice_pat["full_name"] == "Alice Updated"
+    assert alice_pat["phone"] == "+919999900000"
+    assert alice_pat["email"] == "alice@example.com"
+    assert alice_pat["address"] == "42 Care Lane"
+
+    assert care_by_user["bob_caretaker"] == care_code
+
     # 5. Chat session creation, message persistence, prediction fallback, and deletion
     sess = client.post("/api/chat/sessions", headers=p_hdr, json={"title": "Morning Check"})
     assert sess.status_code == 200

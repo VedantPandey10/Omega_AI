@@ -25,6 +25,49 @@ CREATE TABLE IF NOT EXISTS users (
 CREATE INDEX IF NOT EXISTS ix_users_role ON users (role);
 CREATE UNIQUE INDEX IF NOT EXISTS ix_users_user_code ON users (user_code);
 
+CREATE TABLE IF NOT EXISTS patients (
+	id UUID NOT NULL, 
+	patient_code VARCHAR(32) NOT NULL, 
+	user_id UUID NOT NULL, 
+	username VARCHAR(100) NOT NULL, 
+	full_name VARCHAR(200), 
+	email VARCHAR(200), 
+	phone VARCHAR(50), 
+	address TEXT, 
+	is_active BOOLEAN, 
+	created_at TIMESTAMP WITH TIME ZONE, 
+	updated_at TIMESTAMP WITH TIME ZONE, 
+	PRIMARY KEY (id), 
+	UNIQUE (user_id), 
+	UNIQUE (username), 
+	FOREIGN KEY(user_id) REFERENCES users (id)
+);
+
+CREATE UNIQUE INDEX IF NOT EXISTS ix_patients_patient_code ON patients (patient_code);
+CREATE INDEX IF NOT EXISTS ix_patients_user_id ON patients (user_id);
+
+CREATE TABLE IF NOT EXISTS caretakers (
+	id UUID NOT NULL, 
+	caretaker_code VARCHAR(32) NOT NULL, 
+	user_id UUID NOT NULL, 
+	username VARCHAR(100) NOT NULL, 
+	full_name VARCHAR(200), 
+	email VARCHAR(200), 
+	phone VARCHAR(50), 
+	address TEXT, 
+	role VARCHAR(50), 
+	is_active BOOLEAN, 
+	created_at TIMESTAMP WITH TIME ZONE, 
+	updated_at TIMESTAMP WITH TIME ZONE, 
+	PRIMARY KEY (id), 
+	UNIQUE (user_id), 
+	UNIQUE (username), 
+	FOREIGN KEY(user_id) REFERENCES users (id)
+);
+
+CREATE UNIQUE INDEX IF NOT EXISTS ix_caretakers_caretaker_code ON caretakers (caretaker_code);
+CREATE INDEX IF NOT EXISTS ix_caretakers_user_id ON caretakers (user_id);
+
 CREATE UNIQUE INDEX IF NOT EXISTS ix_users_username ON users (username);
 
 

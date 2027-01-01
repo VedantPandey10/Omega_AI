@@ -21,6 +21,7 @@ from services.auth_service import (
     create_refresh_token,
     get_current_user,
     register_user,
+    sync_role_table,
 )
 from services.security import log_audit
 
@@ -38,10 +39,11 @@ async def register(req: UserCreate, db: AsyncSession = Depends(get_db)):
     if req.address:
         setattr(user, "address", req.address.strip())
 
-    # Provision default Settings and PatientProfile for patient users
+    # Provision default Settings, PatientProfile (for patients), and sync dedicated patients/caretakers table
     db.add(Settings(user_id=user.id))
     if cast(str, user.role) == "patient":
         db.add(PatientProfile(user_id=user.id))
+    await sync_role_table(db, user)
     await db.commit()
     await db.refresh(user)
 
@@ -138,6 +140,7 @@ async def update_me(
             cleaned = val.strip() if isinstance(val, str) else val
             setattr(current_user, field, cleaned or None)
 
+    await sync_role_table(db, current_user)
     await db.commit()
     await db.refresh(current_user)
 
